@@ -179,7 +179,7 @@
       "reason": "Type the existing persisted humanDecision link on an issue; no JSON schema relaxation."
     },
     "workflow-orchestrator/renderer/src/App.tsx": {
-      "sha256": "449a31c150d4726c46a5c98a8e7da8417f9c0396994c428e7e5af28fd72a972d",
+      "sha256": "492caddd0b331eef0b87251634fb25cd985b0d25a2cb68237430cb854a691e36",
       "reason": "A/C 接入完整流程跳转，B 复用现有 SSE 刷新计数；五主视图及顺序不变。"
     },
     "workflow-orchestrator/renderer/src/views/WorkflowsView.tsx": {
@@ -189,6 +189,14 @@
     "workflow-orchestrator/src/core/spec-parser.ts": {
       "sha256": "c89853cb0c908236d6f1be3535fd8b3f9844a510b592fe89518d9246d3e649ac",
       "reason": "A 支持 PM goalSpec JSON 与真实 HAMA PRD 编号/验收归属；拒绝无法识别的结构，调试副本不创建正式交接凭据。"
+    },
+    "workflow-orchestrator/renderer/src/views/RequirementsView.tsx": {
+      "sha256": "8655bcb04a2630924352c5c36a5d1b6e0b2c7e30ac198aca2478edfcf47fbe72",
+      "reason": "B 只读取既有工件的议题轮次讨论视图、人工决定与返工记录，复用 SSE，保留原门禁表单。"
+    },
+    "workflow-orchestrator/renderer/src/views/requirements.css": {
+      "sha256": "407dc10e10cb9e3abf9054fbf9cfa6244640d590c886bd0de3761f7ab971c9d9",
+      "reason": "B 讨论卡片和共识时间线样式，支持减少动态效果偏好。"
     }
   }
 }

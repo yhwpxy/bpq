@@ -230,7 +230,7 @@ export function App(): ReactElement {
             </div>
           </div>
         ) : section === 'requirements' ? (
-          <RequirementsView lang={lang} providers={snapshot.modelProviders} workspaces={snapshot.workspaces}
+          <RequirementsView refreshTick={refreshTick} lang={lang} providers={snapshot.modelProviders} workspaces={snapshot.workspaces}
             onOpenWorkflow={workflowId => {
               setSelectedWorkflowId(workflowId);
               setSection('design');

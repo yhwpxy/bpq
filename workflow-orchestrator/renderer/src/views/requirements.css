@@ -46,3 +46,9 @@
   .hama-layout, .hama-fields, .hama-role { grid-template-columns: minmax(0, 1fr); }
   .hama-sidebar { max-height: 240px; overflow: auto; }
 }
+
+.hama-proposals { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.hama-round { border-left: 3px solid var(--accent); padding-left: 12px; animation: discussion-enter .22s ease-out; }
+.hama-consensus { border-left: 3px solid #0d9488; padding: 10px; background: #f0fdfa; margin-top: 10px; }
+@keyframes discussion-enter { from { opacity: .4; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .hama-round { animation: none; } }

@@ -1,14 +1,14 @@
 import {type FormEvent, useEffect, useState} from 'react';
 import {
   campusDemo, dimensions, rolesDefault, type ApprovedRequirementsBaseline, type Artifact, type Intake,
-  type DecisionInput, type Evaluation, type Issue, type Prd, type Proposal, type RunSummary, type RunView, type StartInput,
+  type Decision, type LocalConsensus, type DecisionInput, type Evaluation, type Issue, type Prd, type Proposal, type RunSummary, type RunView, type StartInput,
 } from '../../../../requirements-engineering/src/contracts.ts';
 import {renderPrd} from '../../../../requirements-engineering/src/markdown.ts';
 import type {ModelProviderConfig, WorkspaceEntry} from '../../../src/shared/types';
 import {orchApi} from '../api/client';
 import {TwinGraphCanvas} from '../components/TwinGraphCanvas';
 import {DesignStart} from '../components/DesignStart';
-import {formatRunStatus, type UiLang} from '../i18n';
+import {formatRunStatus, tr, type UiLang} from '../i18n';
 
 const labels: Record<DecisionInput['action'], string> = {
   clarify: '提交澄清', resolve_issue: '裁决议题', approve: '批准方案', conditional_approve: '附条件批准',
@@ -192,19 +192,108 @@ function GateForm({gate, view, disabled, submit}: {
   </form>;
 }
 
-function Discussions({artifacts}: {artifacts: Artifact[]}) {
+type RoleDraft = {roleId: string; proposal: string; rationale: string; assumptions: string[]; sources: string[]};
+type DiscussionData = {round: number; issueId: string; proposals: {id: string};
+  critiques: Array<{roleId: string; objections: Array<{roleId: string; issue: string; reason: string; suggestion: string}>}>;
+  conclusion: LocalConsensus};
+
+function Discussions({view, lang}: {view: RunView; lang: UiLang}) {
+  const {artifacts, decisions, input} = view;
   const board = dataOf<{issues: Issue[]}>(artifacts, 'issue_board');
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [step, setStep] = useState<number | null>(null);
+  const rounds = artifacts.filter(a => a.kind === 'discussion') as Artifact<DiscussionData>[];
+  const visible = step === null ? rounds : rounds.slice(0, step);
+  const roleName = (id: string) => input.roles.find(r => r.id === id)?.name ?? id;
+  const stateName = (state: Issue['state']) => tr(lang, issueLabels[state], state);
+  const sources = dataOf<{source: Array<{id: string; text: string}>}>(artifacts, 'intake')?.source ?? [];
+  const decisionCard = (d: Decision) => <article className="hama-finding" key={d.id}>
+    <strong>{d.actor} · {tr(lang, gateTitles[d.gateKind], d.gateKind)} · {tr(lang, labels[d.action], d.action)}</strong>
+    <p>{new Date(d.decidedAt).toLocaleString()} · {d.targetId} / v{d.targetRevision}</p>
+    <p>{d.feedback || tr(lang, '无补充意见', 'No additional feedback')}</p>
+    <Details title={tr(lang, '查看人工决定 JSON', 'Inspect decision JSON')} data={d} />
+  </article>;
   if (!board) return null;
-  return <section className="card hama-card">
-    <h2>议题看板</h2>
-    {board.issues.map(issue => <details key={issue.id} className="hama-details">
-      <summary>{issue.title} <span className="tag">{issueLabels[issue.state]} · {issue.round} 轮</span></summary>
-      <p>责任角色 {issue.owner}{issue.pendingDecisionBy ? ` · 待 ${issue.pendingDecisionBy} 处理` : ''}</p>
-      {issue.blockers.length > 0 && <ul>{issue.blockers.map((b, i) => <li key={i}>{b}</li>)}</ul>}
-      {artifacts.filter(a => a.subject === issue.id && ['discussion', 'proposal_drafts'].includes(a.kind)).map(a =>
-        <Details key={a.id} title={`v${a.revision} · ${a.kind === 'discussion' ? '质疑、共识与取舍' : '各角色提案与修订'}`} data={a.data} />)}
-    </details>)}
-    <Details title="依赖关系图与冲突" data={dataOf(artifacts, 'dependency_map')} />
+  return <section className="card hama-card hama-stack" aria-label={tr(lang, '多角色讨论过程', 'Multi-role discussion')}>
+    <div className="hama-row">
+      <h2>{tr(lang, '多角色讨论 · 议题 × 轮次', 'Multi-role discussion · Issue × Round')}</h2>
+      <div className="hama-actions">
+        <button className="btn" disabled={!rounds.length} onClick={() => setStep(1)}>{tr(lang, '分步回看', 'Review step by step')}</button>
+        {step !== null && <>
+          <span>{step} / {rounds.length}</span>
+          <button className="btn" disabled={step <= 1} onClick={() => setStep(step - 1)}>{tr(lang, '上一轮', 'Previous round')}</button>
+          <button className="btn" disabled={step >= rounds.length} onClick={() => setStep(step + 1)}>{tr(lang, '下一轮', 'Next round')}</button>
+          <button className="btn" onClick={() => setStep(null)}>{tr(lang, '回到实时', 'Back to live')}</button>
+        </>}
+      </div>
+    </div>
+    <p className="hama-muted">{tr(lang, '实时工件按议题归档。展开角色卡片查看原始提案；历史回看不影响上方人工门禁。', 'Live artifacts grouped by issue. Expand a role card to inspect its proposal. Reviewing history does not change the human gate above.')}</p>
+    {board.issues.map(issue => {
+      const history = visible.filter(a => a.subject === issue.id);
+      const states = artifacts.filter(a => a.kind === 'issue_board').flatMap(a => {
+        const item = (a.data as {issues: Issue[]}).issues.find(i => i.id === issue.id);
+        return item ? [item.state] : [];
+      }).filter((v, i, a) => i === 0 || v !== a[i - 1]);
+      return <details key={issue.id} className="hama-details" open={expanded[issue.id] ?? true}
+        onToggle={e => {const open = e.currentTarget.open; setExpanded(prev => prev[issue.id] === open ? prev : {...prev, [issue.id]: open});}}>
+        <summary>{issue.title} <span className={`tag ${issue.state === 'blocked' ? 'tag-amber' : 'tag-green'}`}>
+          {stateName(issue.state)} · {issue.round} {tr(lang, '轮', 'rounds')}</span></summary>
+        <p className="hama-muted">{tr(lang, '责任角色', 'Owner')}: {roleName(issue.owner)} · {tr(lang, '状态轨迹', 'State history')}: {states.map(stateName).join(' → ')}</p>
+        {issue.pendingDecisionBy && <p>{tr(lang, '等待裁决', 'Awaiting decision')}: {issue.pendingDecisionBy}</p>}
+        {issue.blockers.map((b, i) => <p className="hama-finding" key={i}>{b}</p>)}
+        {history.map((artifact, index) => {
+          const d = artifact.data;
+          const proposal = artifacts.find(a => a.id === d.proposals.id) as Artifact<{drafts: RoleDraft[]}> | undefined;
+          const previous = history[index - 1]?.data.conclusion.candidate;
+          return <details className="hama-details hama-round" key={artifact.id}
+            open={expanded[artifact.id] ?? index === history.length - 1}
+            onToggle={e => {const open = e.currentTarget.open; setExpanded(prev => prev[artifact.id] === open ? prev : {...prev, [artifact.id]: open});}}>
+            <summary>{tr(lang, '第', 'Round')} {d.round} {tr(lang, '轮', '')} · {stateName(d.conclusion.state)} · {new Date(artifact.createdAt).toLocaleTimeString()}</summary>
+            <div className="hama-proposals">{proposal?.data.drafts.map(draft => <article className="hama-finding" key={draft.roleId}>
+              <details className="hama-details"><summary>{roleName(draft.roleId)} · {tr(lang, '提案', 'Proposal')}</summary>
+                <pre>{JSON.stringify(draft, null, 2)}</pre></details>
+              <p><strong>{tr(lang, '方案', 'Proposal')}: </strong>{draft.proposal}</p>
+              <p><strong>{tr(lang, '理由', 'Rationale')}: </strong>{draft.rationale}</p>
+              <p><strong>{tr(lang, '依据来源', 'Sources')}: </strong>{draft.sources.map(id => `${id}: ${sources.find(s => s.id === id)?.text ?? id}`).join('；')}</p>
+              <p><strong>{tr(lang, '待确认假设', 'Assumptions')}: </strong>{draft.assumptions.join('；') || tr(lang, '无', 'None')}</p>
+            </article>)}</div>
+            <h3>{tr(lang, '交叉质疑', 'Cross-role critiques')}</h3>
+            {d.critiques.map(c => <div key={c.roleId}>
+              {c.objections.length === 0 && <p>{roleName(c.roleId)}: {tr(lang, '无具体质疑', 'No specific objections')}</p>}
+              {c.objections.map((o, i) => <article className="hama-finding" key={i}>
+                <strong>{roleName(c.roleId)} → {roleName(o.roleId)}: {o.issue}</strong>
+                <p>{tr(lang, '原因', 'Reason')}: {o.reason}</p><p>{tr(lang, '建议', 'Suggestion')}: {o.suggestion}</p>
+              </article>)}
+            </div>)}
+            <div className="hama-consensus">
+              <h3>{tr(lang, '本轮共识候选', 'Consensus candidate')} · {stateName(d.conclusion.state)}</h3>
+              <p>{d.conclusion.candidate || tr(lang, '尚无候选方案', 'No candidate yet')}</p>
+              <p>{d.conclusion.rationale}</p>
+              <p>{tr(lang, '阻塞项', 'Blockers')}: {d.conclusion.blockers.join('；') || tr(lang, '无', 'None')}</p>
+              {previous !== undefined && <div><strong>{previous === d.conclusion.candidate ? tr(lang, '候选方案未变', 'Candidate unchanged') : tr(lang, '候选方案已更新', 'Candidate updated')}</strong>
+                {previous !== d.conclusion.candidate && <p>{tr(lang, '上一轮', 'Previous')}: {previous}</p>}</div>}
+              {d.conclusion.rejected.map((r, i) => <p key={i}>{tr(lang, '未采纳', 'Not adopted')}: {r.opinion} — {r.reason}</p>)}
+            </div>
+            <Details title={tr(lang, '查看本轮完整工件 JSON', 'Inspect full round artifacts JSON')} data={{discussion: artifact, proposals: proposal}} />
+          </details>;
+        })}
+        {decisions.filter(d => d.gateKind === 'discussion' && (d.issueIds.includes(issue.id) ||
+          (artifacts.find(a => a.id === d.targetId)?.data as {issues?: Issue[]})?.issues?.some(i => i.id === issue.id && i.state === 'blocked'))).map(decisionCard)}
+      </details>;
+    })}
+    <h3>{tr(lang, '人工裁决与审批', 'Human decisions & approvals')}</h3>
+    {decisions.map(decisionCard)}
+    <h3>{tr(lang, '返工回路', 'Rework loops')}</h3>
+    {artifacts.filter(a => a.kind === 'rework').map(a => {
+      const r = a.data as {loop: string; round: number; reason: string; actor: string; target: string; issueIds: string[]};
+      return <article key={a.id} className="hama-finding"><strong>{r.loop} · {tr(lang, '回路', 'loop')} · {r.actor} → {r.target}</strong>
+        <p>{r.reason}</p><p>{r.issueIds.join(', ') || tr(lang, '全部议题 / 当前方案', 'All issues / current proposal')} · {new Date(a.createdAt).toLocaleString()}</p>
+        <Details title={tr(lang, '返工前后工件', 'Rework artifacts before / after')} data={{before: a,
+          results: artifacts.filter(result => result.kind === 'rework_result' && (result.data as {trigger?: {id: string}}).trigger?.id === a.id)}} />
+      </article>;
+    })}
+    {!artifacts.some(a => a.kind === 'rework') && <p className="hama-muted">{tr(lang, '当前没有返工记录', 'No rework recorded')}</p>}
+    <Details title={tr(lang, '依赖关系图与冲突', 'Dependencies & conflicts')} data={dataOf(artifacts, 'dependency_map')} />
   </section>;
 }
 
@@ -237,8 +326,8 @@ function Evaluations({artifacts}: {artifacts: Artifact[]}) {
   </section>;
 }
 
-export function RequirementsView({lang, providers, workspaces, onOpenWorkflow}: {
-  lang: UiLang; providers: readonly ModelProviderConfig[]; workspaces: readonly WorkspaceEntry[];
+export function RequirementsView({lang, refreshTick, providers, workspaces, onOpenWorkflow}: {
+  refreshTick: number; lang: UiLang; providers: readonly ModelProviderConfig[]; workspaces: readonly WorkspaceEntry[];
   onOpenWorkflow: (id: string) => void;
 }) {
   const [runs, setRuns] = useState<RunSummary[]>([]);
@@ -289,6 +378,12 @@ export function RequirementsView({lang, providers, workspaces, onOpenWorkflow}: 
       setBusy(false);
     }
   };
+  useEffect(() => {
+    let active = true;
+    if (id) void orchApi.hamaRun(id).then(value => {if (active) setView(value);})
+      .catch(e => {if (active) setError((e as Error).message);});
+    return () => {active = false;};
+  }, [id, refreshTick]);
   const selected = view?.detail.run.id === id ? view : null;
   const run = selected?.detail.run;
   const prd = selected?.baseline?.prd ?? (selected ? dataOf<Prd>(selected.artifacts, 'prd') : undefined);
@@ -351,7 +446,7 @@ export function RequirementsView({lang, providers, workspaces, onOpenWorkflow}: 
             if (gate) void action(async () => setView(await orchApi.decideHamaGate(id, gate.id, body)));
           }} />}
           <Evaluations artifacts={selected.artifacts} />
-          <Discussions artifacts={selected.artifacts} />
+          <Discussions key={id} view={selected} lang={lang} />
           {activePrd && <section className="card hama-card hama-stack">
             <div className="hama-row"><h2>{baseline ? `已确认基线 v${baseline.revision}` : `待确认 PRD v${activePrd.revision}`}</h2>
               <button className="btn" onClick={() => download(renderPrd(activePrd, baseline ?? undefined),
