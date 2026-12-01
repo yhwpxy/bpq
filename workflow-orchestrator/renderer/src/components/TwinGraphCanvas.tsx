@@ -10,7 +10,7 @@ import {
   type Node,
   type NodeProps,
 } from '@xyflow/react';
-import {type ReactElement, useMemo} from 'react';
+import {type ReactElement, useMemo, useState} from 'react';
 import type {GraphEdge, GraphNode} from '../../../src/shared/types';
 import {
   formatEdgeLabel,
@@ -227,7 +227,7 @@ function TwinNodeRenderer({data}: NodeProps<Node<TwinNodeData>>): ReactElement {
             whiteSpace: 'nowrap',
           }}
         >
-          {node.capabilityId}
+          {node.assignedRole} · {node.capabilityId}
         </span>
         {node.requirementRefs.length > 0 && (
           <span style={{flexShrink: 0}}>
@@ -271,6 +271,7 @@ export function TwinGraphCanvas(props: TwinGraphCanvasProps): ReactElement {
     onToggleCollapse,
   } = props;
 
+  const [showAssignments, setShowAssignments] = useState(false);
   const {rfNodes, rfEdges} = useMemo(() => {
     const byId = new Map(nodes.map(n => [n.id, n]));
     const collapsedIds = new Set(
@@ -452,8 +453,21 @@ export function TwinGraphCanvas(props: TwinGraphCanvasProps): ReactElement {
   ]);
 
   return (
-    <div style={{flex: 1, minHeight: 0, width: '100%'}}>
-      <ReactFlow
+    <div style={{flex: 1, minHeight: 0, width: '100%', display: 'flex', flexDirection: 'column'}}>
+      {mode === 'design' && <div style={{padding: '8px 12px', borderBottom: '1px solid var(--border-card)', maxHeight: '40%', overflow: 'auto'}}>
+        <button className="btn btn-soft" aria-expanded={showAssignments} onClick={() => setShowAssignments(v => !v)}>
+          {tr(lang, '任务—智能体分配矩阵', 'Task–agent assignment matrix')} · {nodes.filter(n => n.kind === 'task').length}</button>
+        {showAssignments && <table style={{width: '100%', fontSize: 12, textAlign: 'left'}}>
+          <thead><tr><th>{tr(lang, '任务 / 节点', 'Task / Node')}</th><th>{tr(lang, '角色', 'Role')}</th>
+            <th>{tr(lang, '执行器 / 能力', 'Executor / Capability')}</th><th>{tr(lang, '依赖', 'Dependencies')}</th></tr></thead>
+          <tbody>{nodes.filter(n => n.kind !== 'phase_container').map(n => <tr key={n.id} style={{background: selectedNodeId === n.id ? 'var(--accent-soft)' : undefined}}>
+            <td><button className="btn btn-sm" onClick={() => onSelectNode(n.id)}>{n.code} · {n.title}</button></td>
+            <td>{n.assignedRole}</td><td>{formatExecutorKind(lang, n.executorKind)} · {n.capabilityId}</td>
+            <td>{edges.filter(e => e.targetNodeId === n.id).map(e => `${nodes.find(src => src.id === e.sourceNodeId)?.code ?? e.sourceNodeId} (${e.kind})`).join(', ') || '—'}</td>
+          </tr>)}</tbody>
+        </table>}
+      </div>}
+      <div style={{flex: 1, minHeight: 120}}><ReactFlow
         nodes={rfNodes}
         edges={rfEdges}
         nodeTypes={NODE_TYPES}
@@ -483,7 +497,7 @@ export function TwinGraphCanvas(props: TwinGraphCanvasProps): ReactElement {
             return '#94a3b8';
           }}
         />
-      </ReactFlow>
+      </ReactFlow></div>
     </div>
   );
 }

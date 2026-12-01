@@ -197,6 +197,18 @@
     "workflow-orchestrator/renderer/src/views/requirements.css": {
       "sha256": "407dc10e10cb9e3abf9054fbf9cfa6244640d590c886bd0de3761f7ab971c9d9",
       "reason": "B 讨论卡片和共识时间线样式，支持减少动态效果偏好。"
+    },
+    "workflow-orchestrator/renderer/src/components/TwinGraphCanvas.tsx": {
+      "sha256": "5c20c426677ba6eed8f762d892ea8a8939253d51d48a1850249874c754a8b74f",
+      "reason": "D 展示真实 assignedRole/capabilityId 与可点击分配矩阵，复用现有图和节点编辑器。"
+    },
+    "workflow-orchestrator/src/core/pm-planner.ts": {
+      "sha256": "2da6cfac4c5eaba88d853529dc6789bcf8511f17b8692c68aa504eb96f851f5c",
+      "reason": "D 导出任务输入输出、依赖、验证、人工门禁和分批执行顺序；Mermaid 使用无冲突 ID 与转义标签。"
+    },
+    "workflow-orchestrator/verify/planner-and-validator.verify.ts": {
+      "sha256": "2b36a6824c24fb193cc65f5c23e28d25b3dc8e8e825b2db290d1c0e758d034b7",
+      "reason": "A/D 新增真实 PRD/PM JSON 导入保真、非法输入、纯文本与可落地方案导出回归；保留全部旧断言。"
     }
   }
 }

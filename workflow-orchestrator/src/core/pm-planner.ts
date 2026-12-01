@@ -1345,32 +1345,22 @@ export function exportWorkflowPlan(args: {
   const execNodes = args.nodes.filter(n => n.kind !== 'phase_container');
   const nodeById = new Map(args.nodes.map(n => [n.id, n]));
 
+  // Index IDs avoid collisions (A.B vs A-B); encode punctuation in untrusted labels.
+  const ids = new Map(execNodes.map((n, i) => [n.id, `n${i}`]));
+  const mermaidText = (value: string) => value.replace(/[^\p{L}\p{N} _.,:—-]/gu,
+    c => `#${c.codePointAt(0)};`).replace(/\r?\n/g, ' ');
+  const cell = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/\|/g, '&#124;').replace(/`/g, '&#96;').replace(/\r?\n/g, '<br>');
   const mermaidLines = ['flowchart LR'];
   for (const node of execNodes) {
-    const safeId = node.code.replace(/[^A-Za-z0-9_]/g, '_');
-    const safeLabel = `${node.code}: ${node.title}`.replace(/"/g, "'");
-    if (node.kind === 'decision') {
-      mermaidLines.push(`  ${safeId}{"${safeLabel}"}`);
-    } else if (node.kind === 'start' || node.kind === 'done') {
-      mermaidLines.push(`  ${safeId}(["${safeLabel}"])`);
-    } else {
-      mermaidLines.push(`  ${safeId}["${safeLabel}"]`);
-    }
+    const id = ids.get(node.id)!;
+    const label = mermaidText(`${node.code}: ${node.title} / ${node.assignedRole} / ${node.capabilityId}`);
+    mermaidLines.push(node.kind === 'decision' ? `  ${id}{"${label}"}` : `  ${id}["${label}"]`);
   }
   for (const edge of args.edges) {
-    const src = nodeById.get(edge.sourceNodeId);
-    const dst = nodeById.get(edge.targetNodeId);
-    if (!src || !dst) {
-      continue;
-    }
-    const s = src.code.replace(/[^A-Za-z0-9_]/g, '_');
-    const d = dst.code.replace(/[^A-Za-z0-9_]/g, '_');
-    const lbl = (edge.label || edge.kind).replace(/\|/g, '/');
-    if (edge.kind === 'loop') {
-      mermaidLines.push(`  ${s} -.->|${lbl}| ${d}`);
-    } else {
-      mermaidLines.push(`  ${s} -->|${lbl}| ${d}`);
-    }
+    const from = ids.get(edge.sourceNodeId), to = ids.get(edge.targetNodeId);
+    if (!from || !to) continue;
+    mermaidLines.push(`  ${from} ${edge.kind === 'loop' ? '-.->' : '-->'}|"${mermaidText(edge.label || edge.kind)}"| ${to}`);
   }
   const mermaid = mermaidLines.join('\n');
 
@@ -1404,7 +1394,7 @@ export function exportWorkflowPlan(args: {
       '| --- | --- | --- | --- | --- | --- |',
       ...args.pmReport.slices.map(
         s =>
-          `| ${s.code} | ${s.layer} | ${s.assignedRole} | \`${s.fileScope.join(', ')}\` | ${s.requirementRefs.join(', ')} | ${s.rationale.replace(/\|/g, '/')} |`,
+          `| ${s.code} | ${s.layer} | ${s.assignedRole} | \`${s.fileScope.join(', ')}\` | ${s.requirementRefs.join(', ')} | ${cell(s.rationale)} |`,
       ),
       '',
     );
@@ -1416,7 +1406,7 @@ export function exportWorkflowPlan(args: {
     '| --- | --- | --- | --- | --- | --- | --- |',
     ...execNodes.map(
       n =>
-        `| ${n.code} | ${n.phaseTitle} | ${n.kind} | ${n.capabilityId} | ${n.assignedRole} | ${n.requirementRefs.join(', ')} | ${n.planningRationale.replace(/\|/g, '/')} |`,
+        `| ${n.code} | ${n.phaseTitle} | ${n.kind} | ${n.capabilityId} | ${n.assignedRole} | ${n.requirementRefs.join(', ')} | ${cell(n.planningRationale)} |`,
     ),
     '',
     '## 4. Visualized Execution DAG (Mermaid)',
@@ -1425,6 +1415,38 @@ export function exportWorkflowPlan(args: {
     '```',
     '',
   );
+
+  lines.push('## 5. 可执行任务分配 / Actionable task assignments', '',
+    '| Task | Agent role / Capability | Input | Output | Dependencies (edge type) | Verification | Human gate |',
+    '| --- | --- | --- | --- | --- | --- | --- |');
+  for (const n of execNodes) {
+    const dependencies = args.edges.filter(e => e.targetNodeId === n.id).map(e =>
+      `${nodeById.get(e.sourceNodeId)?.code ?? e.sourceNodeId} (${e.kind}${e.conditionExpr ? `: ${e.conditionExpr}` : ''})`).join('; ');
+    lines.push(`| ${[`${n.code}: ${n.title}`, `${n.assignedRole} / ${n.capabilityId} (${n.executorKind})`,
+      n.inputContract || '—', n.outputContract || '—', dependencies || '—',
+      n.gateCommand || args.goalSpec.requirements.filter(r => n.requirementRefs.includes(r.code)).map(r => `${r.code}: ${r.verifyHint}`).join('; ') || '节点完成记录 / Node completion evidence',
+      n.kind === 'human_gate' || n.executorKind === 'human' ? '需操作员确认 / Operator decision required' : '—'].map(cell).join(' | ')} |`);
+  }
+  lines.push('', '## 6. 执行顺序与条件 / Execution order & conditions', '',
+    '同一批可并行，受资源槽位约束。pass/fail 按结果选择，loop 为有界返工，不是普通前置依赖。',
+    'Nodes in a batch may run concurrently within resource limits. Pass/fail edges are conditional; loop edges are bounded rework.', '');
+  const remaining = new Set(execNodes.map(n => n.id));
+  let batch = 1;
+  while (remaining.size) {
+    const ready = execNodes.filter(n => remaining.has(n.id) && !args.edges.some(e =>
+      e.targetNodeId === n.id && e.kind !== 'loop' && remaining.has(e.sourceNodeId)));
+    if (!ready.length) {
+      lines.push('存在前向环，须先解决校验阻断 / Forward cycle: resolve validation errors before execution.');
+      break;
+    }
+    lines.push(`${batch++}. ${ready.map(n => `${n.code} (${n.assignedRole} / ${n.capabilityId})`).join(' · ')}`);
+    ready.forEach(n => remaining.delete(n.id));
+  }
+  lines.push('', '## 7. 人工门禁与验收 / Human gates & acceptance', '',
+    ...execNodes.filter(n => n.kind === 'human_gate' || n.executorKind === 'human').map(n => `- ${n.code}: ${n.title} — ${n.inputContract}`),
+    ...args.goalSpec.acceptanceCriteria.map(a => `- ${a.code}${a.requirementId ? ` → ${a.requirementId}` : ''}: ${a.label}${a.verifyCommand ? `; command: ${a.verifyCommand}` : ''}`),
+    '', '无模型时的合成执行与 echo 命令仅验证编排机制；业务交付须配置真实执行能力、项目测试和验收证据。',
+    'Synthetic execution and echo commands only verify orchestration. Product delivery requires real executors, project tests and acceptance evidence.', '');
 
   const json = JSON.stringify(
     {

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {mkdtempSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import {parseRequirementsMarkdown} from '../src/core/spec-parser.ts';
 import {exportWorkflowPlan} from '../src/core/pm-planner.ts';
 import {hasForwardCycle} from '../src/core/twin-graph.ts';
 import {CognitiveConsolidator} from '../src/engines/dreaming.ts';
@@ -232,6 +233,29 @@ function run(): void {
     });
     assert.ok(exported.mermaid.includes('flowchart LR'));
     assert.ok(exported.markdown.includes('## 2. PM Agent Task Decomposition'));
+
+    // Independent input must preserve real HAMA IDs and reject broken JSON explicitly.
+    const hamaMarkdown = '# 校园基线\n\n## 功能需求\n\n### FR-abc123 · 报名\n\n提交报名\n\n优先级 must · 状态 baselined\n\n- **AC-def456** 前提：有名额。操作：报名。预期：成功。\n\n## 非功能需求\n\n### NFR-789abc · 移动端\n\n无横向滚动\n\n- **AC-mobile** 窄屏可报名\n\n## 需求追踪\n\n- idea → FR-abc123';
+    const prd = parseRequirementsMarkdown({workflowId: 'prd-test', rawMarkdown: hamaMarkdown});
+    assert.deepEqual(prd.requirements.map(r => r.code), ['FR-abc123', 'NFR-789abc']);
+    assert.equal(prd.acceptanceCriteria[0]!.requirementId, 'FR-abc123');
+    assert.equal(prd.acceptanceCriteria[1]!.code, 'AC-mobile');
+    const structured = planner.importRequirements({workspaceId: ws.id, markdown: JSON.stringify({schemaVersion: 1, goalSpec: prd})});
+    assert.deepEqual(structured.goalSpec.requirements, prd.requirements);
+    assert.deepEqual(structured.goalSpec.acceptanceCriteria, prd.acceptanceCriteria);
+    assert.ok(structured.pmReport && structured.nodes.length > 0);
+    for (const rawMarkdown of ['{"goalSpec":', '{"title":"bad"}', '[]', '```yaml\nx: y\n```']) {
+      assert.throws(() => parseRequirementsMarkdown({workflowId: 'bad', rawMarkdown}), /JSON|Markdown/);
+    }
+    const plain = parseRequirementsMarkdown({workflowId: 'plain', rawMarkdown: '为学校实现移动端报名，容量不足时提示已满。'});
+    assert.ok(plain.requirements[0]!.description.includes('移动端报名'));
+    const plan = exportWorkflowPlan({workflowTitle: structured.workflow.title, goalSpec: structured.goalSpec,
+      nodes: structured.nodes, edges: structured.edges, pmReport: structured.pmReport});
+    for (const section of ['Input | Output | Dependencies', 'Verification | Human gate', 'Execution order & conditions', 'Human gates & acceptance']) assert.ok(plan.markdown.includes(section));
+    for (const node of structured.nodes.filter(n => n.kind !== 'phase_container')) {
+      assert.ok(plan.markdown.includes(node.code));
+      assert.ok(plan.mermaid.includes(node.capabilityId));
+    }
 
     const consolidator = new CognitiveConsolidator();
     const capBefore = consolidator.computeWorkflowCapsule(
