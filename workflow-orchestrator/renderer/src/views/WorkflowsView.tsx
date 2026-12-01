@@ -43,6 +43,7 @@ interface WorkflowsViewProps {
   readonly selectedWorkflowId: string | null;
   readonly onSelectWorkflow: (workflowId: string) => void;
   readonly onRefreshBootstrap: () => Promise<void>;
+  readonly onOpenRequirements: () => void;
   readonly onStartedRun: (runId: string) => void;
 }
 
@@ -84,6 +85,7 @@ export function WorkflowsView(props: WorkflowsViewProps): ReactElement {
     onSelectWorkflow,
     onRefreshBootstrap,
     onStartedRun,
+    onOpenRequirements,
   } = props;
 
   const [detail, setDetail] = useState<WorkflowDetailSnapshot | null>(null);
@@ -94,6 +96,8 @@ export function WorkflowsView(props: WorkflowsViewProps): ReactElement {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   // Import Design Spec Modal & SE Workflow Customization
+  const [path, setPath] = useState<'full' | 'debug'>('full');
+  const [importWorkspaceId, setImportWorkspaceId] = useState('');
   const [showImport, setShowImport] = useState(false);
   const [selectedPresetId, setSelectedPresetId] = useState(
     designSpecPresets[0]?.id ?? '',
@@ -219,11 +223,13 @@ export function WorkflowsView(props: WorkflowsViewProps): ReactElement {
         setImportMd(reader.result);
       }
     };
+    reader.onerror = () => setErrorMsg(tr(lang, '文件读取失败，请重新选择 UTF-8 文本文件。', 'Cannot read the file. Select a UTF-8 text file.'));
     reader.readAsText(file);
   };
 
   const handleImportPrd = async (): Promise<void> => {
-    const ws = workspaces[0];
+    const ws = workspaces.find(w => w.id === importWorkspaceId && w.description !== 'hama-document-workspace')
+      ?? workspaces.find(w => w.description !== 'hama-document-workspace');
     if (!ws || !importMd.trim()) {
       return;
     }
@@ -247,6 +253,7 @@ export function WorkflowsView(props: WorkflowsViewProps): ReactElement {
         },
       });
       setShowImport(false);
+      setSubTab('graph');
       await onRefreshBootstrap();
       onSelectWorkflow(created.workflow.id);
       setDetail(created);
@@ -433,6 +440,20 @@ export function WorkflowsView(props: WorkflowsViewProps): ReactElement {
     <div
       style={{flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column'}}
     >
+      <section className="card" style={{margin: '10px 18px', padding: '12px 16px'}}>
+        <div className="hama-row">
+          <div className="hama-actions">
+            <button className={`btn ${path === 'full' ? 'btn-primary' : ''}`} onClick={() => setPath('full')}>
+              {tr(lang, '完整流程', 'Full workflow')}</button>
+            <button className={`btn ${path === 'debug' ? 'btn-primary' : ''}`} onClick={() => {setPath('debug'); setShowImport(true);}}>
+              {tr(lang, '独立调试第二部分', 'Debug orchestration independently')}</button>
+          </div>
+          <button className="btn" onClick={onOpenRequirements}>{tr(lang, '前往需求工程与设计', 'Open requirements & design')}</button>
+        </div>
+        <p style={{margin: '8px 0 0'}}>{path === 'full'
+          ? tr(lang, '总览：需求 → 软件设计 → PM 编排 → 校验 / 试运行 → 锁版 → 实时执行。下方列表可继续任何来源的工作流。', 'Overview: Requirements → Design → PM planning → Validation / Trial → Lock → Live execution. Continue any workflow below.')
+          : tr(lang, '直接输入规格即可编排，无需运行需求工程。产物已进入工作流列表，可切回完整流程继续执行。', 'Plan directly from a specification. Results join the workflow list and can continue in the full workflow.')}</p>
+      </section>
       {/* Top Design Studio Bar */}
       <div
         style={{
@@ -1423,6 +1444,14 @@ export function WorkflowsView(props: WorkflowsViewProps): ReactElement {
               )}
             </p>
 
+            {errorMsg && <div className="error-banner" role="alert">{errorMsg}</div>}
+            <label>{tr(lang, '目标工作区', 'Target workspace')}
+              <select value={importWorkspaceId || workspaces.find(w => w.description !== 'hama-document-workspace')?.id || ''}
+                onChange={e => setImportWorkspaceId(e.target.value)}>
+                {workspaces.filter(w => w.description !== 'hama-document-workspace').map(w => <option key={w.id} value={w.id}>{w.name}</option>)}
+              </select>
+            </label>
+            <p>{tr(lang, '接受 Markdown / 纯文本、需求基线 PRD、PM 交接 JSON（goalSpec）。独立导入是调试副本，不代替正式设计签收。', 'Accepts Markdown / text, baseline PRD and PM handoff JSON (goalSpec). Independent imports are debug copies, not formal design receipts.')}</p>
             {/* Built-in Test Case Switcher + Local File Upload */}
             <div
               style={{
@@ -1456,11 +1485,13 @@ export function WorkflowsView(props: WorkflowsViewProps): ReactElement {
                   </option>
                 ))}
               </select>
+              <button className="btn" onClick={() => applyDesignPreset(selectedPresetId || designSpecPresets[0]?.id || '')}>
+                {tr(lang, '载入示例规格', 'Load example specification')}</button>
               <label className="btn btn-soft" style={{cursor: 'pointer'}}>
-                {tr(lang, '上传 .md/.txt 规格文件', 'Upload .md/.txt Spec')}
+                {tr(lang, '上传 .md/.txt/.json 规格文件', 'Upload .md/.txt/.json Spec')}
                 <input
                   type="file"
-                  accept=".md,.markdown,.txt"
+                  accept=".md,.markdown,.txt,.json"
                   style={{display: 'none'}}
                   onChange={e => {
                     handleUploadDesignSpecFile(e.target.files?.[0]);
@@ -1705,6 +1736,7 @@ export function WorkflowsView(props: WorkflowsViewProps): ReactElement {
               </label>
             </div>
             <textarea
+              aria-label={tr(lang, '设计规格内容', 'Design specification content')}
               className="mono"
               rows={11}
               value={importMd}
@@ -1733,8 +1765,8 @@ export function WorkflowsView(props: WorkflowsViewProps): ReactElement {
               >
                 {tr(
                   lang,
-                  'PM 分解并生成编排图',
-                  'PM Decompose & Compile Twin-Graph',
+                  '导入并编排',
+                  'Import & Plan',
                 )}
               </button>
             </div>

@@ -247,6 +247,7 @@ export function App(): ReactElement {
             selectedWorkflowId={selectedWorkflowId}
             onSelectWorkflow={setSelectedWorkflowId}
             onRefreshBootstrap={loadBootstrap}
+            onOpenRequirements={() => setSection('requirements')}
             onStartedRun={runId => {
               setSelectedRunId(runId);
               setSection('live');

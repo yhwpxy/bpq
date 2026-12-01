@@ -123,3 +123,11 @@ ExecutorKind: agent / tool / human / control
 ```
 
 Git 工作树隔离、受限并发、条件路径跳过、Join、人工门禁、GhostNode、有界返工和 rescue refs 均直接沿用参考引擎。HAMA 使用 document-runs 文档目录，不伪装成代码工作树。设计交接按 (designId, revision, workspaceId) 幂等，并保留需求/AC 的原始 ID。
+
+## 2026-12-01 独立调试输入与导出扩展
+
+路由、请求字段和返回 DTO 不变。`POST /api/workflows/import-requirements` 的 `markdown` 字符串现在可承载 Markdown、纯文本、完整 GoalSpec JSON，或 PM 交接投影 `{schemaVersion, designRef, goalSpec, ...}` 的 JSON；解析器消费 `goalSpec`，保持需求/AC ID、归属、模块和契约。Markdown 导入识别 HAMA `renderPrd` 的 `### FR/NFR-… · 标题` 及 `**AC-…**`，不会把追踪元数据扩成需求。
+
+JSON 语法/结构错误或不支持的格式返回 422 `SPEC_INVALID` 与可读说明。独立导入生成新的普通工作流，清除外部验收通过标记，不创建正式 `design_handoffs` 回执，不冒充源设计审批。正式设计签收仍须原确认修订、哈希、live 基线与源码提交核验。
+
+导出响应仍为 `{workflowId,code,title,markdown,mermaid,json}`；Markdown 增加输入输出、执行角色/能力、依赖边类型、验证方式、人工门禁和拓扑分批顺序；Mermaid 标签附真实角色/能力并转义。SSE 没有新增事件；需求页使用 App 现有事件刷新计数，同时保留断线时的轮询。

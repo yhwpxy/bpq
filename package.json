@@ -19,6 +19,7 @@
     "check": "node scripts/check.mjs",
     "verify:reference": "node scripts/verify-reference.mjs",
     "verify:parity": "node scripts/verify-parity.mjs",
-    "package:release": "npm --prefix workflow-orchestrator run package:release"
+    "package:release": "npm --prefix workflow-orchestrator run package:release",
+    "verify:gates": "npm --prefix workflow-orchestrator run verify:gates"
   }
 }

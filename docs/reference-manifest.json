@@ -177,6 +177,18 @@
     "requirements-engineering/src/contracts.ts": {
       "sha256": "e6d62baade6d7bd3b1d53baf71497bca5d52b21c23a0314e9a2ca074bea28c81",
       "reason": "Type the existing persisted humanDecision link on an issue; no JSON schema relaxation."
+    },
+    "workflow-orchestrator/renderer/src/App.tsx": {
+      "sha256": "449a31c150d4726c46a5c98a8e7da8417f9c0396994c428e7e5af28fd72a972d",
+      "reason": "A/C 接入完整流程跳转，B 复用现有 SSE 刷新计数；五主视图及顺序不变。"
+    },
+    "workflow-orchestrator/renderer/src/views/WorkflowsView.tsx": {
+      "sha256": "25cade89116de7ab5c5f665c3a87757cf74ea2a48e41edfe1862aa8caec9a23a",
+      "reason": "A/C 独立调试入口、目标工程、Markdown/JSON 上传、内联导入错误；复用工作流生命周期。"
+    },
+    "workflow-orchestrator/src/core/spec-parser.ts": {
+      "sha256": "c89853cb0c908236d6f1be3535fd8b3f9844a510b592fe89518d9246d3e649ac",
+      "reason": "A 支持 PM goalSpec JSON 与真实 HAMA PRD 编号/验收归属；拒绝无法识别的结构，调试副本不创建正式交接凭据。"
     }
   }
 }

@@ -4,6 +4,7 @@
  */
 
 import {randomUUID} from 'node:crypto';
+import {OrchestratorError} from '../shared/errors.ts';
 import type {
   AcceptanceCriterion,
   CapabilityAdapterManifest,
@@ -146,14 +147,54 @@ function parseModuleBullet(
   };
 }
 
+// JSON keeps the actual PM goal projection; it never creates a formal handoff receipt.
+function parseGoalJson(raw: string, workflowId: string): GoalSpec {
+  try {
+    const packet = JSON.parse(raw);
+    const goal = packet?.goalSpec ?? packet;
+    const text = (v: unknown): v is string => typeof v === 'string';
+    const texts = (v: unknown): v is string[] => Array.isArray(v) && v.every(text);
+    if (!goal || !text(goal.title) || !goal.title.trim() || !text(goal.goal) || !goal.goal.trim() ||
+        !['inputs', 'outputs', 'constraints', 'domainRules'].every(k => texts(goal[k])) ||
+        !Array.isArray(goal.requirements) || !goal.requirements.length ||
+        !goal.requirements.every((r: GoalRequirement) => r && [r.id, r.code, r.title, r.description, r.verifyHint].every(text) && ['must', 'should'].includes(r.priority)) ||
+        !Array.isArray(goal.acceptanceCriteria) || !goal.acceptanceCriteria.length ||
+        !goal.acceptanceCriteria.every((a: AcceptanceCriterion) => a && [a.id, a.code, a.label].every(text) &&
+          (a.requirementId === undefined || goal.requirements.some((r: GoalRequirement) => r.id === a.requirementId)) &&
+          (a.verifyCommand === undefined || text(a.verifyCommand))) ||
+        !Array.isArray(goal.assumptions) || !goal.assumptions.every((a: GoalAssumption) => a &&
+          [a.id, a.text, a.rationale].every(text) && ['doc', 'suggested', 'user_confirmed'].includes(a.source)) ||
+        (goal.modules !== undefined && (!Array.isArray(goal.modules) || !goal.modules.every((m: DesignSpecModule) => m &&
+          [m.name, m.summary].every(text) && ['contract', 'backend', 'frontend', 'data', 'security', 'integration'].includes(m.layer) &&
+          texts(m.artifacts) && texts(m.relatedFrCodes) && m.relatedFrCodes.every(code => goal.requirements.some((r: GoalRequirement) => r.code === code)))))) {
+      throw new Error('Expected GoalSpec fields: title, goal, inputs, outputs, constraints, domainRules, requirements, acceptanceCriteria, assumptions; optional modules.');
+    }
+    if (new Set(goal.requirements.map((r: GoalRequirement) => r.code)).size !== goal.requirements.length ||
+        new Set(goal.requirements.map((r: GoalRequirement) => r.id)).size !== goal.requirements.length ||
+        new Set(goal.acceptanceCriteria.map((a: AcceptanceCriterion) => a.id)).size !== goal.acceptanceCriteria.length) throw new Error('Duplicate requirement or acceptance IDs.');
+    return {id: `spec-${randomUUID().slice(0, 8)}`, workflowId, rawMarkdown: text(goal.rawMarkdown) ? goal.rawMarkdown : raw,
+      title: goal.title, goal: goal.goal, inputs: goal.inputs, outputs: goal.outputs, constraints: goal.constraints,
+      domainRules: goal.domainRules, modules: goal.modules, requirements: goal.requirements,
+      acceptanceCriteria: goal.acceptanceCriteria.map((a: AcceptanceCriterion) => ({...a, verified: false, evidenceNodeId: undefined})),
+      assumptions: goal.assumptions, updatedAt: new Date().toISOString()};
+  } catch (error) {
+    throw new OrchestratorError('SPEC_INVALID', `JSON 规格无效，请粘贴 PM 输入的 goalSpec 或完整 GoalSpec / Invalid JSON specification: ${(error as Error).message}`, 422);
+  }
+}
+
 export function parseRequirementsMarkdown(input: {
   readonly workflowId: string;
   readonly rawMarkdown: string;
   readonly titleHint?: string;
   readonly defaultVerifyCommand?: string;
 }): GoalSpec {
+  const raw = input.rawMarkdown.trim().replace(/^```(?:json|markdown|md)\s*\n([\s\S]*?)\n```$/i, '$1');
+  if (/^[{\[]/.test(raw)) return parseGoalJson(raw, input.workflowId);
+  if (!raw || !/[\p{L}\p{N}]/u.test(raw) || /^```|^<(!doctype|html)/i.test(raw)) {
+    throw new OrchestratorError('SPEC_INVALID', '无法识别规格，请输入 Markdown、纯文本需求或 PM JSON / Enter Markdown, plain text requirements or PM JSON.', 422);
+  }
   const now = new Date().toISOString();
-  const lines = input.rawMarkdown.split(/\r?\n/);
+  const lines = raw.split(/\r?\n/);
 
   let parsedTitle = input.titleHint?.trim() ?? '';
   let activeSection: SectionKey = 'goal';
@@ -171,9 +212,32 @@ export function parseRequirementsMarkdown(input: {
     other: [],
   };
 
+  const prdRequirements: GoalRequirement[] = [];
+  const prdAcceptance: AcceptanceCriterion[] = [];
+  let currentPrd: GoalRequirement | undefined;
   for (const rawLine of lines) {
     const trimmed = rawLine.trim();
     if (!trimmed) {
+      continue;
+    }
+    const prdHeading = /^###\s+((?:FR|NFR)-[A-Za-z0-9_-]+)\s+·\s+(.+)$/.exec(trimmed);
+    if (prdHeading) {
+      currentPrd = {id: prdHeading[1]!, code: prdHeading[1]!, title: prdHeading[2]!, description: '',
+        priority: 'must', verifyHint: input.defaultVerifyCommand ?? 'echo Verification gate passed'};
+      prdRequirements.push(currentPrd);
+      continue;
+    }
+    if (/^##\s/.test(trimmed)) currentPrd = undefined;
+    if (currentPrd) {
+      const ac = /^-\s+\*\*(AC-[A-Za-z0-9_-]+)\*\*\s+(.+)$/.exec(trimmed);
+      if (ac) prdAcceptance.push({id: ac[1]!, code: ac[1]!, label: ac[2]!, requirementId: currentPrd.id, verified: false});
+      else if (trimmed.startsWith('优先级 ')) {
+        currentPrd = {...currentPrd, priority: /^优先级 must/.test(trimmed) ? 'must' : 'should'};
+        prdRequirements[prdRequirements.length - 1] = currentPrd;
+      } else {
+        currentPrd = {...currentPrd, description: [currentPrd.description, cleanBullet(trimmed)].filter(Boolean).join('\n')};
+        prdRequirements[prdRequirements.length - 1] = currentPrd;
+      }
       continue;
     }
     const h1 = /^#\s+(.+)$/.exec(trimmed);
@@ -183,6 +247,7 @@ export function parseRequirementsMarkdown(input: {
     }
     const h2 = /^#{2,4}\s+(.+)$/.exec(trimmed);
     if (h2) {
+      if (h2[1] === '背景与目标' && /###\s+(FR|NFR)-/.test(raw)) buckets.goal.length = 0;
       activeSection = classifyHeading(h2[1]!);
       continue;
     }
@@ -202,7 +267,7 @@ export function parseRequirementsMarkdown(input: {
         ? buckets.other
         : [goal];
 
-  const requirements: GoalRequirement[] = rawReqLines.map((line, index) => {
+  const requirements: GoalRequirement[] = prdRequirements.length ? prdRequirements : rawReqLines.map((line, index) => {
     const codeMatch = /^(?:\*\*)?(FR-\d+|REQ-\d+)(?:\*\*)?[:：\s-]+(.+)$/i.exec(
       line,
     );
@@ -230,7 +295,7 @@ export function parseRequirementsMarkdown(input: {
     parseModuleBullet(line, idx, requirements),
   );
 
-  const acceptanceCriteria: AcceptanceCriterion[] = (
+  const acceptanceCriteria: AcceptanceCriterion[] = prdRequirements.length ? prdAcceptance : (
     buckets.acceptance.length > 0
       ? buckets.acceptance
       : requirements.slice(0, 3).map(r => `Verify ${r.code}: ${r.title}`)
@@ -276,7 +341,7 @@ export function parseRequirementsMarkdown(input: {
       rationale: 'Suggested because no explicit Outputs section was specified.',
     });
   }
-  if (buckets.acceptance.length === 0) {
+  if (buckets.acceptance.length === 0 && !prdAcceptance.length) {
     assumptions.push({
       id: 'asm-sug-ac',
       text: 'Acceptance criteria were synthesized automatically from top functional requirements.',
