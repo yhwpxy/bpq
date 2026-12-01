@@ -1,6 +1,6 @@
 # BPQ · 需求工程、软件设计与工作流编排
 
-BPQ 将软件想法依次转换为需求基线、软件设计和可执行工作流，提供本机 Web 工作台与 Electron 桌面入口。三个子系统直接移植自 `ycwang-April/SE-TeamPrjoect` 的提交 `472cd7a5891a1a1bd22247a53197c78dc637d452`；目录、业务源码、数据契约、页面和锁文件保持一致。BPQ 保留原 Git 历史，旧 Vue/Express 模拟编排器可在历史提交 `7a9e7cf` 查看；旧 Plan JSON 不提供导入兼容。
+BPQ 将软件想法依次转换为需求基线、软件设计和可执行工作流，提供本机 Web 工作台与 Electron 桌面入口。三个子系统直接移植自 `ycwang-April/SE-TeamPrjoect` 的提交 `472cd7a5891a1a1bd22247a53197c78dc637d452`；移植基线保留参考目录与锁文件；后续授权修复及本次 UI/导入/导出增强按文件登记在参考清单的 localFixes 中。BPQ 保留原 Git 历史，旧 Vue/Express 模拟编排器可在历史提交 `7a9e7cf` 查看；旧 Plan JSON 不提供导入兼容。
 
 ## 项目简介与功能
 
@@ -35,7 +35,7 @@ npm run check
 npm start
 ```
 
-`setup` 在 `workflow-orchestrator/` 安装锁定依赖；`check` 检查参考文件一致性、服务端/前端类型、生产构建、三组编排门禁及 14 项需求/设计测试。验收脚本使用本地模型协议夹具及临时数据库，不需要付费模型密钥。
+`setup` 在 `workflow-orchestrator/` 安装锁定依赖；`check` 检查参考文件一致性、服务端/前端类型、生产构建、三组编排门禁及当前 30 项需求/设计测试。验收脚本使用本地模型协议夹具及临时数据库，不需要付费模型密钥。
 
 也可以完全沿用参考项目命令：
 
@@ -195,3 +195,7 @@ npm run verify:parity -- work/reference
 4. 人工决定显示操作者、门禁、时间、目标版本及意见。A/B/C 回路只在真实工件出现时显示；默认校园 demo 各议题第一轮即达成共识，不会虚构讨论阻塞或自动评价返工。
 
 2026-12-01 当前分支的 `npm run check` 实际执行 30 项需求/设计测试（早期文档中的 14 项为旧记录）；另可在根目录执行 `npm run verify:gates`。参考哈希仍全部检查，本次授权扩展逐文件记录在 `docs/reference-manifest.json` 的 `localFixes`，没有放宽门禁或改动路由。
+
+协议夹具 `scripts/ui-fixture.mjs` 的设计生成仅支持 `acceptance-counter` 和 `acceptance-ledger` 项目 ID；手动演示可新建 `acceptance-ledger`，Idea 使用 `[ledger] 保存平衡分录及可回查的汇率快照`。任意其他项目应接真实模型，不能用固定夹具当作通用设计模型。
+
+本次逐步点击记录、命令结果与限制见 [2026-12-01 验收记录](docs/acceptance/2026-12-01/REPORT.md)。

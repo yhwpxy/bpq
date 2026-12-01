@@ -1,6 +1,6 @@
 # API、SSE 与状态契约
 
-参考及当前入口均为 `workflow-orchestrator/src/server/http-router.ts`，业务代码逐字节一致。路由清单从该文件提取，共 60 个方法/路径组合；`docs/api-routes.json` 保存入口行号。动态参数中的 `:id` 按路径分别表示 designId、workflowId、runId、gateId、workspaceId、nodeId、capabilityId、providerId 或 sessionId；`:revision` 为正整数。
+参考及当前入口均为 `workflow-orchestrator/src/server/http-router.ts`，路由结构保留；2026-12-01 输入/导出兼容扩展见本文末尾。路由清单从该文件提取，共 60 个方法/路径组合；`docs/api-routes.json` 保存入口行号。动态参数中的 `:id` 按路径分别表示 designId、workflowId、runId、gateId、workspaceId、nodeId、capabilityId、providerId 或 sessionId；`:revision` 为正整数。
 
 ## 通用规则
 
@@ -85,7 +85,7 @@
 - `software-design/src/reviews.ts`：评审请求、DesignRevision、修订采纳/返工校验与历史决定。
 - `software-design/src/pm-input.ts` 与 `handoff.ts`：结构化 PM 输入、原需求/AC 编号、设计引用和签收回执。
 
-以上文件在两个仓库中路径和内容均相同，字段清单可直接对照，未引入新的转换协议。
+以上文件路径可直接对照；原始参考哈希与明确登记的本地增强哈希由 verify:reference 校验。
 
 ## SSE
 
