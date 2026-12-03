@@ -4,7 +4,7 @@
   "provider": "DeepSeek Official",
   "model": "deepseek-flash",
   "baseUrl": "https://api.deepseek.com/v1",
-  "credentialSource": "Existing BPQ local .env DEEPSEEK_API_KEY; new key in chat not used",
+  "credentialSource": "Successful workflows used existing BPQ local .env DEEPSEEK_API_KEY. User-confirmed replacement key was subsequently probed and also returned HTTP 402; not installed in runtime.",
   "credentialFingerprint": "7d368bd8e5b0",
   "hama": [
     {
@@ -903,5 +903,14 @@
       "failures": [],
       "offline": false
     }
-  ]
+  ],
+  "replacementCredentialProbe": {
+    "time": "2026-12-03T04:56:34.809132+00:00",
+    "provider": "DeepSeek Official",
+    "model": "deepseek-flash",
+    "credentialFingerprint": "7d368bd8e5b0",
+    "httpStatus": 402,
+    "errorCode": "insufficient_balance_error",
+    "runtimeConfigurationChanged": false
+  }
 }

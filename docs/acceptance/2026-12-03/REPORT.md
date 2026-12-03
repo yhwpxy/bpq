@@ -39,7 +39,7 @@ npm run verify:gates
 - 提供商：**DeepSeek Official**。
 - 地址：`https://api.deepseek.com/v1`；模型：**deepseek-flash**。
 - 密钥：来自同仓库此前本机 `.env` 的 `DEEPSEEK_API_KEY`，恢复到当前忽略提交的 `.env`，权限0600。具体凭据指纹见 evidence.json，未保存密钥明文。
-- 本轮聊天新提供的密钥未使用：服务商未得到答复时，已在既有项目配置中找到明确归属且可用的密钥。
+- 用户随后确认聊天中提供的新密钥属于 DeepSeek 官方。已用该密钥向官方 `/v1/chat/completions` 发起真实 `deepseek-flash` 最小请求，同样返回 HTTP 402 `Insufficient Balance`（凭据 SHA-256 指纹 `7d368bd8e5b0`）。该密钥仅用于连通性探测，未替换运行时配置、未用于继续工作流；仍需充值或另一枚可用密钥。
 - 通过本机代理真实访问 `/models` 并以最小聊天请求验证 HTTP 200 后开始验收。
 - HAMA live、Design Agent、执行节点及 QA 使用真实在线 API。校园 demo 与自动测试夹具明确另列。
 - 正式 PM 签收及独立快速导入使用**结构化 PM 分解**，没有冒称在线 PM 推理；“隔离试运行”是项目原有图模拟，执行阶段才真实调用模型、写入隔离工作树和产生 Git 检查点。
