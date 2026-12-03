@@ -126,9 +126,9 @@ export class WorkflowPlannerEngine {
         workflowId: wf.id,
         runId: null,
         category: 'spec',
-        author: `PM Agent (${report.mode})`,
-        title: `Imported Design Spec & planned ${planned.nodes.length} nodes`,
-        detail: `${report.pmNarrative} (${goalSpec.requirements.length} FRs, ${goalSpec.acceptanceCriteria.length} ACs, ${validation.errorCount} blocking errors, ${validation.warningCount} warnings).`,
+        author: `项目管理智能体（${report.mode})`,
+        title: `已导入设计规格并规划 ${planned.nodes.length} 个节点`,
+        detail: `${report.pmNarrative} (${goalSpec.requirements.length} 项功能需求，${goalSpec.acceptanceCriteria.length} 项验收标准，${validation.errorCount} 项阻断错误，${validation.warningCount} 项警告）。`,
       });
     });
 
@@ -273,9 +273,9 @@ export class WorkflowPlannerEngine {
         workflowId,
         runId: null,
         category: 'spec',
-        author: 'Design Editor',
-        title: 'Updated GoalSpec',
-        detail: `Re-validated spec (${validation.errorCount} errors, ${validation.warningCount} warnings).`,
+        author: '设计编辑器',
+        title: '已更新目标规格',
+        detail: `已重新校验规格（${validation.errorCount} 项错误，${validation.warningCount} 项警告）。`,
       });
     });
 
@@ -344,7 +344,7 @@ export class WorkflowPlannerEngine {
         runId: null,
         category: 'plan',
         author: 'WorkflowPlannerEngine',
-        title: 'Re-compiled Twin-Graph from GoalSpec',
+        title: '已从目标规格重新编译孪生图',
         detail: impact.summary,
       });
     });
@@ -416,7 +416,7 @@ export class WorkflowPlannerEngine {
             anchor?.id ??
             null,
           phaseId: add.phaseId ?? anchor?.phaseId ?? null,
-          phaseTitle: add.phaseTitle ?? anchor?.phaseTitle ?? 'Custom Phase',
+          phaseTitle: add.phaseTitle ?? anchor?.phaseTitle ?? '自定义阶段',
           depth: 1,
           kind: add.kind,
           executorKind: add.executorKind,
@@ -427,8 +427,8 @@ export class WorkflowPlannerEngine {
           description: add.description,
           planningRationale: add.planningRationale,
           requirementRefs: add.requirementRefs ?? [],
-          inputContract: add.inputContract ?? 'Upstream Context',
-          outputContract: add.outputContract ?? 'Step Output',
+          inputContract: add.inputContract ?? '上游上下文',
+          outputContract: add.outputContract ?? '步骤输出',
           fileScope: add.fileScope ?? [],
           gateCommand: add.gateCommand ?? null,
           branchCondition: null,
@@ -516,9 +516,9 @@ export class WorkflowPlannerEngine {
         workflowId,
         runId: null,
         category: 'validation',
-        author: 'Design Studio',
-        title: 'Edited Draft Twin-Graph',
-        detail: `${impact.summary} | Validation errors=${validation.errorCount}`,
+        author: '编排设计台',
+        title: '已编辑孪生图草稿',
+        detail: `${impact.summary} | 校验错误=${validation.errorCount}`,
       });
     });
 
@@ -566,11 +566,11 @@ export class WorkflowPlannerEngine {
         workflowId,
         runId: null,
         category: 'trial',
-        author: 'Trial Simulator',
+        author: '试运行模拟器',
         title: trial.passed
-          ? `Trial Run PASSED (${trial.simulatedPath.length} active, ${trial.skippedNodes.length} skipped)`
-          : `Trial Run BLOCKED (${trial.blockingIssues.length} errors)`,
-        detail: `Path: ${trial.simulatedPath.join(' -> ')}`,
+          ? `试运行通过（${trial.simulatedPath.length} 个活动节点，${trial.skippedNodes.length} 个跳过）`
+          : `试运行被阻断（${trial.blockingIssues.length} 项错误）`,
+        detail: `路径：${trial.simulatedPath.join(' -> ')}`,
       });
     });
 
@@ -602,7 +602,7 @@ export class WorkflowPlannerEngine {
     if (!validation.valid) {
       throw new OrchestratorError(
         'SPEC_INVALID',
-        `Cannot lock workflow version: ${validation.errorCount} blocking validation error(s) remain.`,
+        `无法锁定工作流版本：${validation.errorCount} 项阻断性校验错误尚未解决。`,
         400,
         {issues: validation.issues},
       );
@@ -640,8 +640,8 @@ export class WorkflowPlannerEngine {
         runId: null,
         category: 'version',
         author: snapshot.frozenBy,
-        title: `Locked immutable snapshot ${versionTag}`,
-        detail: `${snapshot.nodes.length} nodes & GoalSpec frozen into ${versionId}.`,
+        title: `已锁定不可变快照 ${versionTag}`,
+        detail: `${snapshot.nodes.length} 个节点与目标规格已冻结至 ${versionId}.`,
       });
     });
 

@@ -64,11 +64,11 @@ export class ExecutionCertifier {
       passed,
       exitCode: res.exitCode,
       summary: passed
-        ? `Gate PASSED (${cmd}): ${out || 'exit 0'}`
-        : `Gate FAILED (exit ${res.exitCode}): ${out || 'command failed'}`,
+        ? `门禁通过（${cmd}): ${out || 'exit 0'}`
+        : `门禁失败（退出码 ${res.exitCode}): ${out || '命令失败'}`,
       errorMessage: passed
         ? ''
-        : `Shell gate "${cmd}" exited with ${res.exitCode}`,
+        : `命令门禁 "${cmd}" 的退出码为 ${res.exitCode}`,
       sessionId: null,
     };
   }
@@ -89,12 +89,12 @@ export class ExecutionCertifier {
     );
     const driftNote =
       drifts.length > 0
-        ? ` | DDD alerts (${drifts.length}): ${drifts.map(d => `${d.matchedAlias}->${d.canonicalTerm}`).join(', ')}`
-        : ' | DDD terminology clean';
+        ? ` | 领域术语告警（${drifts.length}): ${drifts.map(d => `${d.matchedAlias}->${d.canonicalTerm}`).join(', ')}`
+        : ' | 领域术语检查通过';
     return {
       passed: true,
       exitCode: 0,
-      summary: `Self-Check verified ${diff.changedFiles.length} modified file(s) across ${acCount} AC item(s). ${diff.summary}${driftNote}`,
+      summary: `自检已核验 ${diff.changedFiles.length} 个改动文件，覆盖 ${acCount} 项验收标准。${diff.summary}${driftNote}`,
       errorMessage: '',
       sessionId: null,
     };
@@ -195,7 +195,7 @@ export class ExecutionCertifier {
         : {
             passed: false,
             score: 0,
-            findings: [result.errorMessage || 'Evaluator invocation failed'],
+            findings: [result.errorMessage || '评估者调用失败'],
           };
 
     this.store.finishSession(
@@ -205,7 +205,7 @@ export class ExecutionCertifier {
     return {
       passed: verdict.passed,
       exitCode: verdict.passed ? 0 : 1,
-      summary: `QA Score=${verdict.score.toFixed(2)} (${verdict.passed ? 'PASS' : 'FAIL'}): ${verdict.findings.join('; ')}`,
+      summary: `质量审校评分=${verdict.score.toFixed(2)} (${verdict.passed ? 'PASS' : 'FAIL'}): ${verdict.findings.join('; ')}`,
       errorMessage: verdict.passed ? '' : verdict.findings.join('; '),
       sessionId: session.id,
       inputTokens: result.inputTokens,

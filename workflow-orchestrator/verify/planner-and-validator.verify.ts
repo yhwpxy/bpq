@@ -133,7 +133,7 @@ function run(): void {
     assert.equal(blockedDraft.validation.valid, false);
     assert.throws(
       () => planner.confirmVersion(imported.workflow.id),
-      /blocking validation error/i,
+      /阻断性校验错误/,
       'confirmVersion must fail closed when Error-level validation issues exist',
     );
 

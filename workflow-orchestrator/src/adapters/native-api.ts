@@ -497,7 +497,7 @@ const TOOLS_OPENAI = [
     type: 'function',
     function: {
       name: 'read_file',
-      description: 'Read a file inside the isolated git worktree.',
+      description: '读取 Git 隔离工作目录内的文件。',
       parameters: {
         type: 'object',
         properties: {path: {type: 'string'}},
@@ -509,7 +509,7 @@ const TOOLS_OPENAI = [
     type: 'function',
     function: {
       name: 'list_dir',
-      description: 'List directory entries inside the worktree.',
+      description: '列出隔离工作目录中的目录项。',
       parameters: {
         type: 'object',
         properties: {path: {type: 'string'}},
@@ -520,7 +520,7 @@ const TOOLS_OPENAI = [
     type: 'function',
     function: {
       name: 'write_file',
-      description: 'Write a file inside the isolated worktree.',
+      description: '写入隔离工作目录中的文件。',
       parameters: {
         type: 'object',
         properties: {path: {type: 'string'}, content: {type: 'string'}},
@@ -553,11 +553,11 @@ function runWorktreeTool(
     }
     if (name === 'write_file') {
       if (req.readOnly) {
-        return 'POLICY_DENIED: write_file disabled for read-only evaluator.';
+        return 'POLICY_DENIED: 只读评估者禁止使用 write_file。';
       }
       const rel = String(args['path'] ?? '').trim();
       if (!rel) {
-        return 'Missing path';
+        return '缺少路径';
       }
       const content = String(args['content'] ?? '');
       const safe = worktrees.resolveInside(req.cwd, rel);
@@ -566,9 +566,9 @@ function runWorktreeTool(
       if (!modifiedFiles.includes(rel)) {
         modifiedFiles.push(rel);
       }
-      return `Wrote ${content.length} bytes to ${rel}`;
+      return `已写入 ${content.length} 字节至 ${rel}`;
     }
-    return `Unknown tool ${name}`;
+    return `未知工具 ${name}`;
   } catch (err) {
     return err instanceof Error ? err.message : String(err);
   }
@@ -584,13 +584,13 @@ async function runDeterministicOfflineSynthesis(
       passed: true,
       score: 0.96,
       findings: [
-        'Verified structural GoalSpec traceability, non-overlapping fileScope, and passing shell gate.',
+        '已验证目标规格结构追踪、文件范围互不重叠，以及命令门禁通过。',
       ],
     };
     const text = JSON.stringify(verdict, null, 2);
     req.onChunk?.(
       'assistant',
-      `[Deterministic Evaluator (no remote API key)] ${text}`,
+      `[确定性评估者（未配置远程 API 密钥）] ${text}`,
       'native-api',
     );
     return {
@@ -622,16 +622,16 @@ async function runDeterministicOfflineSynthesis(
       '',
       `- Role: \`${req.role}\``,
       `- Capability: \`${req.capability.id}\``,
-      '- Mode: Deterministic workspace artifact synthesis (no commercial LLM key configured)',
+      '- 模式：确定性工作区工件合成（未配置商业大模型密钥）',
       '',
-      '## Prompt Context',
+      '## 提示上下文',
       req.userPrompt.slice(0, 1200),
       '',
     ].join('\n'),
     'utf8',
   );
 
-  const summary = `Synthesized deliverable artifact ${relTarget} (offline deterministic mode — configure a Model Provider API key for live LLM execution).`;
+  const summary = `已合成交付工件 ${relTarget}（离线确定性模式；请配置模型提供商 API 密钥以执行真实模型调用）。`;
   req.onChunk?.('assistant', summary, 'native-api');
   return {
     outcome: 'completed',
@@ -660,7 +660,7 @@ export async function runNativeApiCapability(
       return {
         outcome: 'task_failure', exitCode: 1, finalText: '', modifiedFiles: [],
         inputTokens: 0, cachedTokens: 0, outputTokens: 0,
-        durationSec: 0, errorMessage: 'No configured native model credentials',
+        durationSec: 0, errorMessage: '尚未配置原生模型凭据',
       };
     }
     return runDeterministicOfflineSynthesis(req, worktrees, t0);
@@ -681,7 +681,7 @@ export async function runNativeApiCapability(
 
   const timeoutController = new AbortController();
   const timeoutTimer = setTimeout(
-    () => timeoutController.abort(new Error('Native API capability timed out')),
+    () => timeoutController.abort(new Error('原生 API 能力调用超时')),
     req.timeoutMs ?? 180_000,
   );
   const requestSignal = req.signal
@@ -797,7 +797,7 @@ export async function runNativeApiCapability(
               0.1,
               Number(((Date.now() - t0) / 1000).toFixed(2)),
             ),
-            errorMessage: 'Provider returned HTTP 429 rate limit',
+            errorMessage: '提供商返回 HTTP 429，已触发限流',
           };
         }
 
@@ -842,7 +842,7 @@ export async function runNativeApiCapability(
           Record<string, unknown>
         >;
         if (req.textOnly && toolCalls.length > 0) {
-          throw new Error('Tools are disabled for this invocation');
+          throw new Error('本次调用已禁用工具');
         }
         if (reasoning.trim()) {
           const snippet =
@@ -883,7 +883,7 @@ export async function runNativeApiCapability(
               unknown
             >;
           } catch {
-            const out = 'Invalid tool arguments: JSON was incomplete or malformed. Send valid JSON with path and content; shorten or split the file if needed.';
+            const out = '工具参数无效：JSON 不完整或格式错误。请提交包含 path 和 content 的有效 JSON，必要时缩短或拆分文件。';
             req.onChunk?.('tool', out, tName);
             messages.push({role: 'tool', tool_call_id: String(tc['id'] ?? ''), content: out});
             continue;
@@ -914,9 +914,9 @@ export async function runNativeApiCapability(
         finalText:
           finalText ||
           (modifiedFiles.length > 0
-            ? `Modified ${modifiedFiles.join(', ')} via ${effectiveModel}`
+            ? `已修改 ${modifiedFiles.join(', ')} via ${effectiveModel}`
             : lastAssistantText ||
-              `Completed ${req.nodeCode} via ${effectiveModel}`),
+              `已完成 ${req.nodeCode} via ${effectiveModel}`),
         modifiedFiles,
         inputTokens,
         cachedTokens,
@@ -985,7 +985,7 @@ export async function runNativeApiCapability(
     return {
       outcome: 'completed',
       exitCode: 0,
-      finalText: finalText || `Completed ${req.nodeCode} via ${effectiveModel}`,
+      finalText: finalText || `已完成 ${req.nodeCode} via ${effectiveModel}`,
       modifiedFiles,
       inputTokens,
       cachedTokens,
@@ -1004,7 +1004,7 @@ export async function runNativeApiCapability(
       cachedTokens,
       outputTokens,
       durationSec: Math.max(0.1, Number(((Date.now() - t0) / 1000).toFixed(2))),
-      errorMessage: msg || 'Native API request failed',
+      errorMessage: msg || '原生 API 请求失败',
     };
   } finally {
     clearTimeout(timeoutTimer);

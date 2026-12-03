@@ -74,7 +74,7 @@ export function runTrialSimulation(input: {
           capabilityId: node.capabilityId,
           simulatedStatus: 'skipped',
           branchDecision: null,
-          note: 'Conditional branch not selected in default trial run.',
+          note: '默认试运行未选择此条件分支。',
         });
         return {...node, status: 'skipped'};
       }
@@ -102,8 +102,8 @@ export function runTrialSimulation(input: {
             : null,
         note:
           node.kind === 'human_gate'
-            ? 'Trial simulated auto-approval of human gate.'
-            : `Simulated I/O contract OK (${node.inputContract || 'none'} -> ${node.outputContract || 'none'}).`,
+            ? '试运行中模拟自动批准人工门禁。'
+            : `输入输出契约模拟通过（${node.inputContract || 'none'} -> ${node.outputContract || 'none'}).`,
       });
       return {...node, status: 'succeeded'};
     });

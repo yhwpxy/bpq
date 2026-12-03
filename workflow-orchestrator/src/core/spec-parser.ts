@@ -136,7 +136,7 @@ function parseModuleBullet(
       .slice(0, 20) || `module-${index + 1}`;
 
   return {
-    name: name || `Module ${index + 1}`,
+    name: name || `模块 ${index + 1}`,
     layer: inferModuleLayer(`${name} ${summary} ${scopeMatches.join(' ')}`),
     summary: summary || name,
     artifacts: scopeMatches.length > 0 ? scopeMatches : [`src/${slug}/**`],
@@ -167,11 +167,11 @@ function parseGoalJson(raw: string, workflowId: string): GoalSpec {
         (goal.modules !== undefined && (!Array.isArray(goal.modules) || !goal.modules.every((m: DesignSpecModule) => m &&
           [m.name, m.summary].every(text) && ['contract', 'backend', 'frontend', 'data', 'security', 'integration'].includes(m.layer) &&
           texts(m.artifacts) && texts(m.relatedFrCodes) && m.relatedFrCodes.every(code => goal.requirements.some((r: GoalRequirement) => r.code === code)))))) {
-      throw new Error('Expected GoalSpec fields: title, goal, inputs, outputs, constraints, domainRules, requirements, acceptanceCriteria, assumptions; optional modules.');
+      throw new Error('GoalSpec 必须包含字段：title、goal、inputs、outputs、constraints、domainRules、requirements、acceptanceCriteria、assumptions；modules 可选。');
     }
     if (new Set(goal.requirements.map((r: GoalRequirement) => r.code)).size !== goal.requirements.length ||
         new Set(goal.requirements.map((r: GoalRequirement) => r.id)).size !== goal.requirements.length ||
-        new Set(goal.acceptanceCriteria.map((a: AcceptanceCriterion) => a.id)).size !== goal.acceptanceCriteria.length) throw new Error('Duplicate requirement or acceptance IDs.');
+        new Set(goal.acceptanceCriteria.map((a: AcceptanceCriterion) => a.id)).size !== goal.acceptanceCriteria.length) throw new Error('需求或验收标准 ID 重复。');
     return {id: `spec-${randomUUID().slice(0, 8)}`, workflowId, rawMarkdown: text(goal.rawMarkdown) ? goal.rawMarkdown : raw,
       title: goal.title, goal: goal.goal, inputs: goal.inputs, outputs: goal.outputs, constraints: goal.constraints,
       domainRules: goal.domainRules, modules: goal.modules, requirements: goal.requirements,
@@ -254,11 +254,11 @@ export function parseRequirementsMarkdown(input: {
     buckets[activeSection].push(cleanBullet(trimmed));
   }
 
-  const title = parsedTitle || 'Untitled Design Specification';
+  const title = parsedTitle || '未命名设计规格';
   const goal =
     buckets.goal.join(' ').trim() ||
     buckets.other[0] ||
-    `Deliver verified implementation for ${title}`;
+    `交付经过验证的实现：${title}`;
 
   const rawReqLines =
     buckets.requirements.length > 0
@@ -298,7 +298,7 @@ export function parseRequirementsMarkdown(input: {
   const acceptanceCriteria: AcceptanceCriterion[] = prdRequirements.length ? prdAcceptance : (
     buckets.acceptance.length > 0
       ? buckets.acceptance
-      : requirements.slice(0, 3).map(r => `Verify ${r.code}: ${r.title}`)
+      : requirements.slice(0, 3).map(r => `验证 ${r.code}: ${r.title}`)
   ).map((line, index) => {
     const codeMatch = /^(?:\*\*)?(AC-\d+)(?:\*\*)?[:：\s-]+(.+)$/i.exec(line);
     const code = codeMatch
@@ -320,34 +320,34 @@ export function parseRequirementsMarkdown(input: {
       id: `asm-doc-${idx + 1}`,
       text,
       source: 'doc',
-      rationale: 'Extracted directly from Design Specification.',
+      rationale: '直接从设计规格中提取。',
     }),
   );
 
   if (buckets.inputs.length === 0) {
     assumptions.push({
       id: 'asm-sug-inputs',
-      text: 'Workspace repository source tree serves as primary input state.',
+      text: '以工作区仓库源码树作为主要输入状态。',
       source: 'suggested',
       rationale:
-        'Suggested because no explicit Inputs section was found in Markdown.',
+        'Markdown 中没有明确的输入章节，因此提出此建议。',
     });
   }
   if (buckets.outputs.length === 0) {
     assumptions.push({
       id: 'asm-sug-outputs',
-      text: 'Verified commit diff, gate exit report, and WBS audit bundle constitute deliverables.',
+      text: '交付物包括已验证的提交差异、门禁退出报告及工作分解结构审计包。',
       source: 'suggested',
-      rationale: 'Suggested because no explicit Outputs section was specified.',
+      rationale: '未指定明确的输出章节，因此提出此建议。',
     });
   }
   if (buckets.acceptance.length === 0 && !prdAcceptance.length) {
     assumptions.push({
       id: 'asm-sug-ac',
-      text: 'Acceptance criteria were synthesized automatically from top functional requirements.',
+      text: '已根据主要功能需求自动生成验收标准。',
       source: 'suggested',
       rationale:
-        'Review suggested AC items before locking workflow version for production runs.',
+        '锁定工作流版本用于正式运行前，请审查建议的验收标准。',
     });
   }
 
@@ -362,22 +362,22 @@ export function parseRequirementsMarkdown(input: {
       buckets.inputs.length > 0
         ? buckets.inputs
         : [
-            'Confirmed Design Specification (Markdown)',
-            'Target Git Repository',
+            '已确认的设计规格（Markdown）',
+            '目标 Git 仓库',
           ],
     outputs:
       buckets.outputs.length > 0
         ? buckets.outputs
         : [
-            'Implemented & Tested Source Changes',
-            'Verification & Audit Bundle',
+            '已实现并测试的源码改动',
+            '验证与审计包',
           ],
     constraints:
       buckets.constraints.length > 0
         ? buckets.constraints
         : [
-            'All workspace mutations must stay confined within assigned Git worktree.',
-            'Execution must fail closed if verification gates fail.',
+            '所有文件改动必须限定在分配的 Git 隔离工作目录内。',
+            '验证门禁失败时必须阻断执行。',
           ],
     domainRules: buckets.domainRules,
     requirements,

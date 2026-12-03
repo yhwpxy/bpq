@@ -59,14 +59,14 @@ export class PmAgentDecomposer {
 
     const moduleCount = input.goalSpec.modules?.length ?? 0;
     const pmNarrative = [
-      `PM Agent analyzed "${input.goalSpec.title}" using template "${resolved.templatePreset}"`,
-      `(${moduleCount > 0 ? `${moduleCount} explicit Design Spec modules` : 'FR-derived modules'} -> ${slices.length} parallel P2 task slices, maxWorkers=${resolved.maxParallelWorkers}).`,
+      `项目管理智能体已分析 "${input.goalSpec.title}"，使用模板 "${resolved.templatePreset}"`,
+      `(${moduleCount > 0 ? `${moduleCount} 个明确的设计规格模块` : '根据功能需求推导的模块'} -> ${slices.length} 个并行阶段 2 任务切片，最大执行者数量=${resolved.maxParallelWorkers}).`,
       resolved.includeHumanGate
-        ? 'Human sign-off gate enabled before parallel mutations.'
-        : 'Autonomous Phase 1 -> Phase 2 handoff enabled.',
+        ? '并行修改前已启用人工签核门禁。'
+        : '已启用阶段 1 → 阶段 2 自动交接。',
       resolved.includeSecurityPass
-        ? 'Pre-merge Security & Guardrail scan armed.'
-        : 'Streamlined integration without standalone security pass.',
+        ? '已启用合并前安全与约束扫描。'
+        : '采用精简集成流程，不单独执行安全检查。',
     ].join(' ');
 
     const report: PmDecompositionReport = {
@@ -210,14 +210,14 @@ export class PmAgentDecomposer {
       const rawText = extractLlmText(data, isAnthropic);
       const jsonMatch = /\{[\s\S]*\}/.exec(rawText);
       if (!jsonMatch) {
-        return fallback('Invalid JSON');
+        return fallback('JSON 无效');
       }
       const parsed = JSON.parse(jsonMatch[0]) as {
         narrative?: unknown;
         slices?: unknown;
       };
       if (!Array.isArray(parsed.slices) || parsed.slices.length < 2) {
-        return fallback('Missing task slices');
+        return fallback('缺少任务切片');
       }
 
       const validLayers = new Set<DesignSpecModule['layer']>([

@@ -35,6 +35,6 @@ export class OrchestratorError extends Error {
   }
 }
 
-export function assertNever(value: never, label = 'Unhandled variant'): never {
+export function assertNever(value: never, label = '未处理的分支类型'): never {
   throw new Error(`${label}: ${JSON.stringify(value)}`);
 }

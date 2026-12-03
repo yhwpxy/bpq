@@ -148,10 +148,10 @@ test('agent output failures expose validation details and corrected retries can 
   for (const scenario of [
     {name: 'agenda', detail: 'baseId 必须逐一覆盖'},
     {name: 'critique', detail: '质疑目标必须是其他角色的本轮提案'},
-    {name: 'schema', detail: '$.proposal: invalid text length or format'},
+    {name: 'schema', detail: '$.proposal: 文本长度或格式无效'},
     {name: 'source', detail: '提案须引用已存在的来源'},
     {name: 'json', detail: 'JSON 解析失败'},
-    {name: 'recovery', detail: '$.proposal: invalid text length or format'},
+    {name: 'recovery', detail: '$.proposal: 文本长度或格式无效'},
     {name: 'integration-recovery', detail: '候选范围必须关联真实议题'},
     {name: 'integration-invalid', detail: '候选范围必须关联真实议题'},
   ]) {
@@ -630,7 +630,7 @@ test('a hanging real HTTP transport is aborted and releases the model slot', asy
       capability: runtime.store.listCapabilities().find(c => c.id === 'native-api')!, cwd: temporary.path,
       permissionTier: 'strict', readOnly: true, textOnly: true, fileScope: [], systemPrompt: '', userPrompt: '', timeoutMs: 100});
     assert.equal(result.outcome, 'task_failure');
-    assert.match(result.errorMessage, /timed out/);
+    assert.match(result.errorMessage, /超时/);
     assert.ok(Date.now() - start < 2000);
     assert.equal(runtime.hub.getSlotSnapshot().activeWorkerSlots, 0);
   } finally {await runtime.stop(); fake.closeAllConnections(); await new Promise<void>(resolve => fake.close(() => resolve())); temporary.remove();}

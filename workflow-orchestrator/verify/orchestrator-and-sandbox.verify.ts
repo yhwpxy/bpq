@@ -187,7 +187,7 @@ async function run(): Promise<void> {
     assert.ok(
       finished2.recentAudit.some(a =>
         a.title.includes(
-          'Bounded rework #1 rewound via refs/orchestrator-backup',
+          '有界返工 #1 已通过以下引用回退：refs/orchestrator-backup',
         ),
       ),
       'Expected audit trail of non-destructive Git rescue ref rewind',

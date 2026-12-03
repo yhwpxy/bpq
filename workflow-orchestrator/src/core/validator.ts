@@ -80,8 +80,8 @@ export function validateWorkflowSpec(input: {
       issue(
         'error',
         'structure',
-        'Workflow graph has no executable nodes.',
-        'Generate Twin-Graph from GoalSpec or add task nodes.',
+        '工作流图中没有可执行节点。',
+        '请从目标规格生成孪生图，或添加任务节点。',
       ),
     );
   }
@@ -91,8 +91,8 @@ export function validateWorkflowSpec(input: {
       issue(
         'error',
         'structure',
-        'Forward Twin-Graph contains a dependency cycle outside explicit loop edges.',
-        'Remove cyclic dep/pass/fail edges or convert feedback edge to `loop`.',
+        '孪生图的前向依赖中存在环，且不属于显式返工边。',
+        '请移除构成环的 dep/pass/fail 边，或将反馈边改为 `loop`。',
       ),
     );
   }
@@ -104,8 +104,8 @@ export function validateWorkflowSpec(input: {
       issue(
         'error',
         'structure',
-        'Missing START entry node in Twin-Graph.',
-        'Add a START anchor node to establish deterministic execution root.',
+        '孪生图缺少 START 起点节点。',
+        '请添加 START 起点节点，建立确定的执行入口。',
       ),
     );
   }
@@ -114,8 +114,8 @@ export function validateWorkflowSpec(input: {
       issue(
         'error',
         'structure',
-        'Missing DONE sink node in Twin-Graph.',
-        'Add a DONE certification sink node reachable from verification gates.',
+        '孪生图缺少 DONE 终点节点。',
+        '请添加可从验证门禁到达的 DONE 交付终点节点。',
       ),
     );
   }
@@ -146,8 +146,8 @@ export function validateWorkflowSpec(input: {
         issue(
           'error',
           'structure',
-          'DONE node is unreachable from START via forward edges.',
-          'Connect intermediate phases through Join & Gates to DONE.',
+          '无法沿前向边从 START 到达 DONE 节点。',
+          '请通过汇聚节点和门禁，将中间阶段连接至 DONE。',
           doneNode.code,
         ),
       );
@@ -158,8 +158,8 @@ export function validateWorkflowSpec(input: {
           issue(
             'warning',
             'structure',
-            `Node ${n.code} ("${n.title}") is unreachable from START.`,
-            'Connect an incoming dependency edge or remove the orphan node.',
+            `节点 ${n.code} ("${n.title}"）无法从 START 到达。`,
+            '请连接入向依赖边，或移除孤立节点。',
             n.code,
           ),
         );
@@ -172,8 +172,8 @@ export function validateWorkflowSpec(input: {
       issue(
         'error',
         'structure',
-        `Bounded rework limit (${input.maxReworkIterations}) must be between 1 and 20.`,
-        'Set maxReworkIterations within safe bounds to avoid unbounded loops.',
+        `返工次数上限（${input.maxReworkIterations}）必须在 1 到 20 之间。`,
+        '请将 maxReworkIterations 设置在安全范围内，避免无限循环。',
       ),
     );
   }
@@ -184,8 +184,8 @@ export function validateWorkflowSpec(input: {
       issue(
         'error',
         'spec_coverage',
-        'GoalSpec lacks a concrete goal statement.',
-        'Specify the workflow goal before compiling or running.',
+        '目标规格缺少明确的目标说明。',
+        '编译或运行前，请填写工作流目标。',
       ),
     );
   }
@@ -203,8 +203,8 @@ export function validateWorkflowSpec(input: {
         issue(
           'warning',
           'spec_coverage',
-          `Node ${node.code} has empty Planning Rationale.`,
-          'Document why this task is decomposed here and what constraint it satisfies.',
+          `节点 ${node.code} 缺少规划理由。`,
+          '请说明在此处拆解该任务的原因，以及它满足的约束。',
           node.code,
         ),
       );
@@ -217,8 +217,8 @@ export function validateWorkflowSpec(input: {
         issue(
           'warning',
           'contract',
-          `Task ${node.code} is missing explicit input/output contract.`,
-          'Define inputContract and outputContract for reliable data handoff.',
+          `任务 ${node.code} 缺少明确的输入输出契约。`,
+          '请定义 inputContract 和 outputContract，确保数据交接可靠。',
           node.code,
         ),
       );
@@ -231,8 +231,8 @@ export function validateWorkflowSpec(input: {
         issue(
           req.priority === 'must' ? 'error' : 'warning',
           'spec_coverage',
-          `Requirement ${req.code} ("${req.title}") is not mapped to any Twin-Graph node.`,
-          `Attach ${req.code} to an existing Task's requirementRefs or add a dedicated task.`,
+          `需求 ${req.code} ("${req.title}"）未映射到任何孪生图节点。`,
+          `请将 ${req.code} 加入已有任务的 requirementRefs，或添加专用任务。`,
           null,
           req.code,
         ),
@@ -246,8 +246,8 @@ export function validateWorkflowSpec(input: {
         issue(
           'info',
           'spec_coverage',
-          `Unconfirmed suggested assumption: "${asm.text}"`,
-          'Review and confirm or replace auto-suggested assumptions in GoalSpec.',
+          `尚未确认的建议假设："${asm.text}"`,
+          '请检查并确认或替换目标规格中自动提出的假设。',
         ),
       );
     }
@@ -264,8 +264,8 @@ export function validateWorkflowSpec(input: {
         issue(
           'error',
           'capability',
-          `Node ${node.code} binds unknown capability "${node.capabilityId}".`,
-          'Assign a registered enabled capability in the Node Inspector.',
+          `节点 ${node.code} 绑定了未知能力 "${node.capabilityId}".`,
+          '请在节点检查器中分配已注册且已启用的能力。',
           node.code,
         ),
       );
@@ -276,8 +276,8 @@ export function validateWorkflowSpec(input: {
         issue(
           'error',
           'capability',
-          `Node ${node.code} binds disabled capability "${cap.label}".`,
-          'Enable the capability or switch node assignment to a healthy capability.',
+          `节点 ${node.code} 绑定了已禁用能力 "${cap.label}".`,
+          '请启用该能力，或将节点切换至可用能力。',
           node.code,
         ),
       );
@@ -289,8 +289,8 @@ export function validateWorkflowSpec(input: {
         issue(
           'error',
           'capability',
-          `Capability "${cap.label}" assigned to ${node.code} has an OPEN circuit breaker (${health.lastError || 'recent consecutive failures'}).`,
-          'Switch to an alternative capability or reset/re-probe the circuit in Capabilities Pool.',
+          `能力 "${cap.label}" 已分配给 ${node.code}，熔断器已断开（${health.lastError || '近期连续失败'}).`,
+          '请切换其他能力，或在能力池中重置并重新探测熔断状态。',
           node.code,
         ),
       );
@@ -304,8 +304,8 @@ export function validateWorkflowSpec(input: {
         issue(
           'warning',
           'policy',
-          'Permission tier is STRICT but graph contains no human_gate node.',
-          'Add a human approval gate before mutating or releasing artifacts.',
+          '当前权限为严格级别，但图中没有 human_gate 节点。',
+          '修改或发布工件前，请添加人工门禁。',
         ),
       );
     }
@@ -342,8 +342,8 @@ export function validateWorkflowSpec(input: {
           issue(
             'warning',
             'conflict',
-            `Parallel sibling tasks ${a.code} and ${b.code} have overlapping fileScope ("${conflict}").`,
-            'Disjoint fileScopes eliminate race conditions during concurrent execution.',
+            `同级并行任务 ${a.code} 和 ${b.code} 的文件范围 fileScope 重叠（"${conflict}").`,
+            '互不重叠的文件范围可避免并发执行时的竞态。',
             b.code,
           ),
         );
@@ -369,8 +369,8 @@ export function validateWorkflowSpec(input: {
         issue(
           'warning',
           'ddd_drift',
-          `DDD terminology drift in GoalSpec (${drift.boundedContext}): found discouraged alias "${drift.matchedAlias}" instead of "${drift.canonicalTerm}".`,
-          `Replace "${drift.matchedAlias}" with canonical DDD term "${drift.canonicalTerm}".`,
+          `目标规格中存在领域术语漂移（${drift.boundedContext}）：发现不建议使用的别名 "${drift.matchedAlias}"，应使用 "${drift.canonicalTerm}".`,
+          `请将 "${drift.matchedAlias}" 替换为规范领域术语 "${drift.canonicalTerm}".`,
         ),
       );
     }
@@ -381,8 +381,8 @@ export function validateWorkflowSpec(input: {
           issue(
             'warning',
             'ddd_drift',
-            `Node ${node.code} uses discouraged alias "${drift.matchedAlias}" instead of canonical DDD term "${drift.canonicalTerm}".`,
-            `Rename to "${drift.canonicalTerm}" to prevent semantic drift across agents.`,
+            `节点 ${node.code} 使用了不建议的别名 "${drift.matchedAlias}"，应使用规范领域术语 "${drift.canonicalTerm}".`,
+            `请重命名为 "${drift.canonicalTerm}"，防止智能体之间发生语义漂移。`,
             node.code,
           ),
         );
@@ -504,8 +504,8 @@ export function analyzeChangeImpact(input: {
     requiresRevalidation: hasChanges,
     requiresRetrial: hasChanges,
     summary: hasChanges
-      ? `Modified ${modifiedNodeCodes.length}, added ${addedNodeCodes.length}, removed ${removedCodes.length}; ${downstreamCodes.length} downstream node(s) impacted (${Array.from(impactedReqs).join(', ') || 'no FR change'}).`
-      : 'No structural or semantic modifications detected.',
+      ? `已修改 ${modifiedNodeCodes.length}，已新增 ${addedNodeCodes.length}，已移除 ${removedCodes.length}; ${downstreamCodes.length} 个下游节点受影响（${Array.from(impactedReqs).join(', ') || '功能需求无变化'}).`
+      : '未检测到结构或语义变化。',
     analyzedAt: new Date().toISOString(),
   };
 }

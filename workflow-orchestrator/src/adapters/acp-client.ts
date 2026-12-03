@@ -24,11 +24,11 @@ export function evaluateAcpPermission(
   if (readOnly && isMutation) {
     return {
       allowed: false,
-      reason: 'Read-only evaluator blocks mutation tool.',
+      reason: '只读评估者禁止使用修改工具。',
     };
   }
   if (tier === 'strict' && isMutation) {
-    return {allowed: false, reason: 'Strict tier requires human sign-off.'};
+    return {allowed: false, reason: '严格权限级别需要人工签核。'};
   }
   if (
     tier === 'supervised' &&
@@ -36,10 +36,10 @@ export function evaluateAcpPermission(
   ) {
     return {
       allowed: false,
-      reason: 'Supervised tier blocked destructive command.',
+      reason: '监督权限级别已阻止破坏性命令。',
     };
   }
-  return {allowed: true, reason: `Allowed under ${tier} tier.`};
+  return {allowed: true, reason: `已获准，权限级别：${tier} tier.`};
 }
 
 export async function runAcpCapability(
@@ -105,7 +105,7 @@ export async function runAcpCapability(
       cachedTokens: 0,
       outputTokens: 0,
       durationSec,
-      errorMessage: `ACP binary "${req.capability.command}" not found.`,
+      errorMessage: `ACP 可执行文件 "${req.capability.command}" 不存在。`,
     };
   }
 
@@ -120,6 +120,6 @@ export async function runAcpCapability(
     outputTokens: 0,
     durationSec,
     errorMessage:
-      res.exitCode === 0 ? '' : res.stderr.trim() || `ACP exit ${res.exitCode}`,
+      res.exitCode === 0 ? '' : res.stderr.trim() || `ACP 退出码 ${res.exitCode}`,
   };
 }

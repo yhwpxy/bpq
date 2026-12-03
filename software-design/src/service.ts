@@ -34,7 +34,7 @@ export class DesignService {
         if (realpathSync(git(['rev-parse', '--show-toplevel']).trim()).toLowerCase() !== realpathSync(ws.rootPath).toLowerCase()) throw new Error('root');
         // symbolic-ref identifies an unborn branch; other failures must not silently become concept designs.
         try {sourceCommit = git(['rev-parse', '--verify', 'HEAD^{commit}']).trim();}
-        catch {git(['symbolic-ref', 'HEAD']); if (git(['rev-list', '--all']).trim()) throw new Error('Invalid HEAD');}
+        catch {git(['symbolic-ref', 'HEAD']); if (git(['rev-list', '--all']).trim()) throw new Error('HEAD 无效');}
       } catch {
         throw new OrchestratorError('VALIDATION_ERROR', 'workspaceId 的 Git 仓库无法读取，请修复目标工程仓库', 422, {field: 'workspaceId'});
       }

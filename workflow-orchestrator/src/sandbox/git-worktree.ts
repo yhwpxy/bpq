@@ -72,7 +72,7 @@ export class GitWorktreeManager implements IGitWorktreeManager {
     if (rootDir.includes('\0') || candidatePath.includes('\0')) {
       throw new OrchestratorError(
         'FORBIDDEN_PATH',
-        'SANDBOX_ESCAPE: Null byte in path is forbidden',
+        'SANDBOX_ESCAPE: 路径中禁止包含空字节',
         403,
       );
     }
@@ -93,7 +93,7 @@ export class GitWorktreeManager implements IGitWorktreeManager {
     if (escapes) {
       throw new OrchestratorError(
         'FORBIDDEN_PATH',
-        `SANDBOX_ESCAPE: Candidate path "${candidatePath}" escapes root "${rootDir}"`,
+        `SANDBOX_ESCAPE: 候选路径 "${candidatePath}" 超出根目录 "${rootDir}"`,
         403,
       );
     }
@@ -159,7 +159,7 @@ export class GitWorktreeManager implements IGitWorktreeManager {
     if (commitRes.exitCode !== 0) {
       throw new OrchestratorError(
         'INTERNAL_ERROR',
-        `Failed to create initial commit in ${repoPath}: ${commitRes.stderr}`,
+        `无法在以下位置创建初始提交：${repoPath}: ${commitRes.stderr}`,
         500,
       );
     }
@@ -234,7 +234,7 @@ export class GitWorktreeManager implements IGitWorktreeManager {
     if (addRes.exitCode !== 0) {
       throw new OrchestratorError(
         'INTERNAL_ERROR',
-        `git worktree add failed: ${addRes.stderr || addRes.stdout}`,
+        `git worktree add 执行失败：${addRes.stderr || addRes.stdout}`,
         500,
       );
     }
@@ -281,7 +281,7 @@ export class GitWorktreeManager implements IGitWorktreeManager {
     if (commitRes.exitCode !== 0) {
       throw new OrchestratorError(
         'INTERNAL_ERROR',
-        `Checkpoint commit failed: ${commitRes.stderr || commitRes.stdout}`,
+        `检查点提交失败：${commitRes.stderr || commitRes.stdout}`,
         500,
       );
     }
@@ -320,7 +320,7 @@ export class GitWorktreeManager implements IGitWorktreeManager {
     if (refRes.exitCode !== 0) {
       throw new OrchestratorError(
         'INTERNAL_ERROR',
-        `Failed to create rescue ref "${rescueRef}": ${refRes.stderr}`,
+        `无法创建恢复引用 "${rescueRef}": ${refRes.stderr}`,
         500,
       );
     }
@@ -333,7 +333,7 @@ export class GitWorktreeManager implements IGitWorktreeManager {
     if (resetRes.exitCode !== 0) {
       throw new OrchestratorError(
         'INTERNAL_ERROR',
-        `Failed to rewind worktree to "${input.targetCommitSha}": ${resetRes.stderr}`,
+        `无法将隔离工作目录回退至 "${input.targetCommitSha}": ${resetRes.stderr}`,
         500,
       );
     }

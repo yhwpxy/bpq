@@ -73,9 +73,9 @@ export class CognitiveConsolidator {
       const latest = completedRuns[0]!;
       distilledSkill = store.upsertSkill({
         slug: 'run-telemetry-consolidation',
-        title: `Run Experience Playbook (${completedRuns.length} verified runs)`,
+        title: `运行经验手册（${completedRuns.length} 次已验证运行）`,
         category: 'governance',
-        content: `Consolidated across ${completedRuns.length} execution runs (${totalReworks} bounded reworks, total $${totalSpentUsd.toFixed(4)} USD). Latest reference: ${latest.title} [${latest.status}] verifying \`${latest.verifyCommand}\`.`,
+        content: `汇总了 ${completedRuns.length} 次执行运行（${totalReworks} 次有界返工，共 $${totalSpentUsd.toFixed(4)} USD）。最近参考：${latest.title} [${latest.status}]，验证 \`${latest.verifyCommand}\`.`,
         timesUsed: completedRuns.length,
         stabilityHours: Math.min(240, 36 + completedRuns.length * 12),
       });
@@ -86,8 +86,8 @@ export class CognitiveConsolidator {
       runId: completedRuns[0]?.id ?? null,
       category: 'dreaming',
       author: 'CognitiveConsolidator',
-      title: `Sleep-time Dreaming consolidated ${reinforcedCount} skills`,
-      detail: `Analyzed ${runs.length} run(s) ($${totalSpentUsd.toFixed(4)} total spend); refreshed Ebbinghaus stability & SkillsBank memory.`,
+      title: `后台经验整理已汇总 ${reinforcedCount} 项技能`,
+      detail: `已分析 ${runs.length} 次运行（$${totalSpentUsd.toFixed(4)} 总花费）；已刷新遗忘曲线稳定性与技能库记忆。`,
     });
 
     return {

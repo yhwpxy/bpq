@@ -48,7 +48,7 @@ export function asRecord(
   if (typeof input !== 'object' || input === null || Array.isArray(input)) {
     throw new OrchestratorError(
       'VALIDATION_ERROR',
-      `Expected ${context} to be a JSON object`,
+      `要求 ${context} 为 JSON 对象`,
     );
   }
   return input as Record<string, unknown>;
@@ -63,13 +63,13 @@ export function reqString(
   if (typeof val !== 'string' || val.trim().length === 0) {
     throw new OrchestratorError(
       'VALIDATION_ERROR',
-      `Field "${key}" must be a non-empty string`,
+      `字段 "${key}" 必须为非空字符串`,
     );
   }
   if (val.length > maxLen) {
     throw new OrchestratorError(
       'VALIDATION_ERROR',
-      `Field "${key}" exceeds maximum length ${maxLen}`,
+      `字段 "${key}" 超出最大长度 ${maxLen}`,
     );
   }
   return val.trim();
@@ -88,13 +88,13 @@ export function optString(
   if (typeof val !== 'string') {
     throw new OrchestratorError(
       'VALIDATION_ERROR',
-      `Field "${key}" must be a string`,
+      `字段 "${key}" 必须为字符串`,
     );
   }
   if (val.length > maxLen) {
     throw new OrchestratorError(
       'VALIDATION_ERROR',
-      `Field "${key}" exceeds maximum length ${maxLen}`,
+      `字段 "${key}" 超出最大长度 ${maxLen}`,
     );
   }
   return val.trim();
@@ -114,13 +114,13 @@ export function optNumber(
   if (typeof val !== 'number' || !Number.isFinite(val)) {
     throw new OrchestratorError(
       'VALIDATION_ERROR',
-      `Field "${key}" must be a finite number`,
+      `字段 "${key}" 必须为有限数值`,
     );
   }
   if (val < min || val > max) {
     throw new OrchestratorError(
       'VALIDATION_ERROR',
-      `Field "${key}" must be between ${min} and ${max}`,
+      `字段 "${key}" 必须介于 ${min} 和 ${max}`,
     );
   }
   return val;
@@ -138,7 +138,7 @@ export function optBoolean(
   if (typeof val !== 'boolean') {
     throw new OrchestratorError(
       'VALIDATION_ERROR',
-      `Field "${key}" must be a boolean`,
+      `字段 "${key}" 必须为布尔值`,
     );
   }
   return val;
@@ -153,7 +153,7 @@ export function reqEnum<T extends string>(
   if (typeof val !== 'string' || !allowed.includes(val as T)) {
     throw new OrchestratorError(
       'VALIDATION_ERROR',
-      `Field "${key}" must be one of: ${allowed.join(', ')}`,
+      `字段 "${key}" 必须为以下值之一：${allowed.join(', ')}`,
     );
   }
   return val as T;
@@ -171,14 +171,14 @@ export function optStringArray(
   if (!Array.isArray(val) || val.length > maxItems) {
     throw new OrchestratorError(
       'VALIDATION_ERROR',
-      `Field "${key}" must be an array of at most ${maxItems} strings`,
+      `字段 "${key}" 必须为字符串数组，最大元素数为 ${maxItems} 个`,
     );
   }
   return val.map((item, idx) => {
     if (typeof item !== 'string') {
       throw new OrchestratorError(
         'VALIDATION_ERROR',
-        `Field "${key}[${idx}]" must be a string`,
+        `字段 "${key}[${idx}]" 必须为字符串`,
       );
     }
     return item.trim();
@@ -188,12 +188,12 @@ export function optStringArray(
 export function validateCapabilityManifest(
   raw: unknown,
 ): Omit<CapabilityAdapterManifest, 'probeOk' | 'probeMessage' | 'probedAt'> {
-  const rec = asRecord(raw, 'capability manifest');
+  const rec = asRecord(raw, '能力清单');
   const id = reqString(rec, 'id', 80);
   if (!/^[a-z0-9][a-z0-9:_-]{1,63}$/.test(id)) {
     throw new OrchestratorError(
       'VALIDATION_ERROR',
-      'Capability id must match ^[a-z0-9][a-z0-9:_-]{1,63}$',
+      '能力 id 必须匹配 ^[a-z0-9][a-z0-9:_-]{1,63}$',
     );
   }
   const executorKind = reqEnum(
@@ -220,7 +220,7 @@ export function validateCapabilityManifest(
           if (!AGENT_ROLES.includes(role as AgentRole)) {
             throw new OrchestratorError(
               'VALIDATION_ERROR',
-              `Unsupported agent role: ${role}`,
+              `不支持的智能体角色：${role}`,
             );
           }
           return role as AgentRole;
@@ -231,11 +231,11 @@ export function validateCapabilityManifest(
     id,
     label: reqString(rec, 'label', 120),
     executorKind,
-    specialty: optString(rec, 'specialty', 'General Workflow Capability', 240),
+    specialty: optString(rec, 'specialty', '通用工作流能力', 240),
     sovereignSoul: optString(
       rec,
       'sovereignSoul',
-      'Execute scoped workflow steps strictly according to I/O contracts.',
+      '严格按照输入输出契约执行指定范围内的工作流步骤。',
       8192,
     ),
     transport,
@@ -291,7 +291,7 @@ export function parseFailClosedAuditJson(text: string): ValidatedAuditVerdict {
       return {
         passed: false,
         score: 0,
-        findings: ['Evaluator output contained no JSON verdict object.'],
+        findings: ['评估输出未包含 JSON 结论对象。'],
       };
     }
     const parsed = asRecord(JSON.parse(candidate.slice(start, end + 1)));
@@ -299,7 +299,7 @@ export function parseFailClosedAuditJson(text: string): ValidatedAuditVerdict {
       return {
         passed: false,
         score: 0,
-        findings: ['Evaluator JSON missing boolean "passed" field.'],
+        findings: ['评估 JSON 缺少布尔类型的 "passed" 字段。'],
       };
     }
     const rawScore =
@@ -319,7 +319,7 @@ export function parseFailClosedAuditJson(text: string): ValidatedAuditVerdict {
     return {
       passed: false,
       score: 0,
-      findings: [`Fail-closed audit JSON error: ${msg}`],
+      findings: [`审校 JSON 错误，已阻断执行：${msg}`],
     };
   }
 }
@@ -333,7 +333,7 @@ export interface ValidatedSliceDeliverable {
 export function validateSliceDeliverable(
   raw: unknown,
 ): ValidatedSliceDeliverable {
-  const rec = asRecord(raw, 'slice deliverable');
+  const rec = asRecord(raw, '任务切片交付物');
   const handoffRec =
     rec['epistemicHandoff'] !== undefined
       ? asRecord(rec['epistemicHandoff'], 'epistemicHandoff')

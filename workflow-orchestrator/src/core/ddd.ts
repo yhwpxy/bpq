@@ -19,8 +19,8 @@ export function renderUbiquitousLanguageSection(
     return '';
   }
   const lines = [
-    '## DDD Ubiquitous Language Glossary (Strict Naming Contract)',
-    'Always use the canonical domain terms below across specs, code comments, and task nodes:',
+    '## 领域驱动设计统一术语表（严格命名契约）',
+    '在规格、代码注释和任务节点中，始终使用以下规范领域术语：',
   ];
   for (const term of terms) {
     const aliases =

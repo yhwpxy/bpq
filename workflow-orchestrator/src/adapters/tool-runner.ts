@@ -31,12 +31,12 @@ export async function runLocalToolCapability(
     const out = [res.stdout.trim(), res.stderr.trim()]
       .filter(Boolean)
       .join('\n');
-    req.onChunk?.('tool', out || `Exited with code ${res.exitCode}`, 'shell');
+    req.onChunk?.('tool', out || `已退出，退出码为 ${res.exitCode}`, 'shell');
     return {
       outcome:
         res.exitCode === 0 && !res.timedOut ? 'completed' : 'task_failure',
       exitCode: res.exitCode,
-      finalText: out || `Command "${cmd}" exited with code ${res.exitCode}`,
+      finalText: out || `命令 "${cmd}" exited with code ${res.exitCode}`,
       modifiedFiles: [],
       inputTokens: 0,
       cachedTokens: 0,
@@ -48,7 +48,7 @@ export async function runLocalToolCapability(
       errorMessage:
         res.exitCode === 0
           ? ''
-          : `Tool command exited with ${res.exitCode}: ${res.stderr.trim().slice(0, 300)}`,
+          : `工具命令已退出，退出码为 ${res.exitCode}: ${res.stderr.trim().slice(0, 300)}`,
     };
   }
 
@@ -79,7 +79,7 @@ export async function runLocalToolCapability(
     ),
     'utf8',
   );
-  const summary = `Deterministic check ${req.nodeCode} verified worktree state and wrote ${relEvidence}.`;
+  const summary = `确定性检查 ${req.nodeCode} 已验证隔离工作目录状态并写入 ${relEvidence}.`;
   req.onChunk?.('assistant', summary, 'local-tool');
 
   return {

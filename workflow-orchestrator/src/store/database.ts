@@ -177,8 +177,8 @@ export class OrchestratorStore {
         cap.enabled ? 1 : 0,
         autoReady ? 1 : null,
         autoReady
-          ? 'Built-in deterministic/API capability ready'
-          : 'Not probed yet',
+          ? '内置确定性执行 / API 能力已就绪'
+          : '尚未探测',
         autoReady ? now : null,
         now,
       );
@@ -321,12 +321,12 @@ export class OrchestratorStore {
       return;
     }
     const ws = this.createWorkspace({
-      name: 'Sample Ledger Workspace',
+      name: '示例账本工作区',
       rootPath: sampleWorkspacePath,
       defaultBranch: 'main',
       verifyCommand: 'node -e "console.log(\\"Verification gate passed\\")"',
       description:
-        'Pre-seeded sample Git workspace for exploring Requirements-to-Execution workflow orchestration.',
+        '预置 Git 示例工作区，用于体验从需求到执行的工作流编排。',
     });
 
     const wfId = `wf-${randomUUID().slice(0, 8)}`;
@@ -384,9 +384,9 @@ export class OrchestratorStore {
         workflowId: wfId,
         runId: null,
         category: 'plan',
-        author: 'Orchestrator Bootstrap',
-        title: 'Sample workflow synthesized from PRD',
-        detail: `Generated ${planned.nodes.length} Twin-Graph nodes covering ${goalSpec.requirements.length} requirements.`,
+        author: '编排器初始化',
+        title: '已从产品需求文档生成示例工作流',
+        detail: `已生成 ${planned.nodes.length} 个孪生图节点，覆盖 ${goalSpec.requirements.length} 项需求。`,
       });
     });
   }
@@ -466,7 +466,7 @@ export class OrchestratorStore {
     if (!row) {
       throw new OrchestratorError(
         'NOT_FOUND',
-        `Workspace ${id} not found`,
+        `工作区 ${id} 不存在`,
         404,
       );
     }
@@ -558,7 +558,7 @@ export class OrchestratorStore {
       .prepare('SELECT * FROM workflows WHERE id = ?')
       .get(id) as Record<string, unknown> | undefined;
     if (!row) {
-      throw new OrchestratorError('NOT_FOUND', `Workflow ${id} not found`, 404);
+      throw new OrchestratorError('NOT_FOUND', `工作流 ${id} 不存在`, 404);
     }
     return this.mapWorkflowRow(row);
   }
@@ -708,7 +708,7 @@ export class OrchestratorStore {
     if (!row) {
       throw new OrchestratorError(
         'NOT_FOUND',
-        `GoalSpec for workflow ${workflowId} not found`,
+        `工作流的目标规格 ${workflowId} 不存在`,
         404,
       );
     }
@@ -827,7 +827,7 @@ export class OrchestratorStore {
     if (!row) {
       throw new OrchestratorError(
         'NOT_FOUND',
-        `Workflow version ${versionId} not found`,
+        `工作流版本 ${versionId} 不存在`,
         404,
       );
     }
@@ -999,7 +999,7 @@ export class OrchestratorStore {
       .prepare('SELECT * FROM graph_nodes WHERE id = ?')
       .get(nodeId) as Record<string, unknown> | undefined;
     if (!row) {
-      throw new OrchestratorError('NOT_FOUND', `Node ${nodeId} not found`, 404);
+      throw new OrchestratorError('NOT_FOUND', `节点 ${nodeId} 不存在`, 404);
     }
     const curr = this.mapGraphNode(row);
     const now = new Date().toISOString();
@@ -1077,7 +1077,7 @@ export class OrchestratorStore {
       .prepare('SELECT * FROM workflow_runs WHERE id = ?')
       .get(runId) as Record<string, unknown> | undefined;
     if (!row) {
-      throw new OrchestratorError('NOT_FOUND', `Run ${runId} not found`, 404);
+      throw new OrchestratorError('NOT_FOUND', `运行 ${runId} 不存在`, 404);
     }
     return this.mapRunRow(row);
   }
@@ -1443,7 +1443,7 @@ export class OrchestratorStore {
     if (!row) {
       throw new OrchestratorError(
         'NOT_FOUND',
-        `Intervention ${id} not found`,
+        `人工干预 ${id} 不存在`,
         404,
       );
     }
@@ -1705,7 +1705,7 @@ export class OrchestratorStore {
     if (!row) {
       throw new OrchestratorError(
         'NOT_FOUND',
-        `Session ${sessionId} not found`,
+        `会话 ${sessionId} 不存在`,
         404,
       );
     }
@@ -1935,7 +1935,7 @@ export class OrchestratorStore {
       hits.push({
         source: 'session_message',
         id: String(r['id']),
-        title: `Session Transcript (${String(r['capability_id'])})`,
+        title: `会话记录（${String(r['capability_id'])})`,
         snippet: String(r['content']).slice(0, 220),
         runId: r['run_id'] ? String(r['run_id']) : null,
         nodeId: r['node_id'] ? String(r['node_id']) : null,
@@ -2221,7 +2221,7 @@ export class OrchestratorStore {
     if (!found) {
       throw new OrchestratorError(
         'NOT_FOUND',
-        `MCP server ${id} not found`,
+        `MCP 服务 ${id} 不存在`,
         404,
       );
     }

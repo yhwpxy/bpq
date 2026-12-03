@@ -114,7 +114,7 @@ export class WorkflowOrchestratorEngine {
 
   private requireNativeRun(workflowId: string): void {
     if (this.hasHandler(workflowId)) {
-      throw new OrchestratorError('POLICY_DENIED', 'Use the registered workflow controls.', 403);
+      throw new OrchestratorError('POLICY_DENIED', '请使用已注册的工作流控制操作。', 403);
     }
   }
 
@@ -133,7 +133,7 @@ export class WorkflowOrchestratorEngine {
     if (!version || version.workflowId !== wf.id) {
       throw new OrchestratorError(
         'SPEC_INVALID',
-        'No locked version snapshot exists yet. Run Validation & Lock Version before executing.',
+        '尚无已锁定的版本快照。请先完成校验并锁定版本，再执行。',
         400,
       );
     }
@@ -226,7 +226,7 @@ export class WorkflowOrchestratorEngine {
         id: `cp-${randomUUID().slice(0, 8)}`,
         runId,
         nodeId: remappedNodes.find(n => n.kind === 'start')?.id ?? runId,
-        label: `Initial Base (${version.versionTag})`,
+        label: `初始基线（${version.versionTag})`,
         gitCommitSha: wt.baseCommitSha,
         gitTag: `orchestrator/${runId}/base`,
         rescueRef: null,
@@ -240,8 +240,8 @@ export class WorkflowOrchestratorEngine {
         runId,
         category: 'execution',
         author: 'OrchestratorEngine',
-        title: `Started run ${runId} (${version.versionTag})`,
-        detail: `Worktree=${wt.worktreePath} branch=${wt.branchName}`,
+        title: `已启动运行 ${runId} (${version.versionTag})`,
+        detail: `Worktree=${wt.worktreePath} 分支=${wt.branchName}`,
       });
     });
 
@@ -281,8 +281,8 @@ export class WorkflowOrchestratorEngine {
       runId,
       category: 'execution',
       author: 'Operator',
-      title: 'Paused workflow run',
-      detail: 'Interrupted active tasks safely returned to pending queue.',
+      title: '已暂停工作流运行',
+      detail: '已中断的活动任务已安全返回待执行队列。',
     });
     this.broadcast(
       'run.status',
@@ -303,8 +303,8 @@ export class WorkflowOrchestratorEngine {
       runId,
       category: 'execution',
       author: 'Operator',
-      title: 'Resumed workflow run',
-      detail: 'Re-evaluating Twin-Graph frontier.',
+      title: '已恢复工作流运行',
+      detail: '正在重新评估孪生图的待执行节点。',
     });
     this.broadcast(
       'run.status',
@@ -320,7 +320,7 @@ export class WorkflowOrchestratorEngine {
     if (this.hasHandler(run.workflowId)) {
       if (['succeeded', 'cancelled'].includes(run.status)) return this.getRunDetail(runId);
       if (this.store.listInterventions(runId).some(i => i.status === 'open')) {
-        throw new OrchestratorError('CONFLICT', 'Resolve the open version-bound decision to end this run.', 409);
+        throw new OrchestratorError('CONFLICT', '请处理绑定当前版本的待决事项，以结束本次运行。', 409);
       }
     }
     this.activeAbortByRun.get(runId)?.abort();
@@ -341,11 +341,11 @@ export class WorkflowOrchestratorEngine {
     const run = this.store.getRun(runId);
     const node = this.store.listGraphNodes(runId).find(n => n.id === nodeId);
     if (!node) {
-      throw new OrchestratorError('NOT_FOUND', `Node ${nodeId} not found`, 404);
+      throw new OrchestratorError('NOT_FOUND', `节点 ${nodeId} 不存在`, 404);
     }
     if (this.hasHandler(run.workflowId) &&
         (run.status !== 'failed' || node.status !== 'failed')) {
-      throw new OrchestratorError('CONFLICT', 'Only a failed execution step may be retried.', 409);
+      throw new OrchestratorError('CONFLICT', '仅可重试执行失败的步骤。', 409);
     }
     this.store.updateNodeState(node.id, {status: 'pending'});
     this.store.updateRun(runId, {status: 'running', finishedAt: null});
@@ -354,8 +354,8 @@ export class WorkflowOrchestratorEngine {
       runId,
       category: 'execution',
       author: 'Operator',
-      title: `Manual Retry queued for ${node.code}`,
-      detail: `Reset ${node.code} to pending and resumed frontier.`,
+      title: `已为以下节点排入手动重试：${node.code}`,
+      detail: `已重置 ${node.code} 为待执行，并恢复调度。`,
     });
     this.broadcast(
       'node.status',
@@ -386,12 +386,12 @@ export class WorkflowOrchestratorEngine {
       if (action === 'approve' || action === 'override') {
         this.store.updateNodeState(item.nodeId, {
           status: action === 'override' ? 'waived' : 'succeeded',
-          outputSummary: `Human decision (${action}): ${req.resolution}`,
+          outputSummary: `人工决定（${action}): ${req.resolution}`,
         });
       } else {
         this.store.updateNodeState(item.nodeId, {
           status: 'failed',
-          outputSummary: `Human rejected: ${req.resolution}`,
+          outputSummary: `人工拒绝：${req.resolution}`,
         });
       }
     }
@@ -439,7 +439,7 @@ export class WorkflowOrchestratorEngine {
       parentWbsId: null,
       containerNodeId: null,
       phaseId: null,
-      phaseTitle: 'Runtime Amendment',
+      phaseTitle: '运行时修正',
       depth: 1,
       kind: 'ghost',
       executorKind: req.executorKind ?? 'agent',
@@ -449,10 +449,10 @@ export class WorkflowOrchestratorEngine {
       title: req.title,
       description: req.description,
       planningRationale:
-        'Dynamic runtime amendment spliced without altering locked version snapshot.',
+        '已插入动态运行时修正，未更改锁定版本快照。',
       requirementRefs: [],
-      inputContract: 'Current Worktree State',
-      outputContract: 'Amended Artifact & Diff',
+      inputContract: '当前隔离工作目录状态',
+      outputContract: '修正工件与差异',
       fileScope: [],
       gateCommand: req.gateCommand ?? null,
       branchCondition: null,
@@ -485,8 +485,8 @@ export class WorkflowOrchestratorEngine {
         runId,
         category: 'execution',
         author: 'Operator',
-        title: `Spliced runtime GhostNode ${ghostNode.code}`,
-        detail: `${req.title} (locked version snapshot untouched).`,
+        title: `已插入运行时修正节点 ${ghostNode.code}`,
+        detail: `${req.title}（锁定版本快照未变）。`,
       });
     });
 
@@ -508,7 +508,7 @@ export class WorkflowOrchestratorEngine {
     if (!cp) {
       throw new OrchestratorError(
         'NOT_FOUND',
-        `Checkpoint ${checkpointId} not found`,
+        `检查点 ${checkpointId} 不存在`,
         404,
       );
     }
@@ -529,7 +529,7 @@ export class WorkflowOrchestratorEngine {
         if (rewindIds.has(n.id)) {
           this.store.updateNodeState(n.id, {
             status: 'pending',
-            outputSummary: `Rewound via rescue ref ${rewound.rescueRef}`,
+            outputSummary: `已通过恢复引用回退：${rewound.rescueRef}`,
           });
         }
       }
@@ -537,7 +537,7 @@ export class WorkflowOrchestratorEngine {
         id: `cp-${randomUUID().slice(0, 8)}`,
         runId,
         nodeId: cp.nodeId,
-        label: `Rewound -> ${cp.label}`,
+        label: `已回退 → ${cp.label}`,
         gitCommitSha: rewound.restoredCommitSha,
         gitTag: `orchestrator/${runId}/rewind-${Date.now()}`,
         rescueRef: rewound.rescueRef,
@@ -553,8 +553,8 @@ export class WorkflowOrchestratorEngine {
         runId,
         category: 'checkpoint',
         author: 'RecoveryController',
-        title: `Restored worktree to ${cp.label}`,
-        detail: `Rescue ref preserved: ${rewound.rescueRef}`,
+        title: `已将隔离工作目录恢复至 ${cp.label}`,
+        detail: `已保留恢复引用：${rewound.rescueRef}`,
       });
     });
 
@@ -617,7 +617,7 @@ export class WorkflowOrchestratorEngine {
         for (const skipId of frontier.skipNodeIds) {
           const updated = this.store.updateNodeState(skipId, {
             status: 'skipped',
-            outputSummary: 'Bypassed via conditional branch selection.',
+            outputSummary: '已根据条件分支选择跳过。',
           });
           this.store.recordAttempt({
             id: `att-${randomUUID().slice(0, 8)}`,
@@ -785,8 +785,8 @@ export class WorkflowOrchestratorEngine {
       ) {
         const summary =
           node.kind === 'done'
-            ? 'All upstream gates & checkpoints certified; run complete.'
-            : `${node.code} control synchronization complete.`;
+            ? '所有上游门禁和检查点均已认证，运行完成。'
+            : `${node.code} 控制同步完成。`;
         this.finishNodeSuccess(
           runId,
           run.workflowId,
@@ -822,9 +822,9 @@ export class WorkflowOrchestratorEngine {
           runId,
           nodeId: node.id,
           kind: 'human_gate',
-          question: `Human Gate (${node.code}): ${node.title}`,
+          question: `人工门禁（${node.code}): ${node.title}`,
           contextSnippet: `${node.description}\nInput Contract: ${node.inputContract}`,
-          options: ['Approve & Continue', 'Waive Gate', 'Reject & Stop'],
+          options: ['批准并继续', '豁免门禁', '拒绝并停止'],
           recommendedIndex: 0,
           downstreamBlockedCount: 1,
         });
@@ -843,14 +843,14 @@ export class WorkflowOrchestratorEngine {
           worktreePath: run.worktreePath,
           runCode: run.id,
           nodeCode: node.code,
-          message: `chore(${run.id}): checkpoint ${node.code} verified`,
+          message: `chore(${run.id}）：检查点 ${node.code} 已验证`,
         });
         const progressed = this.store.recountRunProgress(runId);
         const cp: CheckpointRecord = {
           id: `cp-${randomUUID().slice(0, 8)}`,
           runId,
           nodeId: node.id,
-          label: `${node.code} Verified Snapshot`,
+          label: `${node.code} 已验证快照`,
           gitCommitSha: commitRes.commitSha,
           gitTag: commitRes.gitTag,
           rescueRef: null,
@@ -873,7 +873,7 @@ export class WorkflowOrchestratorEngine {
           node,
           attemptId,
           startedAt,
-          `Created Git checkpoint ${commitRes.gitTag} (${commitRes.commitSha.slice(0, 8)})`,
+          `已创建 Git 检查点 ${commitRes.gitTag} (${commitRes.commitSha.slice(0, 8)})`,
           null,
         );
         return;
@@ -888,17 +888,17 @@ export class WorkflowOrchestratorEngine {
             attemptId,
             startedAt,
             1,
-            `Bounded rework budget exhausted (${run.reworkCount}/${run.maxReworkIterations}).`,
+            `有界返工额度已耗尽（${run.reworkCount}/${run.maxReworkIterations}).`,
             null,
           );
           this.store.createIntervention({
             runId,
             nodeId: node.id,
             kind: 'escalation',
-            question: `Rework limit reached (${run.maxReworkIterations}) at ${node.code}`,
+            question: `已达到返工上限（${run.maxReworkIterations}），位置：${node.code}`,
             contextSnippet:
-              'Choose whether to retry a gate manually or abort run.',
-            options: ['Manual Retry Gate', 'Cancel Run'],
+              '请选择手动重试门禁，或终止运行。',
+            options: ['手动重试门禁', '取消运行'],
           });
           this.store.updateRun(runId, {status: 'waiting_human'});
           return;
@@ -935,12 +935,12 @@ export class WorkflowOrchestratorEngine {
             runId,
             category: 'checkpoint',
             author: 'RecoveryController',
-            title: `Bounded rework #${run.reworkCount + 1} rewound via ${rewound.rescueRef}`,
-            detail: `Reset ${resetSet.size} node(s) from ${node.code}`,
+            title: `有界返工 #${run.reworkCount + 1} 已通过以下引用回退：${rewound.rescueRef}`,
+            detail: `已重置 ${resetSet.size} 个节点，起点为 ${node.code}`,
           });
         });
 
-        const summary = `Rewound ${resetSet.size} nodes cleanly via rescue ref ${rewound.rescueRef}`;
+        const summary = `已回退 ${resetSet.size} 个节点，使用恢复引用 ${rewound.rescueRef}`;
         this.finishNodeSuccess(
           runId,
           run.workflowId,
@@ -1248,14 +1248,14 @@ export class WorkflowOrchestratorEngine {
       const attempt = this.store.listAttempts(runId)
         .find(entry => entry.nodeId === node?.id && entry.attemptNumber === node?.attemptCount);
       if (!handler || !item || !node || !attempt) {
-        throw new OrchestratorError('NOT_FOUND', 'Registered intervention not found.', 404);
+        throw new OrchestratorError('NOT_FOUND', '未找到已注册的人工干预记录。', 404);
       }
       const context = {run, node, attemptId: attempt.id};
       const result = handler.resolve(context, interventionId, input);
       if (!result) return;
       if (item.status !== 'open' || node.status !== 'waiting_human' ||
           !['waiting_human', 'paused'].includes(run.status)) {
-        throw new OrchestratorError('CONFLICT', 'The intervention is no longer active.', 409);
+        throw new OrchestratorError('CONFLICT', '此人工干预已失效。', 409);
       }
       this.store.resolveIntervention(item.id, result.summary, result.stop);
       if (run.status !== 'paused') this.store.updateRun(run.id, {status: 'running'});
@@ -1293,7 +1293,7 @@ export class WorkflowOrchestratorEngine {
     if (result.repeatFrom) {
       const nodes = this.store.listGraphNodes(run.id);
       const target = nodes.find(item => item.code === result.repeatFrom);
-      if (!target) throw new Error('Registered workflow repeat target missing');
+      if (!target) throw new Error('已注册工作流缺少重复执行目标');
       const reset = new Set([target.id]);
       const edges = this.store.listGraphEdges(run.id).filter(edge => edge.kind !== 'loop');
       for (const id of reset) {
@@ -1552,7 +1552,7 @@ export class WorkflowOrchestratorEngine {
       runId,
       category: 'execution',
       author: 'OrchestratorEngine',
-      title: `Node ${node.code} failed`,
+      title: `节点 ${node.code} 失败`,
       detail: errorMessage,
     });
     this.broadcast(

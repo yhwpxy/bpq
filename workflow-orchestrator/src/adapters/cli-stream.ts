@@ -58,7 +58,7 @@ export async function runCliStreamCapability(
       cachedTokens: 0,
       outputTokens: 0,
       durationSec,
-      errorMessage: 'Upstream provider rate limit or quota reached.',
+      errorMessage: '已达到上游提供商的限流或配额上限。',
     };
   }
 
@@ -74,7 +74,7 @@ export async function runCliStreamCapability(
       durationSec,
       errorMessage:
         res.stderr.trim() ||
-        `Capability CLI "${capability.command}" unavailable.`,
+        `能力命令行工具 "${capability.command}" unavailable.`,
     };
   }
 
@@ -84,7 +84,7 @@ export async function runCliStreamCapability(
     finalText:
       lines.slice(-10).join('\n').trim() ||
       combined.slice(0, 4000) ||
-      `CLI ${capability.id} exited with code ${res.exitCode}`,
+      `CLI ${capability.id} 已退出，退出码为 ${res.exitCode}`,
     modifiedFiles: [],
     inputTokens: 0,
     cachedTokens: 0,
@@ -93,6 +93,6 @@ export async function runCliStreamCapability(
     errorMessage:
       res.exitCode === 0
         ? ''
-        : res.stderr.trim() || `CLI failed with exit code ${res.exitCode}`,
+        : res.stderr.trim() || `命令行执行失败，退出码为 ${res.exitCode}`,
   };
 }

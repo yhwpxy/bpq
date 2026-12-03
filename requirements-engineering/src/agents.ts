@@ -60,7 +60,7 @@ export class HamaAgents {
           value = this.demo(request);
         } else {
           const capability = this.nativeCapability();
-          if (!capability) throw new Error('Native model capability unavailable');
+          if (!capability) throw new Error('原生模型能力不可用');
           const result = await this.hub.invokeCapability({
             runId: context.run.id, nodeId: context.node.id, nodeCode: context.node.code,
             sessionId: randomUUID(), role: request.operation === 'evaluate' ? 'evaluator' : 'specialist',

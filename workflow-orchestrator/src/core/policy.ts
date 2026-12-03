@@ -62,9 +62,9 @@ export function renderEpistemicHandoff(
 
   return [
     `## Handoff: ${title}`,
-    section('1. Confirmed Facts', handoff.specConfirmedFacts),
+    section('1. 已确认事实', handoff.specConfirmedFacts),
     section('2. Hypotheses', handoff.agentHypotheses),
-    section('3. Open Conflicts', handoff.openConflicts),
-    section('4. Pending Criteria', handoff.uncertifiedCriteria),
+    section('3. 未解决冲突', handoff.openConflicts),
+    section('4. 待满足标准', handoff.uncertifiedCriteria),
   ].join('\n\n');
 }

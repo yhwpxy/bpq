@@ -75,7 +75,7 @@ export class HostSecretVault {
   } {
     const raw = this.getRawApiKey(providerId);
     if (!raw) {
-      return {hasApiKey: false, maskedKeyHint: 'Not configured'};
+      return {hasApiKey: false, maskedKeyHint: '未配置'};
     }
     return {
       hasApiKey: true,

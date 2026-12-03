@@ -63,14 +63,14 @@ export class CapabilityHub implements ICapabilityHub {
       manifest.transport === 'human-gate' ||
       manifest.transport === 'control-plane'
     ) {
-      const msg = `Built-in ${manifest.transport} capability ready`;
+      const msg = `Built-in ${manifest.transport} 能力已就绪`;
       this.store.setCapabilityProbe(manifest.id, true, msg);
       return {ok: true, message: msg};
     }
 
     const resolved = this.runner.resolveExecutable(manifest.command);
     if (!resolved) {
-      const msg = `Executable "${manifest.command}" not found on PATH`;
+      const msg = `可执行文件 "${manifest.command}" 未在 PATH 中找到`;
       this.store.setCapabilityProbe(manifest.id, false, msg, false);
       return {ok: false, message: msg};
     }
@@ -90,7 +90,7 @@ export class CapabilityHub implements ICapabilityHub {
     const rawLine = (res.stdout || res.stderr).trim().split(/\r?\n/)[0] ?? '';
     const msg = ok
       ? `${resolved}${rawLine ? ` (${rawLine.slice(0, 72)})` : ''}`
-      : `Probe failed (${res.exitCode}): ${rawLine.slice(0, 120)}`;
+      : `探测失败（${res.exitCode}): ${rawLine.slice(0, 120)}`;
     this.store.setCapabilityProbe(manifest.id, ok, msg, ok);
     return {ok, message: msg};
   }
@@ -107,7 +107,7 @@ export class CapabilityHub implements ICapabilityHub {
     req: CapabilityInvocationRequest,
   ): Promise<CapabilityInvocationResult> {
     const deadline = new AbortController();
-    const timer = setTimeout(() => deadline.abort(new Error('Model invocation timed out (including resource wait)')), req.timeoutMs ?? 180_000);
+    const timer = setTimeout(() => deadline.abort(new Error('模型调用超时（包含资源等待时间）')), req.timeoutMs ?? 180_000);
     req = {...req, signal: req.signal ? AbortSignal.any([req.signal, deadline.signal]) : deadline.signal};
     let release: (() => void) | undefined;
     try {
@@ -134,7 +134,7 @@ export class CapabilityHub implements ICapabilityHub {
           return {
             outcome: 'completed',
             exitCode: 0,
-            finalText: 'Control/human node handled natively by orchestrator.',
+            finalText: '控制节点 / 人工节点由编排器直接处理。',
             modifiedFiles: [],
             inputTokens: 0,
             cachedTokens: 0,

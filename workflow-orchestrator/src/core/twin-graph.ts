@@ -356,7 +356,7 @@ export function spliceGhostNode(input: {
   if (hasForwardCycle(nextNodes, nextEdges)) {
     throw new OrchestratorError(
       'DAG_CYCLE',
-      'Injecting GhostNode would create a forward cycle in the Twin-Graph.',
+      '插入修正节点会在孪生图中形成前向环。',
     );
   }
 

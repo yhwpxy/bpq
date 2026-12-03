@@ -42,7 +42,7 @@ export class ResourceSlotBroker {
         const index = queue.indexOf(ready);
         if (index >= 0) queue.splice(index, 1);
         signal?.removeEventListener('abort', abort);
-        reject(signal?.reason ?? new Error('Slot wait aborted'));
+        reject(signal?.reason ?? new Error('槽位等待已中止'));
       };
       queue.push(ready);
       signal?.addEventListener('abort', abort, {once: true});

@@ -190,7 +190,7 @@ export function tokenizeCommandArgv(segment: string): string[] {
   if (quote !== null) {
     throw new OrchestratorError(
       'VALIDATION_ERROR',
-      `Unterminated quote in command segment: ${segment}`,
+      `命令片段中存在未闭合引号：${segment}`,
     );
   }
   if (inToken) {
@@ -305,7 +305,7 @@ export class SandboxProcessRunner implements ISandboxProcessRunner {
       if (token.includes('\0')) {
         throw new OrchestratorError(
           'POLICY_DENIED',
-          'POLICY_BLOCKED: Null byte detected in process argv',
+          'POLICY_BLOCKED: 进程参数中检测到空字节',
           403,
         );
       }
@@ -317,7 +317,7 @@ export class SandboxProcessRunner implements ISandboxProcessRunner {
       return {
         exitCode: 127,
         stdout: '',
-        stderr: `Executable not found: ${options.executable}`,
+        stderr: `未找到可执行文件：${options.executable}`,
         timedOut: false,
         durationMs: Math.max(1, Date.now() - startedAt),
       };
@@ -331,7 +331,7 @@ export class SandboxProcessRunner implements ISandboxProcessRunner {
         if (/[\r\n\0]/.test(part)) {
           throw new OrchestratorError(
             'POLICY_DENIED',
-            'POLICY_BLOCKED: Control characters rejected in batch invocation',
+            'POLICY_BLOCKED: 批处理调用中禁止使用控制字符',
             403,
           );
         }
@@ -474,7 +474,7 @@ export class SandboxProcessRunner implements ISandboxProcessRunner {
     if (segments.length === 0) {
       throw new OrchestratorError(
         'VALIDATION_ERROR',
-        'Gate command string cannot be empty',
+        '门禁命令不能为空',
       );
     }
 
@@ -497,7 +497,7 @@ export class SandboxProcessRunner implements ISandboxProcessRunner {
       if (useWinCmdShell && /[\r\n\0]/.test(seg)) {
         throw new OrchestratorError(
           'POLICY_DENIED',
-          'POLICY_BLOCKED: Control characters rejected in Windows shell command',
+          'POLICY_BLOCKED: Windows 终端命令中禁止使用控制字符',
           403,
         );
       }

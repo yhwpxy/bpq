@@ -121,7 +121,7 @@ async function run(): Promise<void> {
     assert.equal(finalRun.run.status, 'succeeded');
 
     const searchResp = await fetch(
-      `${runtime.baseUrl}/api/evidence/search?q=Synthesized`,
+      `${runtime.baseUrl}/api/evidence/search?q=${encodeURIComponent('已合成交付工件')}`,
       {headers},
     );
     assert.equal(searchResp.status, 200);

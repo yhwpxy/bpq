@@ -305,7 +305,7 @@ export class OrchestratorHttpServer {
       if (total > 2_097_152) {
         throw new OrchestratorError(
           'VALIDATION_ERROR',
-          'Request body exceeds 2 MB limit',
+          '请求正文超过 2 MB 限制',
           413,
         );
       }
@@ -321,7 +321,7 @@ export class OrchestratorHttpServer {
     try {
       return JSON.parse(raw);
     } catch {
-      throw new OrchestratorError('VALIDATION_ERROR', 'Invalid JSON body', 400);
+      throw new OrchestratorError('VALIDATION_ERROR', '请求正文不是有效的 JSON', 400);
     }
   }
 
@@ -410,7 +410,7 @@ export class OrchestratorHttpServer {
       if (this.serveStaticAsset(path, res)) {
         return;
       }
-      this.writeJson(res, 404, {error: 'Not found'});
+      this.writeJson(res, 404, {error: '未找到'});
       return;
     }
 
@@ -422,7 +422,7 @@ export class OrchestratorHttpServer {
     if (!this.authorize(req, url)) {
       this.writeJson(res, 401, {
         code: 'UNAUTHORIZED',
-        error: 'Missing or invalid Bearer token',
+        error: 'Bearer 令牌缺失或无效',
       });
       return;
     }
@@ -550,14 +550,14 @@ export class OrchestratorHttpServer {
         } else if (method === 'GET' && path === '/api/hama/baselines') {
           this.writeJson(res, 200, requirements.baselines(url.searchParams.get('projectId') ?? ''));
         } else {
-          this.writeJson(res, 404, {error: 'Not found'});
+          this.writeJson(res, 404, {error: '未找到'});
         }
         return;
       }
 
       const workflowMutation = /^\/api\/workflows\/([^/]+)\//.exec(path);
       if (method === 'POST' && workflowMutation && this.orchestrator.hasHandler(workflowMutation[1]!)) {
-        throw new OrchestratorError('POLICY_DENIED', 'Use the registered workflow controls.', 403);
+        throw new OrchestratorError('POLICY_DENIED', '请使用已注册的工作流控制操作。', 403);
       }
 
       if (method === 'GET' && path === '/api/bootstrap') {
@@ -675,9 +675,9 @@ export class OrchestratorHttpServer {
           workflowId: wf.id,
           runId: null,
           category: 'dreaming',
-          author: 'Human Reviewer',
-          title: `Cognitive Re-Anchor #${wf.spacedReviewCount ?? 1}`,
-          detail: `Human review anchor refreshed on ${wf.code} (${wf.title}); retention reset to 100%.`,
+          author: '人工评审者',
+          title: `认知基准重建 #${wf.spacedReviewCount ?? 1}`,
+          detail: `已刷新人工复核基准：${wf.code} (${wf.title}）；认知保持率已重置为 100%。`,
         });
         const capsule = this.consolidator.computeWorkflowCapsule(
           this.store,
@@ -917,7 +917,7 @@ export class OrchestratorHttpServer {
           .listCapabilities()
           .find(c => c.id === capProbeMatch[1]!);
         if (!cap) {
-          throw new OrchestratorError('NOT_FOUND', 'Capability not found', 404);
+          throw new OrchestratorError('NOT_FOUND', '未找到能力', 404);
         }
         const probe = await this.hub.probeCapability(cap);
         this.writeJson(res, 200, {
@@ -937,13 +937,13 @@ export class OrchestratorHttpServer {
           .listCapabilities()
           .find(c => c.id === capToggleMatch[1]!);
         if (!cap) {
-          throw new OrchestratorError('NOT_FOUND', 'Capability not found', 404);
+          throw new OrchestratorError('NOT_FOUND', '未找到能力', 404);
         }
         const enabled = optBoolean(rec, 'enabled', !cap.enabled);
         this.store.setCapabilityProbe(
           cap.id,
           cap.probeOk ?? true,
-          enabled ? 'Enabled by user' : 'Disabled (circuit test / maintenance)',
+          enabled ? '用户已启用' : '已禁用（熔断测试 / 维护）',
           enabled,
         );
         this.writeJson(res, 200, {
@@ -1100,7 +1100,7 @@ export class OrchestratorHttpServer {
           .listMcpServers()
           .find(m => m.id === mcpProbeMatch[1]!);
         if (!entry) {
-          throw new OrchestratorError('NOT_FOUND', 'MCP server not found', 404);
+          throw new OrchestratorError('NOT_FOUND', '未找到 MCP 服务', 404);
         }
         let ok = false;
         if (entry.endpointOrCommand.includes('127.0.0.1:4319')) {
@@ -1144,8 +1144,8 @@ export class OrchestratorHttpServer {
           workflowId: null,
           runId: null,
           category: 'governance',
-          author: 'Engineering Constitution',
-          title: `Updated Engineering Constitution (${constitution.blockedCommands.length} blocked commands)`,
+          author: '工程宪法',
+          title: `已更新工程宪法（${constitution.blockedCommands.length} 条禁用命令）`,
           detail: constitution.blockedCommands.join(', '),
         });
         this.writeJson(res, 200, {constitution});
@@ -1183,7 +1183,7 @@ export class OrchestratorHttpServer {
         return;
       }
 
-      this.writeJson(res, 404, {error: `Unknown API route: ${path}`});
+      this.writeJson(res, 404, {error: `未知 API 路由：${path}`});
     } catch (err) {
       if (err instanceof OrchestratorError) {
         this.writeJson(res, err.status, {

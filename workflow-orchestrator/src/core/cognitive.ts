@@ -99,11 +99,11 @@ export function buildRehydrationCapsule(args: {
   const deltaBullets: string[] = [];
   if (args.latestRun) {
     deltaBullets.push(
-      `Latest Run ${args.latestRun.id.slice(0, 8)} status: ${args.latestRun.status} (rework iterations: ${args.latestRun.reworkCount}/${args.workflow.maxReworkIterations}, spent: $${(args.latestRun.spentUsd ?? 0).toFixed(4)}).`,
+      `最近运行 ${args.latestRun.id.slice(0, 8)} 状态：${args.latestRun.status}（返工次数：${args.latestRun.reworkCount}/${args.workflow.maxReworkIterations}，花费：$${(args.latestRun.spentUsd ?? 0).toFixed(4)}).`,
     );
   }
   deltaBullets.push(
-    `Graph progress: ${completedCount}/${execNodes.length} executable nodes completed, ${failedCount} failed.`,
+    `图执行进度：${completedCount}/${execNodes.length} 个可执行节点已完成，${failedCount} 个失败。`,
   );
   const recentOutputs = execNodes
     .filter(n => n.outputSummary.trim().length > 0)
@@ -122,9 +122,9 @@ export function buildRehydrationCapsule(args: {
     : [];
 
   const nextDecisionPrompt = waitingGate
-    ? `Approve human gate ${waitingGate.code} ("${waitingGate.title}") to unlock downstream execution.`
+    ? `请批准人工门禁 ${waitingGate.code} ("${waitingGate.title}"），以解锁下游执行。`
     : tier === 'deep_reanchor'
-      ? 'Retention dipped below 42% after autonomous mutations — review GoalSpec assumptions and click Mark Reviewed to re-anchor.'
+      ? '自主修改后认知保持率已低于 42%。请检查目标规格中的假设，并点击“标记已复核”重新建立认知基准。'
       : null;
 
   return {
