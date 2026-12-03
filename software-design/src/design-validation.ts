@@ -1,15 +1,19 @@
 import type {DesignInputDraft} from './contracts.ts';
 import type {DesignBody, DesignDiagnostic} from './design-schema.ts';
 
+export function designEvidenceIds(input: DesignInputDraft): string[] {
+  return [input.baseline.id, input.baseline.approval.id, input.baseline.confirmation.id,
+    input.baseline.prd.proposal.id, ...input.baseline.prd.requirements.map(r => r.id), ...input.workspace.existingPaths,
+    ...input.baseline.prd.trace.flatMap(t => [...t.issueIds, ...t.ideaAndDocumentIds, ...t.acceptanceIds])];
+}
+
 export function validateDesign(body: DesignBody, input: DesignInputDraft): DesignDiagnostic[] {
   const issues: DesignDiagnostic[] = [];
   const add = (path: string, code: string, message: string, severity: 'error' | 'warning' = 'error') => issues.push({path, code, message, severity});
   const requirements = new Map(input.baseline.prd.requirements.map(r => [r.id, r]));
   const modules = new Map(body.modules.map(m => [m.id, m]));
   const existing = new Set(input.workspace.existingPaths);
-  const evidence = new Set([input.baseline.id, input.baseline.approval.id, input.baseline.confirmation.id,
-    input.baseline.prd.proposal.id, ...requirements.keys(), ...existing,
-    ...input.baseline.prd.trace.flatMap(t => [...t.issueIds, ...t.ideaAndDocumentIds, ...t.acceptanceIds])]);
+  const evidence = new Set(designEvidenceIds(input));
   const unique = (ids: string[], path: string) => {if (new Set(ids).size !== ids.length) add(path, 'duplicate', '编号或引用重复');};
   const reqRefs = (ids: string[], path: string) => ids.forEach(id => {if (!requirements.has(id)) add(path, 'unknown_requirement', `未知原始需求 ${id}`);});
   const modRefs = (ids: string[], path: string) => ids.forEach(id => {if (!modules.has(id)) add(path, 'unknown_module', `未知模块 ${id}`);});
@@ -54,7 +58,7 @@ export function validateDesign(body: DesignBody, input: DesignInputDraft): Desig
     if (!t) {add('trace', 'uncovered_requirement', `${r.id} 缺少实现及验收追踪`); continue;}
     modRefs(t.moduleIds, `trace.${r.id}.moduleIds`); unique(t.moduleIds, `trace.${r.id}.moduleIds`);
     const owners = body.modules.filter(m => m.requirementIds.includes(r.id)).map(m => m.id);
-    if (!owners.length || owners.length !== t.moduleIds.length || owners.some(id => !t.moduleIds.includes(id))) add(`trace.${r.id}`, 'ownership_mismatch', '需求的模块归属与追踪表不一致');
+    if (!owners.length || owners.length !== t.moduleIds.length || owners.some(id => !t.moduleIds.includes(id))) add(`trace.${r.id}`, 'ownership_mismatch', `需求的模块归属与追踪表不一致；trace.moduleIds 必须等于声明此需求的模块：${owners.join(', ')}；收到：${t.moduleIds.join(', ')}`);
     unique(t.acceptance.map(a => a.acceptanceId), `trace.${r.id}.acceptance`);
     for (const a of r.acceptance) if (!t.acceptance.some(v => v.acceptanceId === a.id)) add(`trace.${r.id}.acceptance`, 'uncovered_ac', `${a.id} 缺少验证方法和预期证据`);
     t.acceptance.forEach(a => {if (!r.acceptance.some(v => v.id === a.acceptanceId)) add(`trace.${r.id}.acceptance`, 'unknown_ac', `${a.acceptanceId} 不属于原始需求`);});
@@ -73,7 +77,7 @@ export function validateDesign(body: DesignBody, input: DesignInputDraft): Desig
     unique(body[group].map(item => item.id), `${group}.id`);
     body[group].forEach((item, i) => {
       reqRefs(item.requirementIds, `${group}[${i}].requirementIds`);
-      item.evidence.forEach(id => {if (!evidence.has(id)) add(`${group}[${i}].evidence`, 'unknown_evidence', `证据 ${id} 不在基线或源码清单中`);});
+      item.evidence.forEach(id => {if (!evidence.has(id)) add(`${group}[${i}].evidence`, 'unknown_evidence', `证据 ${id} 不在 allowedEvidenceIds 中，请使用给定的有效证据 ID`);});
       if (!item.evidence.length) add(`${group}[${i}].evidence`, 'unsupported_assumption', '假设缺少证据，需要人工确认', 'warning');
     });
   }

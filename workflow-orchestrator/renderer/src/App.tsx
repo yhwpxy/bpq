@@ -180,10 +180,6 @@ export function App(): ReactElement {
               <HistoryIcon size={14} />{' '}
               {tr(lang, '版本与日志审计', 'Versions & Audit')}
             </button>
-            <button type="button" className={`nav-pill ${section === 'independent-debug' ? 'active' : ''}`}
-              onClick={() => setSection('independent-debug')}>
-              <FlowIcon size={14} /> {tr(lang, '独立调试第二部分', 'Independent Debug')}
-            </button>
           </nav>
         </div>
 
@@ -217,6 +213,13 @@ export function App(): ReactElement {
           </button>
         </div>
       </header>
+      <nav className="nav-pills" aria-label={tr(lang, '演示路径', 'Demonstration paths')}
+        style={{padding: '8px 18px', background: 'white', borderBottom: '1px solid var(--border-hairline)', flexShrink: 0}}>
+        <button className={`nav-pill ${section !== 'independent-debug' ? 'active' : ''}`} onClick={() => setSection('design')}>
+          {tr(lang, '完整流程 · 需求 → 设计 → 编排 → 执行', 'Full workflow · Requirements → Design → Planning → Execution')}</button>
+        <button className={`nav-pill ${section === 'independent-debug' ? 'active' : ''}`} onClick={() => setSection('independent-debug')}>
+          <FlowIcon size={14} /> {tr(lang, '独立调试第二部分', 'Independent Debug')}</button>
+      </nav>
 
       {errorMsg && (
         <div className="error-banner">

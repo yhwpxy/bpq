@@ -63,6 +63,7 @@ test('real no-tool model adapter and HTTP generation: new CLI, existing service,
   using temporary = mkdtempDisposableSync(join(tmpdir(), 'design-generation-'));
   const root = temporary.path;
   let output: unknown;
+  let correctedOutput: unknown;
   let seen: Record<string, unknown> | undefined;
   let badPayload: unknown;
   const fake = createServer(async (req, res) => {
@@ -73,6 +74,7 @@ test('real no-tool model adapter and HTTP generation: new CLI, existing service,
       assert.equal(req.headers.authorization, 'Bearer design-local-secret');
       assert.ok(payload.messages[0].content.includes('Design Agent'));
       seen = JSON.parse(payload.messages[1].content);
+      if (correctedOutput && (seen!['previousDiagnostics'] as Array<{code: string}>).some(d => d.code === 'unknown_evidence')) output = correctedOutput;
       res.writeHead(200, {'Content-Type': 'application/json'});
       res.end(JSON.stringify({choices: [{message: {content: JSON.stringify(output)}}]}));
     } catch (e) {badPayload = e; res.writeHead(500).end();}
@@ -126,6 +128,13 @@ test('real no-tool model adapter and HTTP generation: new CLI, existing service,
       assert.equal(runtime.store.listWorkflows().length, 0);
       attempts = new DesignGenerator(designs, runtime.store, runtime.hub, id => runtime.vault.resolveProvider(runtime.store, id), join(root, 'generations')).list(input.designId);
       assert.equal(attempts.length, 3); assert.deepEqual(attempts.at(-1), result);
+      assert.ok((seen!['allowedEvidenceIds'] as string[]).includes(input.baseline.id));
+      output = {...body, decisions: body.decisions.map(d => ({...d, evidence: ['invented-prd-id']}))};
+      correctedOutput = body;
+      const repaired = await request(route, settings, 201) as DesignGeneration;
+      assert.equal(repaired.status, 'ready');
+      assert.ok((seen!['previousDiagnostics'] as Array<{code: string}>).some(d => d.code === 'unknown_evidence'));
+      correctedOutput = undefined;
       const evidenceDir = process.env['DESIGN_GENERATION_EVIDENCE'];
       if (evidenceDir) {mkdirSync(evidenceDir, {recursive: true}); writeFileSync(join(evidenceDir, `${kind}.json`), JSON.stringify(result, null, 2) + '\n');}
     }

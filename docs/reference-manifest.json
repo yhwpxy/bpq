@@ -179,7 +179,7 @@
       "reason": "Type the existing persisted humanDecision link on an issue; no JSON schema relaxation."
     },
     "workflow-orchestrator/renderer/src/App.tsx": {
-      "sha256": "293b1ed7ac5b61b3d8f27c9340e3c66171f5a233323e6b0a2f6012acd7789f0b",
+      "sha256": "c0689f30e4f4a2dc71787e9aeea16ac1b39a9a287e8d284517e6be6546d733a0",
       "reason": "新增与五主视图平级的独立调试页面及直接访问入口，保留原有导航顺序。"
     },
     "workflow-orchestrator/renderer/src/views/WorkflowsView.tsx": {
@@ -211,8 +211,8 @@
       "reason": "A/D 新增真实 PRD/PM JSON 导入保真、非法输入、纯文本与可落地方案导出回归；保留全部旧断言。"
     },
     "software-design/src/generator.ts": {
-      "sha256": "264232dff1eaa984b59d5defef1267903e27ad8705bce4cd8188b8dc7a3c942b",
-      "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。"
+      "sha256": "26cee333b37e38dfffc89015e7f95be6d9fcbc303c8a8684155585e5cf4f109e",
+      "reason": "真实 DeepSeek 设计暴露证据 ID 与模块归属错误；复用校验器证据集合给模型，有限自动纠错且保留严格校验，增加纠正后成功回归。"
     },
     "workflow-orchestrator/src/adapters/index.ts": {
       "sha256": "876c1585796c81cc93a552be3046e65514ab3175ec208296616b638baf8edcb4",
@@ -225,6 +225,14 @@
     "workflow-orchestrator/src/engines/pm-agent.ts": {
       "sha256": "7d7ca621a46492521f713023421f7ce9e482725ea69f13f035111406c69250f9",
       "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。"
+    },
+    "software-design/src/design-validation.ts": {
+      "sha256": "b39311b2fd0b4492630763e543adea0bcc5fd999b7c0ca05ab09bc3cebc92a69",
+      "reason": "真实 DeepSeek 设计暴露证据 ID 与模块归属错误；复用校验器证据集合给模型，有限自动纠错且保留严格校验，增加纠正后成功回归。"
+    },
+    "software-design/verify/design-generation.test.ts": {
+      "sha256": "1249e4da566b3b744f1693dce66fd3d582750df2a742094333e183b4a0df5abd",
+      "reason": "真实 DeepSeek 设计暴露证据 ID 与模块归属错误；复用校验器证据集合给模型，有限自动纠错且保留严格校验，增加纠正后成功回归。"
     }
   },
   "localAdditions": {
