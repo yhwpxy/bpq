@@ -29,7 +29,7 @@ export function campusResponder(request: AgentRequest): unknown {
     }
     case 'propose': {
       const {issue} = request.data as {issue: Issue};
-      return {proposal: `${request.role} 建议优先交付 ${issue.title}，并检查失败提示。`,
+      return {proposal: `当前讨论角色建议优先交付 ${issue.title}，并检查失败提示。`,
         rationale: '保持首版范围可控。', assumptions: [], sources: ['idea-1']};
     }
     case 'critique': {
@@ -57,7 +57,7 @@ export function campusResponder(request: AgentRequest): unknown {
         businessRules: ['同一学生不可重复报名同一活动'], externalDependencies: ['校园统一身份认证'],
       };
     case 'evaluate':
-      return {verdict: 'pass', summary: `${request.role} 已检查提案与校园报名目标的对应关系。`, findings: []};
+      return {verdict: 'pass', summary: `当前评价角色已检查提案与校园报名目标的对应关系。`, findings: []};
     case 'prd': {
       const {proposal} = request.data as {proposal: {data: Proposal}};
       const acceptance = {

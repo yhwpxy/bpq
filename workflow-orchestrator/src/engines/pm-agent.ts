@@ -117,7 +117,7 @@ export class PmAgentDecomposer {
     }
 
     const fallback = (reason: string) => ({...baseline, report: {...baseline.report,
-      pmNarrative: `${baseline.report.pmNarrative} 在线 PM 未完成，已显示结构化分解；检查模型配置后可重新导入 / Online PM unavailable; structural plan shown. Check model settings and import again. (${reason})`,
+      pmNarrative: `${baseline.report.pmNarrative} 在线 PM 未完成，已显示结构化分解；检查模型配置后可重新导入 (${reason})`,
     }});
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 15_000);

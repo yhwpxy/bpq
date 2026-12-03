@@ -389,12 +389,12 @@ export const BUILTIN_CAPABILITIES: readonly Omit<
 >[] = [
   {
     id: 'native-api',
-    label: 'Native Multi-Provider Agent Runner',
+    label: '原生多提供商智能体执行器',
     executorKind: 'agent',
     specialty:
-      'Direct Commercial API Tool-Loop & Deterministic Workspace Slice Agent',
+      '商业 API 直连工具循环与确定性工作区任务切片智能体',
     sovereignSoul:
-      'Execute scoped software engineering tasks with strict I/O contracts, worktree confinement, and fail-closed QA evaluation.',
+      '按严格输入输出契约执行指定范围的软件工程任务，遵守隔离工作目录边界，质量评估失败即阻断。',
     transport: 'native-api',
     command: 'native-api',
     baseArgs: [],
@@ -411,12 +411,12 @@ export const BUILTIN_CAPABILITIES: readonly Omit<
   },
   {
     id: 'tool:shell',
-    label: 'Sandboxed Command & Gate Runner',
+    label: '隔离命令与门禁执行器',
     executorKind: 'tool',
     specialty:
-      'Deterministic Verification, Build, Test & Sanity Command Runner',
+      '确定性验证、构建、测试与基础检查命令执行器',
     sovereignSoul:
-      'Execute workspace-confined deterministic shell checks without shell injection; fail closed on non-zero exit codes.',
+      '在工作区范围内执行确定性命令检查，防止命令注入；退出码非零时阻断执行。',
     transport: 'local-tool',
     command: 'local-tool',
     baseArgs: [],
@@ -433,11 +433,11 @@ export const BUILTIN_CAPABILITIES: readonly Omit<
   },
   {
     id: 'human:reviewer',
-    label: 'Human Gate & Approval Reviewer',
+    label: '人工门禁与审批评审者',
     executorKind: 'human',
-    specialty: 'Interactive Decision Checkpoints & Clarification Sign-Off',
+    specialty: '交互式决策检查点与澄清签核',
     sovereignSoul:
-      'Pause downstream graph edges cleanly until human reviewer approves, rejects, or overrides.',
+      '暂停下游图执行，等待人工评审者批准、拒绝或覆盖决定。',
     transport: 'human-gate',
     command: 'human-gate',
     baseArgs: [],
@@ -454,11 +454,11 @@ export const BUILTIN_CAPABILITIES: readonly Omit<
   },
   {
     id: 'control:plane',
-    label: 'Twin-Graph Control Coordinator',
+    label: '孪生图控制协调器',
     executorKind: 'control',
-    specialty: 'Start, Decision Routing, Join Barrier, Git Checkpoint & Rewind',
+    specialty: '起点、决策路由、汇聚屏障、Git 检查点与回退',
     sovereignSoul:
-      'Orchestrate conditional branches, parallel synchronization joins, and atomic worktree checkpoints.',
+      '编排条件分支、并行同步汇聚及隔离工作目录的原子检查点。',
     transport: 'control-plane',
     command: 'control-plane',
     baseArgs: [],
@@ -477,9 +477,9 @@ export const BUILTIN_CAPABILITIES: readonly Omit<
     id: 'codex',
     label: 'Codex CLI',
     executorKind: 'agent',
-    specialty: 'Architecture Decomposition & Precision Implementation',
+    specialty: '架构拆解与精确实现',
     sovereignSoul:
-      'Methodical staff engineer: enforce type invariants and minimal diff blast radius.',
+      '严谨的资深工程师：保证类型不变量，并将改动影响范围控制在最小。',
     transport: 'cli-stream',
     command: 'codex',
     baseArgs: ['exec', '--json'],
@@ -502,9 +502,9 @@ export const BUILTIN_CAPABILITIES: readonly Omit<
     id: 'claude-code',
     label: 'Claude Code CLI',
     executorKind: 'agent',
-    specialty: 'Architecture Review & Independent QA Audit',
+    specialty: '架构评审与独立质量审校',
     sovereignSoul:
-      'Principal reviewer: challenge edge cases and audit deliverables strictly against GoalSpec.',
+      '资深评审者：质疑边界情况，严格依据目标规格审校交付物。',
     transport: 'cli-stream',
     command: 'claude',
     baseArgs: ['-p', '--output-format', 'stream-json', '--verbose'],
@@ -527,9 +527,9 @@ export const BUILTIN_CAPABILITIES: readonly Omit<
     id: 'kimi-acp',
     label: 'Kimi Code (ACP)',
     executorKind: 'agent',
-    specialty: 'Long-Context Multi-File Synthesis via JSON-RPC 2.0 ACP Stdio',
+    specialty: '通过 JSON-RPC 2.0 ACP 标准输入输出完成长上下文多文件生成',
     sovereignSoul:
-      'Cross-module ACP specialist integrating streamed tool progress and structured handoffs.',
+      '跨模块 ACP 专家，整合工具流式进度与结构化交接。',
     transport: 'acp-stdio',
     command: 'kimi',
     baseArgs: ['acp'],
@@ -578,7 +578,7 @@ export const DEFAULT_MODEL_PROVIDERS: readonly Omit<
   },
   {
     id: 'deepseek',
-    name: 'DeepSeek Official',
+    name: 'DeepSeek 官方',
     protocol: 'openai-compatible',
     baseUrl: 'https://api.deepseek.com/v1',
     models: [
@@ -595,13 +595,13 @@ export const DEFAULT_MODEL_PROVIDERS: readonly Omit<
   },
   {
     id: 'openai',
-    name: 'OpenAI / Compatible Gateway',
+    name: 'OpenAI / 兼容网关',
     protocol: 'openai-compatible',
     baseUrl: 'https://api.openai.com/v1',
     models: [
       {
         id: 'gpt-5',
-        label: 'GPT-5 (Strong Architect / Lead)',
+        label: 'GPT-5（强推理架构师 / 负责人）',
         tier: 'strong',
         inputUsdPerMillion: 2.5,
         cachedInputUsdPerMillion: 0.625,
@@ -610,7 +610,7 @@ export const DEFAULT_MODEL_PROVIDERS: readonly Omit<
       },
       {
         id: 'gpt-5-mini',
-        label: 'GPT-5 Mini (Fast Worker)',
+        label: 'GPT-5 Mini（快速执行者）',
         tier: 'fast',
         inputUsdPerMillion: 0.3,
         cachedInputUsdPerMillion: 0.075,
@@ -627,7 +627,7 @@ export const DEFAULT_MODEL_PROVIDERS: readonly Omit<
     models: [
       {
         id: 'claude-sonnet-4-5',
-        label: 'Claude Sonnet (Balanced Lead & QA)',
+        label: 'Claude Sonnet（均衡负责人 / 质量审校）',
         tier: 'strong',
         inputUsdPerMillion: 3,
         cachedInputUsdPerMillion: 0.3,
@@ -636,7 +636,7 @@ export const DEFAULT_MODEL_PROVIDERS: readonly Omit<
       },
       {
         id: 'claude-opus-4-6',
-        label: 'Claude Opus (Principal Architect)',
+        label: 'Claude Opus（首席架构师）',
         tier: 'strong',
         inputUsdPerMillion: 5,
         cachedInputUsdPerMillion: 0.5,
@@ -647,35 +647,35 @@ export const DEFAULT_MODEL_PROVIDERS: readonly Omit<
   },
 ];
 
-export const SAMPLE_REQUIREMENTS_MARKDOWN = `# Order Reconciliation & Idempotent Ledger Pipeline
+export const SAMPLE_REQUIREMENTS_MARKDOWN = `# 订单对账与幂等账本流水线
 
-## Goal
-Build and verify a modular order reconciliation pipeline with idempotent webhook processing, double-entry ledger verification, and deterministic verification reporting.
+## 目标
+构建并验证模块化订单对账流水线，支持幂等回调处理、复式记账校验和确定性验证报告。
 
-## Inputs
-- Confirmed API contract & SQLite schema specification
-- Incoming webhook event fixture payloads (JSON)
+## 输入
+- 已确认的 API 契约与 SQLite 模式规格
+- 传入回调事件的演示数据（JSON）
 
-## Outputs
-- Verified TypeScript reconciliation module (\`src/core/\`) and HTTP webhook adapter (\`src/api/\`)
-- Passing deterministic verification gate log and audit summary
+## 输出
+- 已验证的 TypeScript 对账模块（\`src/core/\`）与 HTTP 回调适配器（\`src/api/\`）
+- 通过的确定性验证门禁日志与审计摘要
 
-## Constraints
-- Latency per webhook event must remain under 200ms in local validation.
-- All file mutations must be confined to the isolated Git worktree.
+## 约束
+- 本地验证中，每个回调事件的延迟必须低于 200ms。
+- 所有文件改动必须限定在 Git 隔离工作目录内。
 
-## Requirements
-- FR-01: Idempotency Guard — Deduplicate incoming webhook events by eventId so duplicate deliveries never create double ledger entries.
-- FR-02: Reconciliation Diff Engine — Compute settled vs pending balance discrepancies cleanly and emit machine-readable adjustment records.
-- FR-03: Webhook Endpoint Validation — Validate HMAC headers and fail closed on malformed payloads.
+## 需求
+- FR-01: 幂等保护 — 按 eventId 去重传入的回调事件，防止重复投递产生重复账本分录。
+- FR-02: 对账差异引擎 — 准确计算已结算与待结算余额的差异，并输出机器可读的调整记录。
+- FR-03: 回调端点校验 — 验证 HMAC 请求头，遇到格式错误的请求数据时阻断处理。
 
-## Acceptance Criteria
-- AC-01: Duplicate webhook submission returns idempotent replay status without extra ledger rows.
-- AC-02: Reconciliation report balances debits and credits to zero variance.
-- AC-03: Deterministic verification command exits with code 0.
+## 验收标准
+- AC-01: 重复提交回调时返回幂等重放状态，不新增账本记录。
+- AC-02: 对账报告中借贷平衡，差额为零。
+- AC-03: 确定性验证命令以退出码 0 结束。
 
-## Assumptions
-- Sqlite WAL mode is available via built-in Node runtime.
+## 假设
+- 内置 Node.js 运行时支持 SQLite 预写日志模式。
 `;
 
 export const DEFAULT_DOMAIN_TERMS: readonly Omit<
@@ -686,9 +686,9 @@ export const DEFAULT_DOMAIN_TERMS: readonly Omit<
     id: 'ddd-twin-graph',
     boundedContext: 'Orchestration',
     canonicalTerm: 'TwinGraph',
-    localLabel: '双生拓扑图',
+    localLabel: '孪生图',
     definition:
-      'Dual-mode hierarchical WBS and executable DAG synchronizing specification edits with verification runs.',
+      '双模式分层工作分解结构与可执行有向无环图，同步规格编辑与验证运行。',
     forbiddenAliases: ['ad-hoc flowchart', 'loose task list'],
   },
   {
@@ -697,7 +697,7 @@ export const DEFAULT_DOMAIN_TERMS: readonly Omit<
     canonicalTerm: 'ReworkLoop',
     localLabel: '有界返工回滚环',
     definition:
-      'Bounded failure-recovery edge creating non-destructive Git rescue refs and re-arming downstream gates.',
+      '有界失败恢复边，创建非破坏性 Git 恢复引用，并重新启用下游门禁。',
     forbiddenAliases: ['infinite retry', 'blind reset'],
   },
   {
@@ -706,7 +706,7 @@ export const DEFAULT_DOMAIN_TERMS: readonly Omit<
     canonicalTerm: 'EnrollmentTicket',
     localLabel: '选课凭证',
     definition:
-      'Atomic seat-lock token representing an idempotent course enrollment attempt with prerequisite verification.',
+      '原子名额锁定凭证，表示经过先修课程校验的一次幂等选课尝试。',
     forbiddenAliases: ['loose booking', 'untracked seat'],
   },
   {
@@ -715,7 +715,7 @@ export const DEFAULT_DOMAIN_TERMS: readonly Omit<
     canonicalTerm: 'JournalEntry',
     localLabel: '复式记账分录',
     definition:
-      'Immutable balanced debit-credit record stored strictly in integer minor currency units.',
+      '不可变且借贷平衡的记录，严格以整数最小货币单位存储。',
     forbiddenAliases: ['float balance', 'unbalanced row'],
   },
 ];
@@ -727,40 +727,40 @@ export const DEFAULT_SKILLS: readonly Omit<
   {
     id: 'skill-pm-slice',
     slug: 'pm-modular-decomposition',
-    title: 'PM Modular Task Slicing & Disjoint File Scopes',
+    title: '项目管理模块化任务切片与独立文件范围',
     category: 'pm_plan',
     content:
-      'Decompose Design Spec modules into parallel P2 slices with non-overlapping fileScope globs and explicit FR-xx traceability.',
+      '将设计规格模块拆解为阶段 2 并行任务切片，保证 fileScope 通配范围互不重叠，并明确关联 FR-xx 追踪编号。',
     timesUsed: 3,
     stabilityHours: 48,
   },
   {
     id: 'skill-fail-closed',
     slug: 'fail-closed-gates',
-    title: 'Fail-Closed Verification & Bounded Rework',
+    title: '失败即阻断的验证与有界返工',
     category: 'qa',
     content:
-      'Never self-certify pass when shell exit code != 0 or DDD drift warnings remain unresolved; always preserve rescue refs before rewinding.',
+      '命令退出码 != 0 或领域术语漂移告警未解决时，绝不能自行判定通过；回退前必须保留恢复引用。',
     timesUsed: 4,
     stabilityHours: 64,
   },
   {
     id: 'skill-worktree-guard',
     slug: 'worktree-isolation-safety',
-    title: 'Git Worktree Path Confinement & Env Scrubbing',
+    title: 'Git 隔离工作目录路径限制与环境变量清理',
     category: 'governance',
     content:
-      'Restrict file mutations strictly inside assigned worktree path, reject path traversal, and strip sensitive env vars unless allowlisted.',
+      '严格将文件改动限定在分配的隔离工作目录内，拒绝路径穿越，并移除未获准传递的敏感环境变量。',
     timesUsed: 5,
     stabilityHours: 72,
   },
   {
     id: 'skill-ddd-ubiquitous',
     slug: 'ddd-ubiquitous-guard',
-    title: 'DDD Ubiquitous Terminology Alignment',
+    title: '领域驱动设计统一术语对齐',
     category: 'backend',
     content:
-      'Audit specs, task contracts, and code symbols against the bounded-context glossary so multi-agent handoffs remain semantically consistent.',
+      '依据限界上下文术语表审校规格、任务契约和代码符号，确保多智能体交接语义一致。',
     timesUsed: 2,
     stabilityHours: 36,
   },
@@ -774,7 +774,7 @@ export const DEFAULT_MCP_SERVERS: readonly Omit<McpServerEntry, 'updatedAt'>[] =
       transport: 'http',
       endpointOrCommand: 'http://127.0.0.1:4319/mcp',
       description:
-        'Built-in SE Orchestrator control & evidence MCP bridge exposing workflow status, WBS graph queries, and FTS5 transcript lookup.',
+        '内置软件工程编排控制与证据 MCP 桥接，提供工作流状态、工作分解图查询和 FTS5 会话检索。',
       enabled: true,
       toolsCount: 6,
       status: 'ready',
@@ -785,7 +785,7 @@ export const DEFAULT_MCP_SERVERS: readonly Omit<McpServerEntry, 'updatedAt'>[] =
       transport: 'stdio',
       endpointOrCommand: 'npx @modelcontextprotocol/server-filesystem .',
       description:
-        'Read-only repository symbol & directory inspection adapter for PM Agent task scoping.',
+        '只读仓库符号与目录检查适配器，为项目管理智能体确定任务范围。',
       enabled: false,
       toolsCount: 4,
       status: 'untested',
@@ -794,12 +794,12 @@ export const DEFAULT_MCP_SERVERS: readonly Omit<McpServerEntry, 'updatedAt'>[] =
 
 export const DEFAULT_CONSTITUTION_RULE: Omit<ConstitutionRule, 'updatedAt'> = {
   id: 'default',
-  markdown: `# Engineering Constitution & Execution Safety Contract
+  markdown: `# 工程宪法与执行安全契约
 
-1. **Disjoint Worker Scopes**: Parallel worker tasks in Phase 2 must declare non-overlapping \`fileScope\` boundaries before concurrent execution.
-2. **Fail-Closed Verification**: Deterministic Shell Gate (\`P3.GATE\`) and Independent QA (\`P3.QA\`) must verify actual outputs rather than agent claims.
-3. **Non-Destructive Recovery**: Always create a \`refs/orchestrator-backup/...\` rescue snapshot before rewinding a failed attempt.
-4. **DDD Semantic Integrity**: Canonical domain terms defined in the Ubiquitous Glossary take precedence over ad-hoc aliases across all specs and code.`,
+1. **执行者文件范围互不重叠**: 阶段 2 的并行任务必须在并发执行前声明互不重叠的 \`fileScope\` 边界。
+2. **验证失败即阻断**: 确定性命令门禁（\`P3.GATE\`）和独立质量审校（\`P3.QA\`）必须验证实际输出，不能仅依据智能体声明。
+3. **非破坏性恢复**: 回退失败尝试前，必须先创建 \`refs/orchestrator-backup/...\` 恢复快照。
+4. **领域语义完整性**: 所有规格和代码中，统一术语表定义的规范领域术语优先于临时别名。`,
   blockedCommands: [
     'git push --force',
     'git reset --hard origin',

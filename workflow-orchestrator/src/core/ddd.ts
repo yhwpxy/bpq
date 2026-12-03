@@ -25,7 +25,7 @@ export function renderUbiquitousLanguageSection(
   for (const term of terms) {
     const aliases =
       term.forbiddenAliases.length > 0
-        ? ` | Avoid: ${term.forbiddenAliases.join(', ')}`
+        ? ` | 禁用别名：${term.forbiddenAliases.join(', ')}`
         : '';
     lines.push(
       `- [${term.boundedContext}] **${term.canonicalTerm}** (${term.localLabel}): ${term.definition}${aliases}`,

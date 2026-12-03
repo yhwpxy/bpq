@@ -232,7 +232,7 @@ function run(): void {
       pmReport: customSpec.pmReport,
     });
     assert.ok(exported.mermaid.includes('flowchart LR'));
-    assert.ok(exported.markdown.includes('## 2. PM Agent Task Decomposition'));
+    assert.ok(exported.markdown.includes('## 2. 项目管理智能体任务分解'));
 
     // Independent input must preserve real HAMA IDs and reject broken JSON explicitly.
     const hamaMarkdown = '# 校园基线\n\n## 功能需求\n\n### FR-abc123 · 报名\n\n提交报名\n\n优先级 must · 状态 baselined\n\n- **AC-def456** 前提：有名额。操作：报名。预期：成功。\n\n## 非功能需求\n\n### NFR-789abc · 移动端\n\n无横向滚动\n\n- **AC-mobile** 窄屏可报名\n\n## 需求追踪\n\n- idea → FR-abc123';
@@ -251,7 +251,7 @@ function run(): void {
     assert.ok(plain.requirements[0]!.description.includes('移动端报名'));
     const plan = exportWorkflowPlan({workflowTitle: structured.workflow.title, goalSpec: structured.goalSpec,
       nodes: structured.nodes, edges: structured.edges, pmReport: structured.pmReport});
-    for (const section of ['Input | Output | Dependencies', 'Verification | Human gate', 'Execution order & conditions', 'Human gates & acceptance']) assert.ok(plan.markdown.includes(section));
+    for (const section of ['输入 | 输出 | 依赖', '验证 | 人工门禁', '执行顺序与条件', '人工门禁与验收']) assert.ok(plan.markdown.includes(section));
     for (const node of structured.nodes.filter(n => n.kind !== 'phase_container')) {
       assert.ok(plan.markdown.includes(node.code));
       assert.ok(plan.mermaid.includes(node.capabilityId));

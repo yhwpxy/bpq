@@ -178,7 +178,7 @@ function parseGoalJson(raw: string, workflowId: string): GoalSpec {
       acceptanceCriteria: goal.acceptanceCriteria.map((a: AcceptanceCriterion) => ({...a, verified: false, evidenceNodeId: undefined})),
       assumptions: goal.assumptions, updatedAt: new Date().toISOString()};
   } catch (error) {
-    throw new OrchestratorError('SPEC_INVALID', `JSON 规格无效，请粘贴 PM 输入的 goalSpec 或完整 GoalSpec / Invalid JSON specification: ${(error as Error).message}`, 422);
+    throw new OrchestratorError('SPEC_INVALID', `JSON 规格无效，请粘贴 PM 输入的 goalSpec 或完整 GoalSpec： ${(error as Error).message}`, 422);
   }
 }
 
@@ -191,7 +191,7 @@ export function parseRequirementsMarkdown(input: {
   const raw = input.rawMarkdown.trim().replace(/^```(?:json|markdown|md)\s*\n([\s\S]*?)\n```$/i, '$1');
   if (/^[{\[]/.test(raw)) return parseGoalJson(raw, input.workflowId);
   if (!raw || !/[\p{L}\p{N}]/u.test(raw) || /^```|^<(!doctype|html)/i.test(raw)) {
-    throw new OrchestratorError('SPEC_INVALID', '无法识别规格，请输入 Markdown、纯文本需求或 PM JSON / Enter Markdown, plain text requirements or PM JSON.', 422);
+    throw new OrchestratorError('SPEC_INVALID', '无法识别规格，请输入 Markdown、纯文本需求或 PM JSON。', 422);
   }
   const now = new Date().toISOString();
   const lines = raw.split(/\r?\n/);

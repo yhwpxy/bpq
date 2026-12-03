@@ -262,7 +262,7 @@ test('agent output failures expose validation details and corrected retries can 
           const attempt = failed.detail.attempts.find(a => a.status === 'failed')!;
           const failedAgent = scenario.name === 'integration-invalid' ? 'Consensus Agent / integrate' : scenario.name === 'agenda' ? 'Moderator / agenda' :
             scenario.name === 'critique' ? 'product / critique' : 'product / propose';
-          assert.ok(attempt.errorMessage.includes(`Agent ${failedAgent}`));
+          assert.ok(attempt.errorMessage.includes(`智能体 ${failedAgent}`));
           assert.ok(attempt.errorMessage.includes('invalid_output，已尝试 3 次'));
           assert.ok(attempt.errorMessage.includes(scenario.detail), attempt.errorMessage);
           assert.equal(scenario.name === 'integration-invalid' ? integrationCalls : scenario.name === 'agenda' ? agendaCalls : scenario.name === 'critique' ? productCritiqueCalls : proposalCalls, 3);
@@ -671,6 +671,6 @@ test('native workers can inspect six turns then write; summary without files is 
     summaryOnly = true;
     const empty = await runtime.hub.invokeCapability(invocation);
     assert.equal(empty.outcome, 'task_failure');
-    assert.match(empty.errorMessage, /no deliverable files/);
+    assert.match(empty.errorMessage, /未写入任务交付文件/);
   } finally {await runtime.stop(); fake.closeAllConnections(); await new Promise<void>(resolve => fake.close(() => resolve())); temporary.remove();}
 });

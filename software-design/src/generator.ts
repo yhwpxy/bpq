@@ -83,7 +83,7 @@ export class DesignGenerator {
           };
           const result = await this.hub.invokeCapability(invocation);
           if (result.outcome !== 'completed') {
-            generation.diagnostics.push({path: 'model', code: result.outcome, message: `模型调用未完成，请核对提供商后重试 / Model call failed; check provider and retry: ${result.errorMessage}`, severity: 'error'});
+            generation.diagnostics.push({path: 'model', code: result.outcome, message: `模型调用未完成，请核对提供商后重试： ${result.errorMessage}`, severity: 'error'});
             if (/HTTP 40[1234]/.test(result.errorMessage)) break;
           } else {
             const body = designBodySchema.parse(JSON.parse(result.finalText.trim().replace(/^```(?:json)?\s*\n([\s\S]*?)\n```$/i, '$1')));

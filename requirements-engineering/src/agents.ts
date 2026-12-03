@@ -94,7 +94,7 @@ export class HamaAgents {
         this.repository.logCall(context, request.role, input.model || 'fixture', retry, failure);
       }
     }
-    const detail = failure === 'invalid_output' ? `；最后一次校验错误：${validationFeedback}` : `；${errorDetail}。请检查模型配置或网络，然后点击“重试此节点” / Check model settings or network, then retry this node.`;
-    throw new Error(`Agent ${request.role} / ${request.operation} 执行失败（${failure}，已尝试 3 次）${detail}`);
+    const detail = failure === 'invalid_output' ? `；最后一次校验错误：${validationFeedback}` : `；${errorDetail}。请检查模型配置或网络，然后点击“重试此节点”`;
+    throw new Error(`智能体 ${request.role} / ${request.operation} 执行失败（${failure}，已尝试 3 次）${detail}`);
   }
 }

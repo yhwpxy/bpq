@@ -36,7 +36,7 @@ export async function runLocalToolCapability(
       outcome:
         res.exitCode === 0 && !res.timedOut ? 'completed' : 'task_failure',
       exitCode: res.exitCode,
-      finalText: out || `命令 "${cmd}" exited with code ${res.exitCode}`,
+      finalText: out || `命令 "${cmd}" 已退出，退出码为 ${res.exitCode}`,
       modifiedFiles: [],
       inputTokens: 0,
       cachedTokens: 0,

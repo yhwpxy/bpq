@@ -618,10 +618,10 @@ async function runDeterministicOfflineSynthesis(
   writeFileSync(
     absTarget,
     [
-      `# Deliverable · ${req.nodeCode}`,
+      `# 交付物 · ${req.nodeCode}`,
       '',
-      `- Role: \`${req.role}\``,
-      `- Capability: \`${req.capability.id}\``,
+      `- 角色：\`${req.role}\``,
+      `- 能力：\`${req.capability.id}\``,
       '- 模式：确定性工作区工件合成（未配置商业大模型密钥）',
       '',
       '## 提示上下文',
@@ -905,7 +905,7 @@ export async function runNativeApiCapability(
       }
 
       if (!req.readOnly && !req.textOnly && modifiedFiles.length === 0) {
-        throw new Error('模型未写入任务交付文件，请重试此节点 / Model produced no deliverable files; retry this node.');
+        throw new Error('模型未写入任务交付文件，请重试此节点。');
       }
 
       return {
@@ -914,9 +914,9 @@ export async function runNativeApiCapability(
         finalText:
           finalText ||
           (modifiedFiles.length > 0
-            ? `已修改 ${modifiedFiles.join(', ')} via ${effectiveModel}`
+            ? `已修改 ${modifiedFiles.join(', ')}，使用 ${effectiveModel}`
             : lastAssistantText ||
-              `已完成 ${req.nodeCode} via ${effectiveModel}`),
+              `已完成 ${req.nodeCode}，使用 ${effectiveModel}`),
         modifiedFiles,
         inputTokens,
         cachedTokens,
@@ -985,7 +985,7 @@ export async function runNativeApiCapability(
     return {
       outcome: 'completed',
       exitCode: 0,
-      finalText: finalText || `已完成 ${req.nodeCode} via ${effectiveModel}`,
+      finalText: finalText || `已完成 ${req.nodeCode}，使用 ${effectiveModel}`,
       modifiedFiles,
       inputTokens,
       cachedTokens,

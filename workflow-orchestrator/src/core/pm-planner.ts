@@ -1365,32 +1365,32 @@ export function exportWorkflowPlan(args: {
   const mermaid = mermaidLines.join('\n');
 
   const lines: string[] = [
-    `# SE Workflow Execution Plan: ${args.workflowTitle}`,
+    `# 软件工程工作流执行计划：${args.workflowTitle}`,
     '',
-    `> **North Star Goal**: ${args.goalSpec.goal}`,
+    `> **核心目标**：${args.goalSpec.goal}`,
     '',
   ];
 
   if (args.customization) {
     lines.push(
-      '## 1. Workflow Customization Profile',
-      `- Template Preset: \`${args.customization.templatePreset}\``,
-      `- Human Contract Gate: \`${String(args.customization.includeHumanGate)}\``,
-      `- Security Pass: \`${String(args.customization.includeSecurityPass)}\``,
-      `- Independent QA Audit: \`${String(args.customization.includeQaAudit)}\``,
-      `- Max Parallel Workers: \`${args.customization.maxParallelWorkers}\``,
-      `- Budget Cap (USD): \`$${args.customization.budgetUsdLimit.toFixed(2)}\``,
+      '## 1. 工作流定制配置',
+      `- 预设模板：\`${args.customization.templatePreset}\``,
+      `- 人工契约门禁：\`${String(args.customization.includeHumanGate)}\``,
+      `- 安全检查：\`${String(args.customization.includeSecurityPass)}\``,
+      `- 独立质量审校：\`${String(args.customization.includeQaAudit)}\``,
+      `- 最大并行执行者数量：\`${args.customization.maxParallelWorkers}\``,
+      `- 预算上限（USD）：\`$${args.customization.budgetUsdLimit.toFixed(2)}\``,
       '',
     );
   }
 
   if (args.pmReport) {
     lines.push(
-      '## 2. PM Agent Task Decomposition',
-      `- Mode: \`${args.pmReport.mode}\``,
-      `- Narrative: ${args.pmReport.pmNarrative}`,
+      '## 2. 项目管理智能体任务分解',
+      `- 模式：\`${args.pmReport.mode}\``,
+      `- 说明：${args.pmReport.pmNarrative}`,
       '',
-      '| Slice | Layer | Role | File Scope | FR Refs | Planning Rationale |',
+      '| 任务切片 | 分层 | 角色 | 文件范围 | 功能需求引用 | 规划理由 |',
       '| --- | --- | --- | --- | --- | --- |',
       ...args.pmReport.slices.map(
         s =>
@@ -1401,52 +1401,52 @@ export function exportWorkflowPlan(args: {
   }
 
   lines.push(
-    '## 3. Orchestrated Twin-Graph WBS Nodes',
-    '| Code | Phase | Kind | Capability | Role | Trace Refs | Rationale |',
+    '## 3. 孪生图工作分解节点',
+    '| 编号 | 阶段 | 类型 | 能力 | 角色 | 追踪引用 | 理由 |',
     '| --- | --- | --- | --- | --- | --- | --- |',
     ...execNodes.map(
       n =>
         `| ${n.code} | ${n.phaseTitle} | ${n.kind} | ${n.capabilityId} | ${n.assignedRole} | ${n.requirementRefs.join(', ')} | ${cell(n.planningRationale)} |`,
     ),
     '',
-    '## 4. Visualized Execution DAG (Mermaid)',
+    '## 4. 执行有向无环图（Mermaid）',
     '```mermaid',
     mermaid,
     '```',
     '',
   );
 
-  lines.push('## 5. 可执行任务分配 / Actionable task assignments', '',
-    '| Task | Agent role / Capability | Input | Output | Dependencies (edge type) | Verification | Human gate |',
+  lines.push('## 5. 可执行任务分配', '',
+    '| 任务 | 智能体角色 / 能力 | 输入 | 输出 | 依赖（边类型） | 验证 | 人工门禁 |',
     '| --- | --- | --- | --- | --- | --- | --- |');
   for (const n of execNodes) {
     const dependencies = args.edges.filter(e => e.targetNodeId === n.id).map(e =>
       `${nodeById.get(e.sourceNodeId)?.code ?? e.sourceNodeId} (${e.kind}${e.conditionExpr ? `: ${e.conditionExpr}` : ''})`).join('; ');
     lines.push(`| ${[`${n.code}: ${n.title}`, `${n.assignedRole} / ${n.capabilityId} (${n.executorKind})`,
       n.inputContract || '—', n.outputContract || '—', dependencies || '—',
-      n.gateCommand || args.goalSpec.requirements.filter(r => n.requirementRefs.includes(r.code)).map(r => `${r.code}: ${r.verifyHint}`).join('; ') || '节点完成记录 / Node completion evidence',
-      n.kind === 'human_gate' || n.executorKind === 'human' ? '需操作员确认 / Operator decision required' : '—'].map(cell).join(' | ')} |`);
+      n.gateCommand || args.goalSpec.requirements.filter(r => n.requirementRefs.includes(r.code)).map(r => `${r.code}: ${r.verifyHint}`).join('; ') || '节点完成记录',
+      n.kind === 'human_gate' || n.executorKind === 'human' ? '需操作员确认' : '—'].map(cell).join(' | ')} |`);
   }
-  lines.push('', '## 6. 执行顺序与条件 / Execution order & conditions', '',
+  lines.push('', '## 6. 执行顺序与条件', '',
     '同一批可并行，受资源槽位约束。pass/fail 按结果选择，loop 为有界返工，不是普通前置依赖。',
-    'Nodes in a batch may run concurrently within resource limits. Pass/fail edges are conditional; loop edges are bounded rework.', '');
+    '同批节点可在资源限制内并发执行。通过或失败边按条件选择，循环边用于有界返工。', '');
   const remaining = new Set(execNodes.map(n => n.id));
   let batch = 1;
   while (remaining.size) {
     const ready = execNodes.filter(n => remaining.has(n.id) && !args.edges.some(e =>
       e.targetNodeId === n.id && e.kind !== 'loop' && remaining.has(e.sourceNodeId)));
     if (!ready.length) {
-      lines.push('存在前向环，须先解决校验阻断 / Forward cycle: resolve validation errors before execution.');
+      lines.push('存在前向环，须先解决校验阻断再执行。');
       break;
     }
     lines.push(`${batch++}. ${ready.map(n => `${n.code} (${n.assignedRole} / ${n.capabilityId})`).join(' · ')}`);
     ready.forEach(n => remaining.delete(n.id));
   }
-  lines.push('', '## 7. 人工门禁与验收 / Human gates & acceptance', '',
+  lines.push('', '## 7. 人工门禁与验收', '',
     ...execNodes.filter(n => n.kind === 'human_gate' || n.executorKind === 'human').map(n => `- ${n.code}: ${n.title} — ${n.inputContract}`),
-    ...args.goalSpec.acceptanceCriteria.map(a => `- ${a.code}${a.requirementId ? ` → ${a.requirementId}` : ''}: ${a.label}${a.verifyCommand ? `; command: ${a.verifyCommand}` : ''}`),
+    ...args.goalSpec.acceptanceCriteria.map(a => `- ${a.code}${a.requirementId ? ` → ${a.requirementId}` : ''}: ${a.label}${a.verifyCommand ? `；命令：${a.verifyCommand}` : ''}`),
     '', '无模型时的合成执行与 echo 命令仅验证编排机制；业务交付须配置真实执行能力、项目测试和验收证据。',
-    'Synthetic execution and echo commands only verify orchestration. Product delivery requires real executors, project tests and acceptance evidence.', '');
+    '合成执行与 echo 命令仅验证编排机制。业务交付需要真实执行能力、项目测试和验收证据。', '');
 
   const json = JSON.stringify(
     {

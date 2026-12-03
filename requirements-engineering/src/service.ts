@@ -151,7 +151,7 @@ export class HamaService implements WorkflowHandler {
       throw new OrchestratorError('VALIDATION_ERROR', '请在模型池配置提供商密钥并指定模型');
     }
     if (input.mode === 'live' && !this.nativeCapability()) {
-      throw new OrchestratorError('CAPABILITY_UNAVAILABLE', '请在模型池启用 Native API 适配器', 409);
+      throw new OrchestratorError('CAPABILITY_UNAVAILABLE', '请在模型池启用原生 API 适配器', 409);
     }
     this.db.assertAvailable(input);
     const id = `${workflowPrefix}${randomUUID().slice(0, 12)}`;

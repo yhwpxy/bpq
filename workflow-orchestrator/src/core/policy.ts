@@ -58,12 +58,12 @@ export function renderEpistemicHandoff(
   handoff: EpistemicHandoff,
 ): string {
   const section = (heading: string, items: readonly string[]): string =>
-    `### ${heading}\n${items.length > 0 ? items.map(i => `- ${i}`).join('\n') : '- (none)'}`;
+    `### ${heading}\n${items.length > 0 ? items.map(i => `- ${i}`).join('\n') : '- （无）'}`;
 
   return [
-    `## Handoff: ${title}`,
+    `## 交接：${title}`,
     section('1. 已确认事实', handoff.specConfirmedFacts),
-    section('2. Hypotheses', handoff.agentHypotheses),
+    section('2. 假设', handoff.agentHypotheses),
     section('3. 未解决冲突', handoff.openConflicts),
     section('4. 待满足标准', handoff.uncertifiedCriteria),
   ].join('\n\n');
