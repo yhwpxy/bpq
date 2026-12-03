@@ -1,7 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import {existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
-import type {ICapabilityHub, ProviderSecretLookup} from '../../workflow-orchestrator/src/adapters/contracts.ts';
+import type {CapabilityInvocationRequest, ICapabilityHub, ProviderSecretLookup} from '../../workflow-orchestrator/src/adapters/contracts.ts';
 import type {OrchestratorStore} from '../../workflow-orchestrator/src/store/database.ts';
 import {OrchestratorError} from '../../workflow-orchestrator/src/shared/errors.ts';
 import {hash} from '../../requirements-engineering/src/repository.ts';
@@ -52,7 +52,7 @@ export class DesignGenerator {
       reviewMarkdown: '', pmMarkdown: '', diagnostics: [], reviewEligible: false};
     try {
       const prior = this.list(designId).at(-1);
-      const result = await this.hub.invokeCapability({
+      const invocation: CapabilityInvocationRequest = {
         sessionId: generation.generationId, runId: designId, nodeId: generation.generationId, nodeCode: 'software-design',
         role: 'specialist', capability, providerId: request.providerId, model: request.model,
         cwd: this.store.getWorkspace(input.workspace.workspaceId).rootPath,
@@ -73,7 +73,11 @@ export class DesignGenerator {
             requirementId: r.id, kind: r.kind, priority: r.priority, dependencies: r.dependencies, constraints: r.constraints,
             triggersAndOutcomes: r.acceptance,
           }))}),
-      });
+      };
+      let result = await this.hub.invokeCapability(invocation);
+      if (result.outcome !== 'completed' && !/HTTP 40[1234]/.test(result.errorMessage)) {
+        result = await this.hub.invokeCapability(invocation);
+      }
       if (result.outcome !== 'completed') {
         generation.diagnostics.push({path: 'model', code: result.outcome, message: `模型调用未完成，请核对提供商后重试 / Model call failed; check provider and retry: ${result.errorMessage}`, severity: 'error'});
       } else {

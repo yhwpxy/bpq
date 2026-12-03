@@ -151,7 +151,7 @@
       "reason": "说明当前 DeepSeek 模型配置、密钥存放和真实运行方式。"
     },
     "requirements-engineering/src/agents.ts": {
-      "sha256": "0ec12ebc7c8524c336acdf6c8791c232ddd21f6a401c5336420086b7215783de",
+      "sha256": "6338730111c7c330f5ade329ffaaa8f5580c179ccb9db0eea951724f4666f7fc",
       "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。"
     },
     "requirements-engineering/src/pipeline.ts": {
@@ -211,7 +211,7 @@
       "reason": "A/D 新增真实 PRD/PM JSON 导入保真、非法输入、纯文本与可落地方案导出回归；保留全部旧断言。"
     },
     "software-design/src/generator.ts": {
-      "sha256": "cb47697c876e22ebfbf46f53df38ec6c62eb15b58d4c3e7aa6cc73302ab34786",
+      "sha256": "264232dff1eaa984b59d5defef1267903e27ad8705bce4cd8188b8dc7a3c942b",
       "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。"
     },
     "workflow-orchestrator/src/adapters/index.ts": {
