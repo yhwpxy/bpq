@@ -21,6 +21,10 @@ type TopSection = 'design' | 'requirements' | 'live' | 'capabilities' | 'audit' 
 
 export function App(): ReactElement {
   const [lang, setLang] = useState<UiLang>('ZH');
+  useEffect(() => {
+    document.title = tr(lang, '工作流编排器 · 从需求到执行', 'Workflow Orchestrator — Requirements-to-Execution Control Plane');
+    document.documentElement.lang = lang === 'ZH' ? 'zh-CN' : 'en';
+  }, [lang]);
   const [section, setSection] = useState<TopSection>(window.location.hash === '#independent-debug' ? 'independent-debug' : 'design');
   const [snapshot, setSnapshot] = useState<BootstrapSnapshot | null>(null);
   const [selectedWorkflowId, setSelectedWorkflowId] = useState<string | null>(
@@ -132,7 +136,7 @@ export function App(): ReactElement {
         <div className="topbar-left">
           <div className="brand-mark">
             <span className="brand-badge">WO</span>
-            <span>Workflow Orchestrator</span>
+            <span>{tr(lang, "工作流编排器", "Workflow Orchestrator")}</span>
           </div>
 
           <nav className="nav-pills">

@@ -185,3 +185,24 @@ export function formatEdgeLabel(lang: UiLang, rawLabel: string): string {
   }
   return trimmed;
 }
+
+// Display labels only: persisted protocol and enum values remain unchanged.
+export function formatDisplayValue(lang: UiLang, value: string): string {
+  const labels: Record<string, [string, string]> = {
+    lead: ['负责人', 'Lead'], worker: ['执行者', 'Worker'], evaluator: ['评估者', 'Evaluator'], specialist: ['领域专家', 'Specialist'],
+    backend: ['后端', 'Backend'], frontend: ['前端', 'Frontend'], data: ['数据', 'Data'], security: ['安全', 'Security'],
+    integration: ['集成', 'Integration'], contract: ['契约', 'Contract'],
+    error: ['错误', 'Error'], warning: ['警告', 'Warning'], info: ['提示', 'Info'], informational: ['提示', 'Informational'],
+    blocking: ['阻断', 'Blocking'], condition: ['附加条件', 'Condition'], veto: ['否决', 'Veto'], uncertain: ['待核实', 'Uncertain'],
+    assistant: ['智能体', 'Assistant'], tool: ['工具', 'Tool'], audit: ['审计', 'Audit'], user: ['用户', 'User'], system: ['系统', 'System'],
+    dep: ['依赖', 'Dependency'], pass: ['通过', 'Pass'], fail: ['失败', 'Fail'], loop: ['返工', 'Rework'],
+    human_gate: ['人工门禁', 'Human Gate'], phase_container: ['阶段', 'Phase'],
+    stdio: ['标准输入输出', 'Standard I/O'], 'native-api': ['原生 API', 'Native API'], 'cli-stream': ['命令行流', 'CLI stream'],
+    'local-tool': ['本地工具', 'Local tool'], 'human-gate': ['人工门禁', 'Human Gate'], 'control-plane': ['控制平面', 'Control plane'],
+    'acp-stdio': ['ACP 标准输入输出', 'ACP standard I/O'],
+    用户价值: ['用户价值', 'User value'], 技术可行性: ['技术可行性', 'Technical feasibility'],
+    产品完整性: ['产品完整性', 'Product completeness'], 成本与风险: ['成本与风险', 'Cost and risk'],
+  };
+  const label = labels[value];
+  return label ? tr(lang, label[0], label[1]) : value;
+}

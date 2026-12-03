@@ -1,3 +1,4 @@
+import {formatDisplayValue} from '../i18n';
 import {
   Background,
   Controls,
@@ -227,7 +228,7 @@ function TwinNodeRenderer({data}: NodeProps<Node<TwinNodeData>>): ReactElement {
             whiteSpace: 'nowrap',
           }}
         >
-          {node.assignedRole} · {node.capabilityId}
+          {formatDisplayValue(lang, node.assignedRole)} · {node.capabilityId}
         </span>
         {node.requirementRefs.length > 0 && (
           <span style={{flexShrink: 0}}>
@@ -483,19 +484,30 @@ export function TwinGraphCanvas(props: TwinGraphCanvasProps): ReactElement {
           <button className="btn btn-sm" aria-pressed={focusedAgent === null} onClick={() => setFocusedAgent(null)}>{tr(lang, '全部', 'All')}</button>
           {agents.map(([key, node]) => <button key={key} className="btn btn-sm" aria-pressed={focusedAgent === key}
             style={{borderLeft: `4px solid ${agentColor(node)}`, background: focusedAgent === key ? 'var(--accent-soft)' : undefined}}
-            onClick={() => setFocusedAgent(focusedAgent === key ? null : key)}>{key}</button>)}
+            onClick={() => setFocusedAgent(focusedAgent === key ? null : key)}>{formatDisplayValue(lang, node.assignedRole)} · {node.capabilityId}{node.assignedModel ? ` · ${node.assignedModel}` : ''}</button>)}
         </div>
         {showAssignments && <table style={{width: '100%', fontSize: 12, textAlign: 'left'}}>
           <thead><tr><th>{tr(lang, '任务 / 节点', 'Task / Node')}</th><th>{tr(lang, '角色', 'Role')}</th>
             <th>{tr(lang, '执行器 / 能力', 'Executor / Capability')}</th><th>{tr(lang, '依赖', 'Dependencies')}</th></tr></thead>
           <tbody>{nodes.filter(n => n.kind !== 'phase_container' && (!focusedAgent || assignment(n) === focusedAgent)).map(n => <tr key={n.id} style={{background: selectedNodeId === n.id ? 'var(--accent-soft)' : undefined}}>
             <td><button className="btn btn-sm" onClick={() => selectTask(n)}>{n.code} · {n.title}</button></td>
-            <td>{n.assignedRole}</td><td>{formatExecutorKind(lang, n.executorKind)} · {n.capabilityId}</td>
-            <td>{edges.filter(e => e.targetNodeId === n.id).map(e => `${nodes.find(src => src.id === e.sourceNodeId)?.code ?? e.sourceNodeId} (${e.kind})`).join(', ') || '—'}</td>
+            <td>{formatDisplayValue(lang, n.assignedRole)}</td><td>{formatExecutorKind(lang, n.executorKind)} · {n.capabilityId}</td>
+            <td>{edges.filter(e => e.targetNodeId === n.id).map(e => `${nodes.find(src => src.id === e.sourceNodeId)?.code ?? e.sourceNodeId} (${formatDisplayValue(lang, e.kind)})`).join(', ') || '—'}</td>
           </tr>)}</tbody>
         </table>}
       </div>}
       <div style={{flex: 1, minHeight: 120}}><ReactFlow
+        ariaLabelConfig={{
+          'controls.zoomIn.ariaLabel': tr(lang, '放大', 'Zoom in'),
+          'controls.zoomOut.ariaLabel': tr(lang, '缩小', 'Zoom out'),
+          'controls.fitView.ariaLabel': tr(lang, '适应画布', 'Fit view'),
+          'controls.interactive.ariaLabel': tr(lang, '切换交互', 'Toggle interactivity'),
+          'controls.ariaLabel': tr(lang, '画布控制', 'Canvas controls'),
+          'minimap.ariaLabel': tr(lang, '缩略图', 'Mini map'),
+          'node.a11yDescription.default': tr(lang, '按回车或空格选择节点，按方向键移动，按 Delete 删除，按 Escape 取消。', 'Press enter or space to select a node. Use arrow keys to move, Delete to remove and Escape to cancel.'),
+          'node.a11yDescription.keyboardDisabled': tr(lang, '按回车或空格选择节点，按 Delete 删除，按 Escape 取消。', 'Press enter or space to select a node. Use Delete to remove and Escape to cancel.'),
+          'edge.a11yDescription.default': tr(lang, '按回车或空格选择连线，按 Delete 删除，按 Escape 取消。', 'Press enter or space to select an edge. Use Delete to remove and Escape to cancel.'),
+        }}
         onInit={setFlow}
         nodes={rfNodes}
         edges={rfEdges}

@@ -1,3 +1,4 @@
+import {formatDisplayValue} from '../i18n';
 import {type ReactElement, useState} from 'react';
 import type {InfraStatusSnapshot} from '../../../src/shared/api';
 import type {
@@ -138,8 +139,8 @@ export function CapabilitiesView(props: CapabilitiesViewProps): ReactElement {
           id: newId.trim(),
           label: newLabel.trim(),
           executorKind: newExecKind,
-          specialty: 'Custom registered workflow capability',
-          sovereignSoul: 'Execute custom command/agent slice safely.',
+          specialty: tr(lang, "自定义注册的工作流能力", "Custom registered workflow capability"),
+          sovereignSoul: tr(lang, "安全执行自定义命令或智能体任务切片。", "Execute custom command/agent slice safely."),
           transport: newExecKind === 'tool' ? 'local-tool' : 'cli-stream',
           command: newCommand.trim() || 'node',
           baseArgs: [],
@@ -497,7 +498,7 @@ export function CapabilitiesView(props: CapabilitiesViewProps): ReactElement {
           <strong>
             {tr(lang, '环境体检报告', 'Environment Doctor Report')}
           </strong>{' '}
-          · Node {doctor.nodeVersion} · Git:{' '}
+          · Node.js {doctor.nodeVersion} · Git:{' '}
           <span className="mono">{doctor.gitVersion}</span> ·{' '}
           {tr(lang, '已清理工作树', 'Pruned Worktrees')}:{' '}
           <span className="mono">{doctor.prunedWorktrees?.length ?? 0}</span>
@@ -972,7 +973,7 @@ export function CapabilitiesView(props: CapabilitiesViewProps): ReactElement {
                       style={{display: 'flex', alignItems: 'center', gap: 6}}
                     >
                       <strong>{m.name}</strong>
-                      <span className="mono tag">{m.transport}</span>
+                      <span className="mono tag">{formatDisplayValue(lang, m.transport)}</span>
                       <span
                         className={`tag ${
                           m.status === 'ready'
@@ -1036,7 +1037,7 @@ export function CapabilitiesView(props: CapabilitiesViewProps): ReactElement {
                   setMcpTransport(e.target.value as 'stdio' | 'http')
                 }
               >
-                <option value="stdio">stdio</option>
+                <option value="stdio">{tr(lang, '标准输入输出', 'Standard I/O')}</option>
                 <option value="http">http</option>
               </select>
               <input
@@ -1044,7 +1045,7 @@ export function CapabilitiesView(props: CapabilitiesViewProps): ReactElement {
                 style={{gridColumn: '1 / -1'}}
                 value={mcpEndpoint}
                 onChange={e => setMcpEndpoint(e.target.value)}
-                placeholder="node tools/mcp.js OR https://..."
+                placeholder={tr(lang, 'node tools/mcp.js 或 https://...', 'node tools/mcp.js OR https://...')}
               />
               <input
                 style={{gridColumn: '1 / -1'}}

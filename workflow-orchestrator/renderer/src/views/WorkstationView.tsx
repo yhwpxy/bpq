@@ -1,3 +1,4 @@
+import {formatDisplayValue} from '../i18n';
 import {
   type ReactElement,
   useCallback,
@@ -122,7 +123,7 @@ function formatSidebarNodeStatus(
   status: GraphNode['status'],
 ): string {
   if (lang === 'ZH' && status === 'skipped') {
-    return '已跳过';
+    return tr(lang, "已跳过", "Skipped");
   }
   return formatNodeStatus(lang, status);
 }
@@ -185,13 +186,13 @@ function formatPhaseHeading(lang: UiLang, container: GraphNode): string {
     return container.title;
   }
   if (/^Phase\s*1\b/i.test(container.title) || container.code === 'P1') {
-    return '阶段 1 · 规格与契约基线';
+    return tr(lang, "阶段 1 · 规格与契约基线", "Phase 1 · Specification and contract baseline");
   }
   if (/^Phase\s*2\b/i.test(container.title) || container.code === 'P2') {
-    return '阶段 2 · 并行切片执行';
+    return tr(lang, "阶段 2 · 并行切片执行", "Phase 2 · Parallel slice execution");
   }
   if (/^Phase\s*3\b/i.test(container.title) || container.code === 'P3') {
-    return '阶段 3 · 验证、审计与交付';
+    return tr(lang, "阶段 3 · 验证、审计与交付", "Phase 3 · Verification, audit and delivery");
   }
   return container.title;
 }
@@ -202,15 +203,15 @@ function logRoleBadge(
 ): {readonly tagClass: string; readonly label: string} {
   switch (role) {
     case 'assistant':
-      return {tagClass: 'tag-indigo', label: 'assistant'};
+      return {tagClass: 'tag-indigo', label: tr(lang, '智能体', 'Assistant')};
     case 'tool':
-      return {tagClass: 'tag-amber', label: 'tool'};
+      return {tagClass: 'tag-amber', label: tr(lang, '工具', 'Tool')};
     case 'audit':
-      return {tagClass: 'tag-green', label: 'audit'};
+      return {tagClass: 'tag-green', label: tr(lang, '审计', 'Audit')};
     case 'user':
-      return {tagClass: 'tag-indigo', label: 'user'};
+      return {tagClass: 'tag-indigo', label: tr(lang, '用户', 'User')};
     default:
-      return {tagClass: '', label: lang === 'ZH' ? 'system' : 'system'};
+      return {tagClass: '', label: tr(lang, '系统', 'System')};
   }
 }
 
@@ -676,7 +677,7 @@ export function WorkstationView(props: WorkstationViewProps): ReactElement {
             {(
               (run.inputTokens ?? 0) + (run.outputTokens ?? 0)
             ).toLocaleString()}{' '}
-            tok
+            {tr(lang, '词元', 'tokens')}
           </span>
         </div>
 
@@ -827,7 +828,7 @@ export function WorkstationView(props: WorkstationViewProps): ReactElement {
                     void execAction(() =>
                       orchApi.resolveIntervention(item.id, {
                         action: 'approve',
-                        resolution: 'Approved by operator.',
+                        resolution: tr(lang, "操作员已批准。", "Approved by operator."),
                       }),
                     )
                   }
@@ -842,7 +843,7 @@ export function WorkstationView(props: WorkstationViewProps): ReactElement {
                     void execAction(() =>
                       orchApi.resolveIntervention(item.id, {
                         action: 'override',
-                        resolution: 'Waived by operator.',
+                        resolution: tr(lang, "操作员已豁免。", "Waived by operator."),
                       }),
                     )
                   }
@@ -857,7 +858,7 @@ export function WorkstationView(props: WorkstationViewProps): ReactElement {
                     void execAction(() =>
                       orchApi.resolveIntervention(item.id, {
                         action: 'reject',
-                        resolution: 'Rejected by operator.',
+                        resolution: tr(lang, "操作员已拒绝。", "Rejected by operator."),
                       }),
                     )
                   }
@@ -1976,7 +1977,7 @@ export function WorkstationView(props: WorkstationViewProps): ReactElement {
                         </strong>
                         {(nodeTotals.tokens > 0 || nodeTotals.cost > 0) && (
                           <span className="mono tag" style={{fontSize: 10}}>
-                            {nodeTotals.tokens.toLocaleString()} tok · $
+                            {nodeTotals.tokens.toLocaleString()} {tr(lang, '词元', 'tokens')} · $
                             {nodeTotals.cost.toFixed(4)}
                           </span>
                         )}
@@ -2072,7 +2073,7 @@ export function WorkstationView(props: WorkstationViewProps): ReactElement {
                                 <span>{a.model || '—'}</span>
                                 {(tokSum > 0 || (a.costUsd ?? 0) > 0) && (
                                   <span className="tag" style={{fontSize: 10}}>
-                                    {tokSum.toLocaleString()} tok · $
+                                    {tokSum.toLocaleString()} {tr(lang, '词元', 'tokens')} · $
                                     {(a.costUsd ?? 0).toFixed(4)}
                                   </span>
                                 )}
@@ -2119,7 +2120,7 @@ export function WorkstationView(props: WorkstationViewProps): ReactElement {
                               className={`mono tag ${logRoleBadge(lang, m.role).tagClass}`}
                               style={{fontSize: 10}}
                             >
-                              {m.role}
+                              {formatDisplayValue(lang, m.role)}
                             </span>{' '}
                             <span
                               style={{

@@ -1,9 +1,11 @@
+import {formatWorkflowStatus} from '../i18n';
+import {tr, type UiLang} from '../i18n';
 import {useEffect, useState} from 'react';
 import type {DesignRevision} from '../../../../software-design/src/reviews.ts';
 import type {DesignHandoffReceipt} from '../../../../software-design/src/handoff.ts';
 import {orchApi} from '../api/client';
 
-export function DesignHandoffPanel({snapshot, onOpenWorkflow}: {snapshot: DesignRevision; onOpenWorkflow: (id: string) => void}) {
+export function DesignHandoffPanel({lang, snapshot, onOpenWorkflow}: {lang: UiLang; snapshot: DesignRevision; onOpenWorkflow: (id: string) => void}) {
   const [receipt, setReceipt] = useState<DesignHandoffReceipt | null>(null);
   const [knownAbsent, setKnownAbsent] = useState(false);
   const [busy, setBusy] = useState(true);
@@ -35,32 +37,32 @@ export function DesignHandoffPanel({snapshot, onOpenWorkflow}: {snapshot: Design
       if (!(e as {status?: number}).status || (e as {status: number}).status >= 500) {
         try {
           const value = await query(); setReceipt(value); setKnownAbsent(false);
-          setError('已按原交接键找回结果。');
+          setError(tr(lang, "已按原交接键找回结果。", "Recovered the result using the original handoff key."));
           if (value.status === 'received') onOpenWorkflow(value.workflowId);
         } catch (lookupError) {setKnownAbsent((lookupError as {status?: number}).status === 404);}
       }
     } finally {setBusy(false);}
   };
   return <div className="hama-stack">
-    <h4>交接现有 PM Agent</h4>
-    <p>目标：{snapshot.input.workspace.name} · {workspaceId} · {snapshot.input.workspace.sourceCommit}</p>
+    <h4>{tr(lang, "交接现有项目管理智能体", "Hand off to the existing PM Agent")}</h4>
+    <p>{tr(lang, "目标：", "Target: ")}{snapshot.input.workspace.name} · {workspaceId} · {snapshot.input.workspace.sourceCommit}</p>
     {error && <pre role="alert">{error}</pre>}
     <div className="hama-actions">
-      {!receipt && <button className="btn btn-primary" disabled={busy || !knownAbsent} onClick={() => void submit()}>交接 PM 并打开工作流</button>}
+      {!receipt && <button className="btn btn-primary" disabled={busy || !knownAbsent} onClick={() => void submit()}>{tr(lang, "交接项目管理智能体并打开工作流", "Hand off to PM and open workflow")}</button>}
       <button className="btn" disabled={busy} onClick={() => {
         setBusy(true); setError('');
         void query().then(value => {setReceipt(value); setKnownAbsent(false);}).catch(e => {
-          if (e.status === 404) {setKnownAbsent(true); setError('尚无交接记录，可提交本次确认设计。');}
+          if (e.status === 404) {setKnownAbsent(true); setError(tr(lang, "尚无交接记录，可提交本次确认设计。", "No handoff recorded. You can submit this confirmed design."));}
           else setError(errorText(e));
         }).finally(() => setBusy(false));
-      }}>按原键查询交接</button>
+      }}>{tr(lang, "按原键查询交接", "Look up original handoff")}</button>
     </div>
     {receipt && <>
-      <p>{receipt.status === 'received' ? 'PM 已签收' : '交接待核查'} · 工作流 {receipt.workflowId} · 报告 {receipt.pmReportId ?? '待核对'}</p>
+      <p>{receipt.status === 'received' ? tr(lang, "项目管理智能体已签收", "Received by PM") : tr(lang, "交接待核查", "Handoff pending review")} {tr(lang, " · 工作流 ", " · Workflow ")}{receipt.workflowId} {tr(lang, " · 报告 ", " · Report ")}{receipt.pmReportId ?? tr(lang, "待核对", "Pending verification")}</p>
       {receipt.diagnostics.map((d, i) => <p key={i}>{d.path} · {d.message}</p>)}
-      {receipt.workflow && <p>工作流状态 {receipt.workflow.workflow.status} · 校验阻断 {receipt.workflow.validation.errorCount} 项、警告 {receipt.workflow.validation.warningCount} 项</p>}
-      <details className="hama-details"><summary>交接回执、PM 报告与校验诊断</summary><pre>{JSON.stringify(receipt, null, 2)}</pre></details>
-      <button className="btn" disabled={busy} onClick={() => onOpenWorkflow(receipt.workflowId)}>打开此工作流</button>
+      {receipt.workflow && <p>{tr(lang, "工作流状态 ", "Workflow status ")}{formatWorkflowStatus(lang, receipt.workflow.workflow.status)} {tr(lang, " · 校验阻断 ", " · Blocking errors ")}{receipt.workflow.validation.errorCount} {tr(lang, " 项、警告 ", "; warnings ")}{receipt.workflow.validation.warningCount} {tr(lang, " 项", " items")}</p>}
+      <details className="hama-details"><summary>{tr(lang, "交接回执、项目管理报告与校验诊断", "Handoff receipt, PM report and validation diagnostics")}</summary><pre>{JSON.stringify(receipt, null, 2)}</pre></details>
+      <button className="btn" disabled={busy} onClick={() => onOpenWorkflow(receipt.workflowId)}>{tr(lang, "打开此工作流", "Open this workflow")}</button>
     </>}
   </div>;
 }

@@ -1,3 +1,4 @@
+import {formatDisplayValue} from '../i18n';
 import {type ReactElement, useEffect, useMemo, useState} from 'react';
 import type {
   ExportWorkflowPlanResponse,
@@ -48,30 +49,30 @@ interface WorkflowsViewProps {
   readonly onStartedRun: (runId: string) => void;
 }
 
-const DEFAULT_IMPORT_MD = `# Payment Settlement Retry Engine
+const DEFAULT_IMPORT_MD = `# 支付结算重试引擎
 
-## Goal
-Implement bounded exponential retry and dead-letter persistence for failed settlement webhooks.
+## 目标
+为失败的结算回调实现有界指数退避重试和死信持久化。
 
-## Inputs
-- Confirmed Webhook Event Contract (JSON)
-- PostgreSQL / SQLite storage adapter
+## 输入
+- 已确认的回调事件契约（JSON）
+- PostgreSQL / SQLite 存储适配器
 
-## Outputs
-- Idempotent retry scheduler (\`src/core/retry-scheduler.ts\`)
-- Dead-letter inspection endpoints (\`src/api/dlq.ts\`)
+## 输出
+- 幂等重试调度器（\`src/core/retry-scheduler.ts\`）
+- 死信查询接口（\`src/api/dlq.ts\`）
 
-## Constraints
-- Never issue concurrent duplicate retries for the same transactionId.
-- Maximum 5 retries before transitioning to dead-letter queue.
+## 约束
+- 同一 transactionId 不得并发发起重复重试。
+- 最多重试 5 次，之后转入死信队列。
 
-## Requirements
-- FR-01: Bounded Backoff Calculator — Compute jittered exponential backoff intervals cleanly.
-- FR-02: Dead-Letter State Machine — Persist exhausted settlements with diagnostic context.
+## 需求
+- FR-01: 有界退避计算器 — 准确计算带随机抖动的指数退避间隔。
+- FR-02: 死信状态机 — 将重试耗尽的结算事件及诊断上下文持久化。
 
-## Acceptance Criteria
-- AC-01: Repeated retry requests honor backoff deadline.
-- AC-02: Exhausted events transition deterministically to \`dead_letter\`.
+## 验收标准
+- AC-01: 重复重试请求遵守退避截止时间。
+- AC-02: 重试耗尽的事件确定地转入 \`dead_letter\` 状态。
 `;
 
 export function WorkflowsView(props: WorkflowsViewProps): ReactElement {
@@ -352,8 +353,8 @@ export function WorkflowsView(props: WorkflowsViewProps): ReactElement {
           {
             code: newTaskCode.trim() || 'P2.T_CUSTOM',
             title: newTaskTitle.trim(),
-            description: 'Manually added draft node from Design Studio.',
-            planningRationale: 'Operator manual addition for domain coverage.',
+            description: tr(lang, "从编排设计台手动添加的草稿节点。", "Manually added draft node from Design Studio."),
+            planningRationale: tr(lang, "操作员手动添加，以补全领域需求覆盖。", "Operator manual addition for domain coverage."),
             kind: 'task',
             executorKind: 'agent',
             capabilityId: 'native-api',
@@ -698,7 +699,7 @@ export function WorkflowsView(props: WorkflowsViewProps): ReactElement {
                         }}
                       >
                         <strong style={{fontSize: 12.5}}>{mod.name}</strong>
-                        <span className="tag tag-indigo mono">{mod.layer}</span>
+                        <span className="tag tag-indigo mono">{formatDisplayValue(lang, mod.layer)}</span>
                       </div>
                       <div
                         style={{
@@ -781,10 +782,10 @@ export function WorkflowsView(props: WorkflowsViewProps): ReactElement {
                             {s.title}
                           </td>
                           <td className="mono" style={{padding: '5px 6px'}}>
-                            {s.layer}
+                            {formatDisplayValue(lang, s.layer)}
                           </td>
                           <td className="mono" style={{padding: '5px 6px'}}>
-                            {s.assignedRole}/{s.executorKind}
+                            {formatDisplayValue(lang, s.assignedRole)}/{formatExecutorKind(lang, s.executorKind)}
                           </td>
                           <td className="mono" style={{padding: '5px 6px'}}>
                             {s.requirementRefs.join(', ') || '-'}
@@ -1267,8 +1268,8 @@ export function WorkflowsView(props: WorkflowsViewProps): ReactElement {
                 <span
                   className={`tag ${detail.validation.valid ? 'tag-green' : 'tag-red'}`}
                 >
-                  E:{detail.validation.errorCount} / W:
-                  {detail.validation.warningCount} / I:
+                  {tr(lang, '错误：', 'E:')}{detail.validation.errorCount} / {tr(lang, '警告：', 'W:')}
+                  {detail.validation.warningCount} / {tr(lang, '提示：', 'I:')}
                   {detail.validation.infoCount}
                 </span>
               </div>

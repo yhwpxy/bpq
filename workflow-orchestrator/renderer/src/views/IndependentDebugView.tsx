@@ -1,3 +1,4 @@
+import {formatDisplayValue, formatExecutorKind} from '../i18n';
 import {useEffect, useState} from 'react';
 import type {ExportWorkflowPlanResponse, WorkflowDetailSnapshot} from '../../../src/shared/api';
 import type {BuiltinDesignSpecPreset, WorkflowRecord, WorkspaceEntry} from '../../../src/shared/types';
@@ -101,7 +102,7 @@ export function IndependentDebugView({lang, workspaces, presets, workflows, sele
             <h3>{detail.workflow.code} · {detail.workflow.title} <span className="tag">{formatWorkflowStatus(lang, detail.workflow.status)}</span></h3>
             <p>{detail.pmReport?.pmNarrative}</p>
             <div className="hama-proposals">{detail.pmReport?.slices.map(s => <article className="hama-finding" key={s.code}>
-              <strong>{s.code} · {s.title}</strong><p>{s.assignedRole} · {s.executorKind}</p>
+              <strong>{s.code} · {s.title}</strong><p>{formatDisplayValue(lang, s.assignedRole)} · {formatExecutorKind(lang, s.executorKind)}</p>
               <p>{s.fileScope.join(', ')}</p><p>{s.requirementRefs.join(', ')}</p><p>{s.rationale}</p>
             </article>)}</div>
             <details className="hama-details"><summary>{tr(lang, '查看 PM 分解 JSON', 'Inspect PM decomposition JSON')}</summary><pre>{JSON.stringify(detail.pmReport, null, 2)}</pre></details>
@@ -113,7 +114,7 @@ export function IndependentDebugView({lang, workspaces, presets, workflows, sele
             <div style={{height: 560, display: 'flex'}}><TwinGraphCanvas key={detail.workflow.id} nodes={detail.nodes} edges={detail.edges}
               lang={lang} mode="design" selectedNodeId={selectedNodeId} onSelectNode={setSelectedNodeId} /></div>
             {node && <article className="hama-finding"><strong>{node.code} · {node.title}</strong>
-              <p>{node.assignedRole} · {node.capabilityId}</p>
+              <p>{formatDisplayValue(lang, node.assignedRole)} · {node.capabilityId}</p>
               <p>{tr(lang, '输入', 'Input')}: {node.inputContract}</p><p>{tr(lang, '输出', 'Output')}: {node.outputContract}</p>
               <p>{tr(lang, '校验', 'Verification')}: {node.gateCommand || node.planningRationale}</p></article>}
           </section>
