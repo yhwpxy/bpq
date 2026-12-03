@@ -1,10 +1,33 @@
 {
-  "date": "2026-12-03T04:36:27.759Z",
-  "sourceCommit": "62439287986d7ecda76658feef7c4a09ca13cbd4",
+  "replacementCredentialProbe": {
+    "time": "2026-12-03T04:56:34.809132+00:00",
+    "provider": "DeepSeek Official",
+    "model": "deepseek-flash",
+    "credentialFingerprint": "7d368bd8e5b0",
+    "httpStatus": 402,
+    "errorCode": "insufficient_balance_error",
+    "runtimeConfigurationChanged": false
+  },
+  "earlierCredentialFingerprint": "7d368bd8e5b0",
+  "rechargeRecovery": {
+    "provider": "DeepSeek Official",
+    "model": "deepseek-flash",
+    "credentialFingerprint": "7d368bd8e5b0",
+    "probeHttpStatus": 200,
+    "runId": "run-466728bf",
+    "nodeCode": "P2.STD",
+    "method": "Actual browser Retry node click after updating provider secret; no database status edits",
+    "sameCredentialAsEarlier": true,
+    "finalStatus": "succeeded",
+    "verifiedPhysicalCheckpoints": 4,
+    "evidenceFile": "recharge-recovery.json"
+  },
+  "date": "2026-12-03T05:14:26.611Z",
+  "sourceCommit": "4e0fc86e4dc031300c067fe98fbde426ca1bf4a9",
   "provider": "DeepSeek Official",
   "model": "deepseek-flash",
   "baseUrl": "https://api.deepseek.com/v1",
-  "credentialSource": "Successful workflows used existing BPQ local .env DEEPSEEK_API_KEY. User-confirmed replacement key was subsequently probed and also returned HTTP 402; not installed in runtime.",
+  "credentialSource": "The existing BPQ configuration and user-supplied, provider-confirmed key have the same SHA-256 fingerprint. After recharge, a real HTTP 200 probe succeeded; the runtime vault was updated and the P2.STD retry plus downstream checks completed using DeepSeek Official.",
   "credentialFingerprint": "7d368bd8e5b0",
   "hama": [
     {
@@ -686,10 +709,18 @@
     {
       "id": "run-466728bf",
       "workflowId": "wf-42be26b6",
-      "status": "failed",
-      "completed": 6,
-      "skipped": 1,
+      "status": "succeeded",
+      "completed": 15,
+      "skipped": 2,
       "checkpoints": [
+        {
+          "id": "cp-a33d2a50",
+          "commitSha": "e06915aa9b3e7fdb6f1b636f0d6ad724f759dd64"
+        },
+        {
+          "id": "cp-cccdb39e",
+          "commitSha": "27cf90cf54ab1a873654a658b8babedef23ebfa4"
+        },
         {
           "id": "cp-a62516e0",
           "commitSha": "6d935c67aa92a692c730c392b456263e45df02ea"
@@ -699,13 +730,13 @@
           "commitSha": "8e6278541ab216496c91a68085ce33d1b6db2d0c"
         }
       ],
-      "logs": 71,
+      "logs": 80,
       "models": [
         "deepseek-flash"
       ],
-      "inputTokens": 1006745,
-      "outputTokens": 95903,
-      "cost": 0.874716,
+      "inputTokens": 2061668,
+      "outputTokens": 168379,
+      "cost": 1.720073,
       "failures": [
         {
           "node": "P2.STD",
@@ -903,14 +934,5 @@
       "failures": [],
       "offline": false
     }
-  ],
-  "replacementCredentialProbe": {
-    "time": "2026-12-03T04:56:34.809132+00:00",
-    "provider": "DeepSeek Official",
-    "model": "deepseek-flash",
-    "credentialFingerprint": "7d368bd8e5b0",
-    "httpStatus": 402,
-    "errorCode": "insufficient_balance_error",
-    "runtimeConfigurationChanged": false
-  }
+  ]
 }
