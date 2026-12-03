@@ -167,8 +167,8 @@
       "reason": "新增可选的内部 JSON 输出请求选项，不修改公开 HTTP API。"
     },
     "workflow-orchestrator/src/adapters/native-api.ts": {
-      "sha256": "6943ce078f10b609e3006f3bcba5a871f6d2c44153203ba8a9139e6d3896be06",
-      "reason": "真实执行发现六轮工具预算在勘察后过早收尾且无文件仍成功；保留有界预算并增加写入机会，传递批准需求/AC全文，不以未写文件的总结算交付。"
+      "sha256": "cad23e1bd122a17d10bcb8aa22765b06d9e8e198abd7148fa113e190a8c22c62",
+      "reason": "真实执行发现六轮工具预算在勘察后过早收尾且无文件仍成功；保留有界预算并增加写入机会，传递批准需求/AC全文，不以未写文件的总结算交付。 提高真实写文件响应预算并明确参数JSON截断错误。"
     },
     "requirements-engineering/src/service.ts": {
       "sha256": "b2ea1dd82ce64c195b82694839ebdfc3446037a1e97e3aaa6845e5ccd4e4cd69",

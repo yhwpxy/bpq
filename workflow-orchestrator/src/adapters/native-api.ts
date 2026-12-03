@@ -677,7 +677,7 @@ export async function runNativeApiCapability(
     (!req.model.trim() || req.model === 'default')
       ? 'deepseek-v4.1-flash'
       : req.model;
-  const maxTokens = req.maxOutputTokens ?? (req.role === 'evaluator' ? 1600 : 2400);
+  const maxTokens = req.maxOutputTokens ?? (req.readOnly ? 4000 : 12000);
 
   const timeoutController = new AbortController();
   const timeoutTimer = setTimeout(
@@ -883,7 +883,10 @@ export async function runNativeApiCapability(
               unknown
             >;
           } catch {
-            tArgs = {};
+            const out = 'Invalid tool arguments: JSON was incomplete or malformed. Send valid JSON with path and content; shorten or split the file if needed.';
+            req.onChunk?.('tool', out, tName);
+            messages.push({role: 'tool', tool_call_id: String(tc['id'] ?? ''), content: out});
+            continue;
           }
           const out = runWorktreeTool(
             req,
