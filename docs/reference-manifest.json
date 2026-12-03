@@ -195,12 +195,12 @@
       "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。"
     },
     "workflow-orchestrator/renderer/src/views/requirements.css": {
-      "sha256": "407dc10e10cb9e3abf9054fbf9cfa6244640d590c886bd0de3761f7ab971c9d9",
-      "reason": "B 讨论卡片和共识时间线样式，支持减少动态效果偏好。"
+      "sha256": "be4ba1c2be2f24d5c5eea91193f85f00f3bff865afeb7919a1d3e522f25303eb",
+      "reason": "按实际角色与能力给任务着色，联动图例、分配矩阵和节点定位；独立页面布局适配。"
     },
     "workflow-orchestrator/renderer/src/components/TwinGraphCanvas.tsx": {
-      "sha256": "5c20c426677ba6eed8f762d892ea8a8939253d51d48a1850249874c754a8b74f",
-      "reason": "D 展示真实 assignedRole/capabilityId 与可点击分配矩阵，复用现有图和节点编辑器。"
+      "sha256": "0487ee5c16cc8c3686cb420a822f7d6322a84ac061b537aa2b2515f8bb55ea18",
+      "reason": "按实际角色与能力给任务着色，联动图例、分配矩阵和节点定位；独立页面布局适配。"
     },
     "workflow-orchestrator/src/core/pm-planner.ts": {
       "sha256": "2da6cfac4c5eaba88d853529dc6789bcf8511f17b8692c68aa504eb96f851f5c",
@@ -229,7 +229,7 @@
   },
   "localAdditions": {
     "workflow-orchestrator/renderer/src/views/IndependentDebugView.tsx": {
-      "sha256": "bb8c19bb48751d59258e83a3fc35b7b86a072165c4c7e1917619fdb24367bd8f",
+      "sha256": "1d7fcea17962dc640e2aa9859475d9d2a1dd6ae0470985f26a58d7df6985f1a3",
       "reason": "用户明确要求独立第二部分视图；复用现有 API、TwinGraphCanvas 与工作流持久化。"
     }
   }

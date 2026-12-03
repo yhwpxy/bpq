@@ -9,6 +9,7 @@ import {
   type Edge,
   type Node,
   type NodeProps,
+  type ReactFlowInstance,
 } from '@xyflow/react';
 import {type ReactElement, useMemo, useState} from 'react';
 import type {GraphEdge, GraphNode} from '../../../src/shared/types';
@@ -33,6 +34,8 @@ interface TwinNodeData extends Record<string, unknown> {
   readonly node: GraphNode;
   readonly selected: boolean;
   readonly impacted: boolean;
+  readonly agentColor: string;
+  readonly dimmed: boolean;
   readonly lang: UiLang;
   readonly mode: 'design' | 'run';
 }
@@ -125,7 +128,7 @@ function getRunStatusTagClass(node: GraphNode): string {
 }
 
 function TwinNodeRenderer({data}: NodeProps<Node<TwinNodeData>>): ReactElement {
-  const {node, selected, impacted, lang, mode} = data;
+  const {node, selected, impacted, lang, mode, agentColor, dimmed} = data;
   const cls = [
     'graph-node-card',
     `kind-${node.kind}`,
@@ -140,11 +143,8 @@ function TwinNodeRenderer({data}: NodeProps<Node<TwinNodeData>>): ReactElement {
   return (
     <div
       className={cls}
-      style={
-        impacted
-          ? {boxShadow: '0 0 0 2px #f59e0b', borderColor: '#d97706'}
-          : undefined
-      }
+      style={{borderLeft: `4px solid ${agentColor}`, opacity: dimmed ? 0.25 : 1,
+        ...(impacted ? {boxShadow: '0 0 0 2px #f59e0b', borderColor: '#d97706'} : {})}}
     >
       <Handle type="target" position={Position.Top} id="top" />
       <Handle type="target" position={Position.Left} id="left" />
@@ -243,6 +243,16 @@ function TwinNodeRenderer({data}: NodeProps<Node<TwinNodeData>>): ReactElement {
   );
 }
 
+function assignment(node: GraphNode): string {
+  return `${node.assignedRole} · ${node.capabilityId}${node.assignedModel ? ` · ${node.assignedModel}` : ''}`;
+}
+function agentColor(node: GraphNode): string {
+  if (node.executorKind !== 'agent') return node.executorKind === 'human' ? '#b45309' : '#64748b';
+  const colors = ['#4f46e5', '#0f766e', '#be185d', '#b45309', '#0369a1', '#7e22ce'];
+  const key = assignment(node);
+  return colors[Array.from(key).reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 0) % colors.length]!;
+}
+
 const NODE_TYPES = {
   phaseBox: PhaseBoxRenderer,
   twinNode: TwinNodeRenderer,
@@ -272,6 +282,15 @@ export function TwinGraphCanvas(props: TwinGraphCanvasProps): ReactElement {
   } = props;
 
   const [showAssignments, setShowAssignments] = useState(false);
+  const [focusedAgent, setFocusedAgent] = useState<string | null>(null);
+  const [flow, setFlow] = useState<ReactFlowInstance | null>(null);
+  const agents = [...new Map(nodes.filter(n => n.kind === 'task').map(n => [assignment(n), n])).entries()];
+  const selectTask = (node: GraphNode) => {
+    onSelectNode(node.id);
+    const parent = nodes.find(n => n.id === node.containerNodeId);
+    if (parent?.collapsed && onToggleCollapse) onToggleCollapse(parent.id, false);
+    void flow?.fitView({nodes: [{id: parent?.collapsed ? parent.id : node.id}], padding: 0.5, maxZoom: 1, duration: 200});
+  };
   const {rfNodes, rfEdges} = useMemo(() => {
     const byId = new Map(nodes.map(n => [n.id, n]));
     const collapsedIds = new Set(
@@ -330,6 +349,8 @@ export function TwinGraphCanvas(props: TwinGraphCanvasProps): ReactElement {
           node: n,
           selected: n.id === selectedNodeId,
           impacted: impactSet.has(n.code),
+          agentColor: agentColor(n),
+          dimmed: focusedAgent !== null && assignment(n) !== focusedAgent,
           lang,
           mode,
         } satisfies TwinNodeData,
@@ -450,6 +471,7 @@ export function TwinGraphCanvas(props: TwinGraphCanvasProps): ReactElement {
     mode,
     lang,
     onToggleCollapse,
+    focusedAgent,
   ]);
 
   return (
@@ -457,17 +479,24 @@ export function TwinGraphCanvas(props: TwinGraphCanvasProps): ReactElement {
       {mode === 'design' && <div style={{padding: '8px 12px', borderBottom: '1px solid var(--border-card)', maxHeight: '40%', overflow: 'auto'}}>
         <button className="btn btn-soft" aria-expanded={showAssignments} onClick={() => setShowAssignments(v => !v)}>
           {tr(lang, '任务—智能体分配矩阵', 'Task–agent assignment matrix')} · {nodes.filter(n => n.kind === 'task').length}</button>
+        <div className="hama-actions" style={{marginTop: 8}} aria-label={tr(lang, '智能体分配图例', 'Agent assignment legend')}>
+          <button className="btn btn-sm" aria-pressed={focusedAgent === null} onClick={() => setFocusedAgent(null)}>{tr(lang, '全部', 'All')}</button>
+          {agents.map(([key, node]) => <button key={key} className="btn btn-sm" aria-pressed={focusedAgent === key}
+            style={{borderLeft: `4px solid ${agentColor(node)}`, background: focusedAgent === key ? 'var(--accent-soft)' : undefined}}
+            onClick={() => setFocusedAgent(focusedAgent === key ? null : key)}>{key}</button>)}
+        </div>
         {showAssignments && <table style={{width: '100%', fontSize: 12, textAlign: 'left'}}>
           <thead><tr><th>{tr(lang, '任务 / 节点', 'Task / Node')}</th><th>{tr(lang, '角色', 'Role')}</th>
             <th>{tr(lang, '执行器 / 能力', 'Executor / Capability')}</th><th>{tr(lang, '依赖', 'Dependencies')}</th></tr></thead>
-          <tbody>{nodes.filter(n => n.kind !== 'phase_container').map(n => <tr key={n.id} style={{background: selectedNodeId === n.id ? 'var(--accent-soft)' : undefined}}>
-            <td><button className="btn btn-sm" onClick={() => onSelectNode(n.id)}>{n.code} · {n.title}</button></td>
+          <tbody>{nodes.filter(n => n.kind !== 'phase_container' && (!focusedAgent || assignment(n) === focusedAgent)).map(n => <tr key={n.id} style={{background: selectedNodeId === n.id ? 'var(--accent-soft)' : undefined}}>
+            <td><button className="btn btn-sm" onClick={() => selectTask(n)}>{n.code} · {n.title}</button></td>
             <td>{n.assignedRole}</td><td>{formatExecutorKind(lang, n.executorKind)} · {n.capabilityId}</td>
             <td>{edges.filter(e => e.targetNodeId === n.id).map(e => `${nodes.find(src => src.id === e.sourceNodeId)?.code ?? e.sourceNodeId} (${e.kind})`).join(', ') || '—'}</td>
           </tr>)}</tbody>
         </table>}
       </div>}
       <div style={{flex: 1, minHeight: 120}}><ReactFlow
+        onInit={setFlow}
         nodes={rfNodes}
         edges={rfEdges}
         nodeTypes={NODE_TYPES}
@@ -494,7 +523,7 @@ export function TwinGraphCanvas(props: TwinGraphCanvasProps): ReactElement {
             if (gNode?.kind === 'human_gate') {
               return '#f59e0b';
             }
-            return '#94a3b8';
+            return gNode ? agentColor(gNode) : '#94a3b8';
           }}
         />
       </ReactFlow></div>

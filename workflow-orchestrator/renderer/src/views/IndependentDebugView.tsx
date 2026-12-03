@@ -51,7 +51,7 @@ export function IndependentDebugView({lang, workspaces, presets, workflows, sele
       <button className="btn" onClick={onOpenFull}>{tr(lang, '返回完整流程 / 编排设计台', 'Return to full workflow / Design Studio')}</button>
     </header>
     {error && <div className="error-banner" role="alert">{error}</div>}
-    <div className="hama-layout">
+    <div className="hama-layout hama-debug-layout">
       <form className="card hama-card hama-stack" onSubmit={e => {
         e.preventDefault();
         void action(async () => {
