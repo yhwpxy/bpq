@@ -703,7 +703,7 @@ export async function runNativeApiCapability(
         : [
             'Execution Mode: Isolated Git Worktree Worker.',
             '- Use write_file (and list_dir/read_file only if needed; never inspect .git) to write real code/documentation files on disk instead of only answering in chat.',
-            '- Keep each file clean and compact (< 70 lines) and finish writing within 1-2 turns for rapid execution.',
+            '- Keep files focused and complete. Batch independent reads, then write the required implementation before concluding; do not spend the entire budget inspecting files.',
             req.fileScope.length > 0
               ? `- Confine all writes strictly inside your assigned fileScope: ${req.fileScope.join(', ')}.`
               : '- Write deliverables cleanly into scoped paths inside the worktree.',
@@ -746,8 +746,12 @@ export async function runNativeApiCapability(
         lowerEffectiveModel.includes('flash');
       let lastAssistantText = '';
 
-      for (let turn = 0; turn < 6; turn += 1) {
-        if (turn === 5) {
+      const maxTurns = req.textOnly ? 1 : 12;
+      for (let turn = 0; turn < maxTurns; turn += 1) {
+        if (!req.textOnly && turn === maxTurns - 3 && !req.readOnly) {
+          messages.push({role: 'user', content: 'Two tool turns remain. Write the required deliverables now using write_file; a plan without files is not completion.'});
+        }
+        if (!req.textOnly && turn === maxTurns - 1) {
           messages.push({
             role: 'user',
             content:
@@ -767,7 +771,7 @@ export async function runNativeApiCapability(
         } else if (useLowReasoning) {
           requestBody['reasoning_effort'] = 'low';
         }
-        if (turn < 5 && !req.textOnly) {
+        if (turn < maxTurns - 1 && !req.textOnly) {
           requestBody['tools'] = req.readOnly
             ? TOOLS_OPENAI.slice(0, 2)
             : TOOLS_OPENAI;
@@ -895,6 +899,10 @@ export async function runNativeApiCapability(
             content: out,
           });
         }
+      }
+
+      if (!req.readOnly && !req.textOnly && modifiedFiles.length === 0) {
+        throw new Error('模型未写入任务交付文件，请重试此节点 / Model produced no deliverable files; retry this node.');
       }
 
       return {

@@ -159,16 +159,16 @@
       "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。"
     },
     "requirements-engineering/verify/hama.test.ts": {
-      "sha256": "11a634e47181284b675ed7072075cfe287e3ce14b12a7340a82278ffb667d80d",
-      "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。"
+      "sha256": "029baf877291c7f0b3f56e818a5666fa4439c5df8fb987ce1f9f550f427db707",
+      "reason": "真实执行发现六轮工具预算在勘察后过早收尾且无文件仍成功；保留有界预算并增加写入机会，传递批准需求/AC全文，不以未写文件的总结算交付。"
     },
     "workflow-orchestrator/src/adapters/contracts.ts": {
       "sha256": "182ce50add276523de42beefc428680835d27bfdc6ea966a45813c8edcfebc1e",
       "reason": "新增可选的内部 JSON 输出请求选项，不修改公开 HTTP API。"
     },
     "workflow-orchestrator/src/adapters/native-api.ts": {
-      "sha256": "4ae1a8ffee0a2402482604a2921f3bbac1e2feaebe9d867341a8d257cbd5ca88",
-      "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。"
+      "sha256": "6943ce078f10b609e3006f3bcba5a871f6d2c44153203ba8a9139e6d3896be06",
+      "reason": "真实执行发现六轮工具预算在勘察后过早收尾且无文件仍成功；保留有界预算并增加写入机会，传递批准需求/AC全文，不以未写文件的总结算交付。"
     },
     "requirements-engineering/src/service.ts": {
       "sha256": "b2ea1dd82ce64c195b82694839ebdfc3446037a1e97e3aaa6845e5ccd4e4cd69",
@@ -233,6 +233,10 @@
     "software-design/verify/design-generation.test.ts": {
       "sha256": "1249e4da566b3b744f1693dce66fd3d582750df2a742094333e183b4a0df5abd",
       "reason": "真实 DeepSeek 设计暴露证据 ID 与模块归属错误；复用校验器证据集合给模型，有限自动纠错且保留严格校验，增加纠正后成功回归。"
+    },
+    "workflow-orchestrator/src/engines/orchestrator.ts": {
+      "sha256": "fea09b3c05eddb533850790f44fff7924705c97a295313034b29584f55616c4b",
+      "reason": "真实执行发现六轮工具预算在勘察后过早收尾且无文件仍成功；保留有界预算并增加写入机会，传递批准需求/AC全文，不以未写文件的总结算交付。"
     }
   },
   "localAdditions": {

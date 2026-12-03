@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {existsSync, mkdtempDisposableSync} from 'node:fs';
+import {existsSync, mkdtempDisposableSync, readFileSync, writeFileSync} from 'node:fs';
 import {createServer} from 'node:http';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -633,5 +633,44 @@ test('a hanging real HTTP transport is aborted and releases the model slot', asy
     assert.match(result.errorMessage, /timed out/);
     assert.ok(Date.now() - start < 2000);
     assert.equal(runtime.hub.getSlotSnapshot().activeWorkerSlots, 0);
+  } finally {await runtime.stop(); fake.closeAllConnections(); await new Promise<void>(resolve => fake.close(() => resolve())); temporary.remove();}
+});
+
+
+test('native workers can inspect six turns then write; summary without files is a failure', async () => {
+  const temporary = mkdtempDisposableSync(join(tmpdir(), 'native-write-budget-'));
+  let calls = 0;
+  let summaryOnly = false;
+  const fake = createServer(async (req, res) => {
+    const chunks = []; for await (const chunk of req) chunks.push(chunk);
+    const payload = JSON.parse(Buffer.concat(chunks).toString());
+    const turn = calls++;
+    const message = summaryOnly || !payload.tools || turn >= 7 ? {content: 'Finished inspecting; no further actions.'} : {
+      content: '', tool_calls: [{id: `tool-${turn}`, type: 'function', function: {
+        name: turn < 6 ? 'read_file' : 'write_file',
+        arguments: JSON.stringify(turn < 6 ? {path: 'spec.txt'} : {path: 'deliverable.js', content: 'export const done = true;\n'}),
+      }}],
+    };
+    res.writeHead(200, {'Content-Type': 'application/json'}).end(JSON.stringify({choices: [{message}]}));
+  });
+  await new Promise<void>(resolve => fake.listen(0, '127.0.0.1', resolve));
+  const runtime = await createOrchestratorRuntime({dataDir: temporary.path, seedSample: false});
+  try {
+    const addr = fake.address(); assert.ok(addr && typeof addr === 'object');
+    runtime.vault.setApiKey('openai', 'local-fixture-secret');
+    runtime.store.updateProviderBaseUrl('openai', `http://127.0.0.1:${addr.port}/v1`);
+    writeFileSync(join(temporary.path, 'spec.txt'), 'Implement the specified file.');
+    const invocation = {runId: 'worker-test', nodeId: 'worker', nodeCode: 'P2.T1', sessionId: 'worker-test',
+      role: 'worker' as const, providerId: 'openai', model: 'fixture',
+      capability: runtime.store.listCapabilities().find(c => c.id === 'native-api')!, cwd: temporary.path,
+      permissionTier: 'strict' as const, readOnly: false, fileScope: ['deliverable.js'], systemPrompt: '', userPrompt: '', timeoutMs: 5000};
+    const result = await runtime.hub.invokeCapability(invocation);
+    assert.equal(result.outcome, 'completed', result.errorMessage);
+    assert.equal(readFileSync(join(temporary.path, 'deliverable.js'), 'utf8'), 'export const done = true;\n');
+    assert.equal(calls, 8);
+    summaryOnly = true;
+    const empty = await runtime.hub.invokeCapability(invocation);
+    assert.equal(empty.outcome, 'task_failure');
+    assert.match(empty.errorMessage, /no deliverable files/);
   } finally {await runtime.stop(); fake.closeAllConnections(); await new Promise<void>(resolve => fake.close(() => resolve())); temporary.remove();}
 });

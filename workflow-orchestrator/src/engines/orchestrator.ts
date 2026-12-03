@@ -1089,6 +1089,11 @@ export class WorkflowOrchestratorEngine {
         `Node: ${node.code} — ${node.title}`,
         `Description: ${node.description}`,
         `Requirements: ${node.requirementRefs.join(', ') || 'General'}`,
+        `Approved requirements (authoritative over upstream summaries): ${JSON.stringify(goalSpec.requirements)}`,
+        `Acceptance criteria: ${JSON.stringify(goalSpec.acceptanceCriteria)}`,
+        `Constraints: ${JSON.stringify(goalSpec.constraints)}`,
+        `Planning rationale: ${node.planningRationale}`,
+
         `Input Contract: ${node.inputContract}`,
         `Output Contract: ${node.outputContract}`,
         ...(upstreamLines.length > 0
