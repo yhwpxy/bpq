@@ -15,26 +15,39 @@ export class ResourceSlotBroker {
     this.maxWorkerSlots = Math.max(1, Math.floor(maxWorkerSlots));
   }
 
-  async acquireWorkerSlot(): Promise<() => void> {
+  async acquireWorkerSlot(signal?: AbortSignal): Promise<() => void> {
+    signal?.throwIfAborted();
     if (this.activeWorkerSlots < this.maxWorkerSlots) {
       this.activeWorkerSlots += 1;
       return this.createWorkerRelease();
     }
-    await new Promise<void>(resolvePromise => {
-      this.workerWaitQueue.push(resolvePromise);
-    });
+    await this.waitForSlot(this.workerWaitQueue, signal);
     return this.createWorkerRelease();
   }
 
-  async acquireHumanPrioritySlot(): Promise<() => void> {
+  async acquireHumanPrioritySlot(signal?: AbortSignal): Promise<() => void> {
+    signal?.throwIfAborted();
     if (!this.humanPriorityBusy) {
       this.humanPriorityBusy = true;
       return this.createHumanRelease();
     }
-    await new Promise<void>(resolvePromise => {
-      this.humanWaitQueue.push(resolvePromise);
-    });
+    await this.waitForSlot(this.humanWaitQueue, signal);
     return this.createHumanRelease();
+  }
+
+  private waitForSlot(queue: Array<() => void>, signal?: AbortSignal): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const ready = () => {signal?.removeEventListener('abort', abort); resolve();};
+      const abort = () => {
+        const index = queue.indexOf(ready);
+        if (index >= 0) queue.splice(index, 1);
+        signal?.removeEventListener('abort', abort);
+        reject(signal?.reason ?? new Error('Slot wait aborted'));
+      };
+      queue.push(ready);
+      signal?.addEventListener('abort', abort, {once: true});
+      if (signal?.aborted) abort();
+    });
   }
 
   getSnapshot(): SlotLoadSnapshot {

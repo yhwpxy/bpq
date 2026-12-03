@@ -40,6 +40,10 @@ export function requireValid(ok: unknown, reason: string): asserts ok {
   if (!ok) throw new SchemaError(reason);
 }
 
+function questionKey(text: string): string {
+  return text.normalize('NFKC').toLocaleLowerCase().replace(/[\p{P}\p{Z}\s]/gu, '');
+}
+
 function unique(values: string[]): boolean {
   return new Set(values).size === values.length;
 }
@@ -143,6 +147,12 @@ export class HamaPipeline {
       }
       requireValid(value.requirements.every(r => r.sources.every(id => source.some(s => s.id === id))), '基础需求必须引用原始来源');
     });
+    const questions = new Map<string, Intake['questions'][number]>();
+    for (const q of intake.questions) {
+      const key = questionKey(q.question);
+      questions.set(key, {...q, critical: q.critical || !!questions.get(key)?.critical});
+    }
+    intake.questions = [...questions.values()];
     const map = await this.call('dependencies', 'Dependency Analysis', {source, intake}, dependencySchema,
       value => validateRelations(value, intake.requirements.map(r => r.id)));
     const artifact = this.stage('dependency_map', noteDependencyCycles(map));
@@ -153,6 +163,9 @@ export class HamaPipeline {
 
   clarify(): WorkflowStepResult {
     const intake = this.artifact<IntakeArtifact, 'intake'>('intake');
+    if (this.db.decisions(this.id).some(d => d.action === 'clarify' && d.targetId === intake.id && d.targetHash === intake.hash)) {
+      return this.result('已采用此前的澄清答复');
+    }
     if (!intake.data.intake.questions.some(question => question.critical)) return this.result('关键事实已可用于讨论');
     return this.wait('clarification', intake, '请确认关键事实并回答澄清问题', ['clarify', 'reject']);
   }
@@ -206,16 +219,37 @@ export class HamaPipeline {
         critiqueSchema, value => requireValid(value.objections.every(row => peers.some(peer => peer.roleId === row.roleId)),
           `质疑目标必须是其他角色的本轮提案；当前作者为 ${role.id}，objections[].roleId 只允许：${peers.map(peer => peer.roleId).join(', ')}`), role.instructions)};
     })));
-    const conclusion = await this.call('refine', 'Moderator', {...shared, drafts, critiques}, localConsensusSchema, value => {
+    let conclusion = await this.call('refine', 'Moderator', {...shared, drafts, critiques}, localConsensusSchema, value => {
       requireValid(value.state !== 'resolved' || (value.candidate && value.blockers.length === 0), '达成共识必须具备方案且无阻塞');
       requireValid(value.state !== 'blocked' || value.blockers.length > 0, '阻塞议题必须明确阻塞项');
       validateRelations({relations: value.relations, findings: []}, baseIds);
     });
 
+    // Reuse answers from the existing version-bound decisions, never a parallel question store.
+    const answered = new Map<string, Decision>();
+    for (const decision of clarifications) {
+      if (decision.action === 'clarify') {
+        const target = this.db.list(this.id).find(a => a.id === decision.targetId) as Artifact<IntakeArtifact> | undefined;
+        for (const q of target?.data.intake.questions ?? []) if (q.critical) answered.set(questionKey(q.question), decision);
+      } else {
+        const target = this.db.list(this.id).find(a => a.id === decision.targetId) as Artifact<Board> | undefined;
+        const decidedIssue = target?.data.issues.find(row => row.id === issue.id && row.pendingDecisionBy !== null);
+        for (const blocker of decidedIssue?.blockers ?? []) answered.set(questionKey(blocker), decision);
+      }
+    }
+    const repeated = conclusion.blockers.filter(blocker => answered.has(questionKey(blocker)));
+    const freshBlockers = [...new Set(conclusion.blockers.filter(blocker => !answered.has(questionKey(blocker))))];
+    const reusedDecision = repeated.length > 0 && freshBlockers.length === 0
+      ? answered.get(questionKey(repeated.at(-1)!)) : undefined;
+    if (repeated.length) conclusion = {...conclusion, blockers: freshBlockers,
+      ...(reusedDecision ? {state: 'resolved', candidate: reusedDecision.feedback,
+        rationale: '沿用已记录的人工答复；本轮未提出新的阻塞问题。'} : {})};
+
     const draft = this.stage('proposal_drafts', {issueId: issue.id, round, drafts, updated: conclusion.candidate}, issue.id);
     const discussion = this.stage('discussion', {round, issueId: issue.id, proposals: reference(draft), critiques, conclusion}, issue.id);
     const nextIssue: Issue = {...issue, round, cycleRound, state: conclusion.state, blockers: conclusion.blockers,
-      discussion: reference(discussion), pendingDecisionBy: null};
+      discussion: reference(discussion), pendingDecisionBy: null,
+      ...(reusedDecision?.action === 'resolve_issue' ? {state: 'escalated', humanDecision: reusedDecision.id} : {})};
     const artifacts: Artifact[] = [draft, discussion];
     const priorRound = this.db.latest<Rework>(this.id, 'rework', `A-${issue.id}`);
     if (priorRound && previous?.id === priorRound.data.from.id) {
@@ -239,7 +273,7 @@ export class HamaPipeline {
       artifacts.push(this.stage('rework', {loop: 'A', round, reason: conclusion.rationale, actor: 'Moderator',
         from: reference(discussion), target: 'discuss', issueIds: [issue.id]} satisfies Rework, `A-${issue.id}`));
       return this.result('议题需要人工裁决', artifacts,
-        this.wait('discussion', nextBoard, `请裁决议题「${issue.title}」并记录原因`, ['resolve_issue', 'reject']));
+        this.wait('discussion', nextBoard, `请裁决议题「${issue.title}」并记录原因：${freshBlockers.join('；') || conclusion.rationale}`, ['resolve_issue', 'reject']));
     }
     if (conclusion.state !== 'resolved') {
       artifacts.push(this.stage('rework', {loop: 'A', round, reason: conclusion.rationale, actor: 'Moderator',

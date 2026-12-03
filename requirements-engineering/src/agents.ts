@@ -50,6 +50,7 @@ export class HamaAgents {
     ].join('\n\n');
     let failure = 'unknown';
     let validationFeedback = '';
+    let errorDetail = '';
     for (let retry = 0; retry < 3; retry++) {
       signal.throwIfAborted();
       try {
@@ -71,6 +72,7 @@ export class HamaAgents {
           signal.throwIfAborted();
           if (result.outcome !== 'completed') {
             failure = result.outcome;
+            errorDetail = result.errorMessage;
             this.repository.logCall(context, request.role, input.model, retry, failure);
             continue;
           }
@@ -84,13 +86,14 @@ export class HamaAgents {
         return data;
       } catch (error) {
         signal.throwIfAborted();
+        errorDetail = error instanceof Error ? error.message : String(error);
         failure = error instanceof SyntaxError || error instanceof SchemaError ? 'invalid_output' : 'execution_error';
         validationFeedback = error instanceof SchemaError ? error.message :
           error instanceof SyntaxError ? 'JSON 解析失败：请仅返回符合 Schema 的有效 JSON 对象。' : '请检查 JSON 格式和 Schema。';
         this.repository.logCall(context, request.role, input.model || 'fixture', retry, failure);
       }
     }
-    const detail = failure === 'invalid_output' ? `；最后一次校验错误：${validationFeedback}` : '';
+    const detail = failure === 'invalid_output' ? `；最后一次校验错误：${validationFeedback}` : `；${errorDetail}。请检查模型配置或网络，然后点击“重试此节点” / Check model settings or network, then retry this node.`;
     throw new Error(`Agent ${request.role} / ${request.operation} 执行失败（${failure}，已尝试 3 次）${detail}`);
   }
 }

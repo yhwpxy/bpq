@@ -198,7 +198,13 @@ export async function postJsonWithOptionalProxy(
   let lastErr: unknown = null;
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
-      return await postJsonWithOptionalProxyOnce(url, headers, body, signal);
+      const response = await postJsonWithOptionalProxyOnce(url, headers, body, signal);
+      if (attempt === 0 && [408, 429, 500, 502, 503, 504].includes(response.status) && !signal?.aborted) {
+        await new Promise(resolveDelay => setTimeout(resolveDelay, 300));
+        signal?.throwIfAborted();
+        continue;
+      }
+      return response;
     } catch (err) {
       lastErr = err;
       const msg = err instanceof Error ? err.message : String(err);

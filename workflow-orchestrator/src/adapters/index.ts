@@ -106,10 +106,14 @@ export class CapabilityHub implements ICapabilityHub {
   async invokeCapability(
     req: CapabilityInvocationRequest,
   ): Promise<CapabilityInvocationResult> {
-    const release = req.prioritySlot
-      ? await this.broker.acquireHumanPrioritySlot()
-      : await this.broker.acquireWorkerSlot();
+    const deadline = new AbortController();
+    const timer = setTimeout(() => deadline.abort(new Error('Model invocation timed out (including resource wait)')), req.timeoutMs ?? 180_000);
+    req = {...req, signal: req.signal ? AbortSignal.any([req.signal, deadline.signal]) : deadline.signal};
+    let release: (() => void) | undefined;
     try {
+      release = req.prioritySlot
+        ? await this.broker.acquireHumanPrioritySlot(req.signal)
+        : await this.broker.acquireWorkerSlot(req.signal);
       req.signal?.throwIfAborted();
       const transport = req.capability.transport;
       switch (transport) {
@@ -142,7 +146,8 @@ export class CapabilityHub implements ICapabilityHub {
           return assertNever(transport);
       }
     } finally {
-      release();
+      release?.();
+      clearTimeout(timer);
     }
   }
 

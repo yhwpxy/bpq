@@ -151,24 +151,24 @@
       "reason": "说明当前 DeepSeek 模型配置、密钥存放和真实运行方式。"
     },
     "requirements-engineering/src/agents.ts": {
-      "sha256": "b161b09e92d0b63dd3fc63e7158fa7568b7ebad28a125be2d940d2dec7928fcd",
-      "reason": "Tell integration to consume the effective human conclusion and keep proposal review distinct from later PRD acceptance detail; preserve risk review. Explicitly distinguish integration issue IDs from base IDs and scope keys using allowedIssueIds."
+      "sha256": "0ec12ebc7c8524c336acdf6c8791c232ddd21f6a401c5336420086b7215783de",
+      "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。"
     },
     "requirements-engineering/src/pipeline.ts": {
-      "sha256": "a760de1ae3763d2caf5048a1a7b79d38f8e73332e1f1143d2a147c12290f82af",
-      "reason": "Route issue-free blockers to integration; pass explicitly human-resolved conclusions instead of historical blockers while retaining immutable evidence. Reject revision_required reviews lacking blocking/veto evidence so contradictory LLM output cannot silently trigger business rework. Provide the integration issue-ID allowlist and actionable invalid-ID feedback without changing validation."
+      "sha256": "2176fb492f99b1fa75b1966a188fdcdfb7329bf5338a493c7454f8c4b47a4132",
+      "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。"
     },
     "requirements-engineering/verify/hama.test.ts": {
-      "sha256": "3a73f4db1fdfcb234b149c164ccb6b107491b636457343acba9c17d3a85d0202",
-      "reason": "Persistent review budget/routing regressions and a human-resolution stale-blocker regression through the HTTP model adapter. Cover integration base-ID rejection, correction through publication, and persistent invalid output failure."
+      "sha256": "11a634e47181284b675ed7072075cfe287e3ce14b12a7340a82278ffb667d80d",
+      "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。"
     },
     "workflow-orchestrator/src/adapters/contracts.ts": {
       "sha256": "182ce50add276523de42beefc428680835d27bfdc6ea966a45813c8edcfebc1e",
       "reason": "新增可选的内部 JSON 输出请求选项，不修改公开 HTTP API。"
     },
     "workflow-orchestrator/src/adapters/native-api.ts": {
-      "sha256": "52f4fde7988cf6125a0ca1b3a70c3a281a0f24ec5522e3eff6d93345f633b03d",
-      "reason": "仅在调用方显式选择时传递 response_format，默认调用行为不变。"
+      "sha256": "4ae1a8ffee0a2402482604a2921f3bbac1e2feaebe9d867341a8d257cbd5ca88",
+      "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。"
     },
     "requirements-engineering/src/service.ts": {
       "sha256": "b2ea1dd82ce64c195b82694839ebdfc3446037a1e97e3aaa6845e5ccd4e4cd69",
@@ -191,8 +191,8 @@
       "reason": "A 支持 PM goalSpec JSON 与真实 HAMA PRD 编号/验收归属；拒绝无法识别的结构，调试副本不创建正式交接凭据。"
     },
     "workflow-orchestrator/renderer/src/views/RequirementsView.tsx": {
-      "sha256": "8655bcb04a2630924352c5c36a5d1b6e0b2c7e30ac198aca2478edfcf47fbe72",
-      "reason": "B 只读取既有工件的议题轮次讨论视图、人工决定与返工记录，复用 SSE，保留原门禁表单。"
+      "sha256": "e60b782fa5f656a05fabb85aeabb2291b6407f802392b72d7b6223197552eb36",
+      "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。"
     },
     "workflow-orchestrator/renderer/src/views/requirements.css": {
       "sha256": "407dc10e10cb9e3abf9054fbf9cfa6244640d590c886bd0de3761f7ab971c9d9",
@@ -209,6 +209,22 @@
     "workflow-orchestrator/verify/planner-and-validator.verify.ts": {
       "sha256": "2b36a6824c24fb193cc65f5c23e28d25b3dc8e8e825b2db290d1c0e758d034b7",
       "reason": "A/D 新增真实 PRD/PM JSON 导入保真、非法输入、纯文本与可落地方案导出回归；保留全部旧断言。"
+    },
+    "software-design/src/generator.ts": {
+      "sha256": "cb47697c876e22ebfbf46f53df38ec6c62eb15b58d4c3e7aa6cc73302ab34786",
+      "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。"
+    },
+    "workflow-orchestrator/src/adapters/index.ts": {
+      "sha256": "876c1585796c81cc93a552be3046e65514ab3175ec208296616b638baf8edcb4",
+      "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。"
+    },
+    "workflow-orchestrator/src/adapters/resource-broker.ts": {
+      "sha256": "f221c31acebd0bcb758fece390dd4573ad5652e051dd2385c0314b65da2f6724",
+      "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。"
+    },
+    "workflow-orchestrator/src/engines/pm-agent.ts": {
+      "sha256": "7d7ca621a46492521f713023421f7ce9e482725ea69f13f035111406c69250f9",
+      "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。"
     }
   },
   "localAdditions": {

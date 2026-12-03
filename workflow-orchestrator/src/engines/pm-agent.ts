@@ -116,6 +116,9 @@ export class PmAgentDecomposer {
       return baseline;
     }
 
+    const fallback = (reason: string) => ({...baseline, report: {...baseline.report,
+      pmNarrative: `${baseline.report.pmNarrative} 在线 PM 未完成，已显示结构化分解；检查模型配置后可重新导入 / Online PM unavailable; structural plan shown. Check model settings and import again. (${reason})`,
+    }});
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 15_000);
     try {
@@ -200,21 +203,21 @@ export class PmAgentDecomposer {
       );
 
       if (!res.ok) {
-        return baseline;
+        return fallback(`HTTP ${res.status}`);
       }
 
       const data = res.json() as Record<string, unknown>;
       const rawText = extractLlmText(data, isAnthropic);
       const jsonMatch = /\{[\s\S]*\}/.exec(rawText);
       if (!jsonMatch) {
-        return baseline;
+        return fallback('Invalid JSON');
       }
       const parsed = JSON.parse(jsonMatch[0]) as {
         narrative?: unknown;
         slices?: unknown;
       };
       if (!Array.isArray(parsed.slices) || parsed.slices.length < 2) {
-        return baseline;
+        return fallback('Missing task slices');
       }
 
       const validLayers = new Set<DesignSpecModule['layer']>([
@@ -266,8 +269,8 @@ export class PmAgentDecomposer {
               : baseline.report.pmNarrative,
         },
       };
-    } catch {
-      return baseline;
+    } catch (error) {
+      return fallback(error instanceof Error ? error.message : String(error));
     } finally {
       clearTimeout(timer);
     }

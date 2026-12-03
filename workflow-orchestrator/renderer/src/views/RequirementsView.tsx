@@ -1,4 +1,4 @@
-import {type FormEvent, useEffect, useState} from 'react';
+import {type FormEvent, useEffect, useRef, useState} from 'react';
 import {
   campusDemo, dimensions, rolesDefault, type ApprovedRequirementsBaseline, type Artifact, type Intake,
   type Decision, type LocalConsensus, type DecisionInput, type Evaluation, type Issue, type Prd, type Proposal, type RunSummary, type RunView, type StartInput,
@@ -339,22 +339,34 @@ export function RequirementsView({lang, refreshTick, providers, workspaces, onOp
   const [history, setHistory] = useState<ApprovedRequirementsBaseline[]>([]);
   const [pendingHamaInput, setPendingHamaInput] = useState<StartInput | null>(null);
   const [targetWorkspace, setTargetWorkspace] = useState('');
+  const refresh = useRef<() => void>(() => {});
+  const mutation = useRef(0);
+  const actionBusy = useRef(false);
   const projectKey = [...new Set(runs.map(run => run.projectId))].sort().join(',');
   const newestBaseline = view?.baseline?.id ?? '';
 
   useEffect(() => {
     let active = true;
+    let loading = false;
+    let pending = false;
     const load = async () => {
+      if (loading) {pending = true; return;}
+      loading = true;
+      const version = mutation.current;
       try {
         const [list, result] = await Promise.all([orchApi.hamaRuns(), id ? orchApi.hamaRun(id) : null]);
-        if (active) {
+        if (active && version === mutation.current && !actionBusy.current) {
           setRuns(list);
           setView(result);
         }
       } catch (e) {
-        if (active) setError((e as Error).message);
+        if (active && version === mutation.current) setError((e as Error).message);
+      } finally {
+        loading = false;
+        if (pending && active) {pending = false; void load();}
       }
     };
+    refresh.current = () => {void load();};
     void load();
     const timer = window.setInterval(load, 1500);
     return () => {active = false; window.clearInterval(timer);};
@@ -368,6 +380,8 @@ export function RequirementsView({lang, refreshTick, providers, workspaces, onOp
   }, [projectKey, newestBaseline]);
 
   const action = async (fn: () => Promise<unknown>) => {
+    if (actionBusy.current) return;
+    actionBusy.current = true; mutation.current++;
     setBusy(true);
     setError('');
     try {
@@ -375,15 +389,11 @@ export function RequirementsView({lang, refreshTick, providers, workspaces, onOp
     } catch (e) {
       setError((e as Error).message);
     } finally {
-      setBusy(false);
+      actionBusy.current = false; mutation.current++;
+      setBusy(false); refresh.current();
     }
   };
-  useEffect(() => {
-    let active = true;
-    if (id) void orchApi.hamaRun(id).then(value => {if (active) setView(value);})
-      .catch(e => {if (active) setError((e as Error).message);});
-    return () => {active = false;};
-  }, [id, refreshTick]);
+  useEffect(() => {refresh.current();}, [refreshTick]);
   const selected = view?.detail.run.id === id ? view : null;
   const run = selected?.detail.run;
   const prd = selected?.baseline?.prd ?? (selected ? dataOf<Prd>(selected.artifacts, 'prd') : undefined);

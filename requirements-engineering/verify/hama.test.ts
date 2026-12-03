@@ -554,3 +554,84 @@ test('persistent blocking reviews exhaust the shared budget and route integratio
     }
   });
 });
+
+test('answered issue blockers are not asked again after selective rework; new blockers still require a decision', async () => {
+  const temporary = mkdtempDisposableSync(join(tmpdir(), 'hama-question-dedup-'));
+  let newBlocker = false;
+  const fake = createServer(async (req, res) => {
+    const chunks = []; for await (const chunk of req) chunks.push(chunk);
+    const body = JSON.parse(Buffer.concat(chunks).toString());
+    const role = /^角色：(.+?)。/.exec(body.messages[0].content)![1]!;
+    const data = JSON.parse(body.messages[1].content).context;
+    const operation = identify(role, data);
+    let value = campusResponder({role, operation, data});
+    if (operation === 'refine' && data.issue.id === 'issue-capacity') value = {...value as object,
+      state: newBlocker ? 'blocked' : 'discussing', blockers: newBlocker ? ['容量并发待核实', '新证据：校外人员是否允许报名？'] : [' 容量并发待核实？ ']};
+    res.writeHead(200, {'Content-Type': 'application/json'});
+    res.end(JSON.stringify({choices: [{message: {content: JSON.stringify(value)}}]}));
+  });
+  await new Promise<void>(resolve => fake.listen(0, '127.0.0.1', resolve));
+  const runtime = await createOrchestratorRuntime({dataDir: temporary.path, seedSample: false});
+  try {
+    const addr = fake.address(); assert.ok(addr && typeof addr === 'object');
+    runtime.vault.setApiKey('openai', 'local-fixture-secret');
+    runtime.store.updateProviderBaseUrl('openai', `http://127.0.0.1:${addr.port}/v1`);
+    const started = await request<RunView>(runtime, '/api/hama/runs', {...input, mode: 'live', providerId: 'openai',
+      model: 'question-fixture', roles: rolesDefault.slice(0, 2)}, 201);
+    const id = started.detail.run.id;
+    await decide(runtime, await wait(runtime, id, v => v.gate?.kind === 'clarification'), 'clarify', '复用现有校园账号');
+    const first = await wait(runtime, id, v => v.gate?.kind === 'discussion');
+    assert.equal(first.artifacts.filter(a => a.kind === 'discussion' && a.subject === 'issue-capacity').length, input.maxDiscussionRounds);
+    await decide(runtime, first, 'resolve_issue', '容量按数据库原子条件更新，末席并发只允许一人成功。');
+    const approval = await wait(runtime, id, v => v.gate?.kind === 'approval');
+    await decide(runtime, approval, 'request_changes', '补充容量说明，保留已裁决规则。', 'proposal', 200, {issueIds: ['issue-capacity']});
+    const next = await wait(runtime, id, v => !!v.gate && v.gate.id !== approval.gate?.id);
+    assert.equal(next.gate?.kind, 'approval', 'The same answered blocker must not create another discussion gate');
+    assert.equal(next.decisions.filter(d => d.action === 'resolve_issue').length, 1);
+    newBlocker = true;
+    await decide(runtime, next, 'request_changes', '核查新增校外报名需求。', 'proposal', 200, {issueIds: ['issue-capacity']});
+    const changed = await wait(runtime, id, v => v.gate?.kind === 'discussion');
+    assert.match(changed.gate!.question, /校外人员/);
+    assert.doesNotMatch(changed.gate!.question, /容量并发待核实/);
+    await decide(runtime, changed, 'resolve_issue', '不允许校外人员报名，继续复用已有校园账号。');
+    await decide(runtime, await wait(runtime, id, v => v.gate?.kind === 'approval'), 'approve');
+    await decide(runtime, await wait(runtime, id, v => v.gate?.kind === 'confirmation'), 'confirm');
+    await wait(runtime, id, v => v.detail.run.status === 'succeeded');
+  } finally {await runtime.stop(); fake.closeAllConnections(); await new Promise<void>(resolve => fake.close(() => resolve())); temporary.remove();}
+});
+
+test('queued model calls can time out without leaking resource slots', async () => {
+  const {ResourceSlotBroker} = await import('../../workflow-orchestrator/src/adapters/resource-broker.ts');
+  const broker = new ResourceSlotBroker(1);
+  const release = await broker.acquireWorkerSlot();
+  const controller = new AbortController();
+  const queued = broker.acquireWorkerSlot(controller.signal);
+  assert.equal(broker.getSnapshot().queuedWorkerTasks, 1);
+  controller.abort(new Error('model queue deadline'));
+  await assert.rejects(queued, /model queue deadline/);
+  assert.equal(broker.getSnapshot().queuedWorkerTasks, 0);
+  release();
+  const next = await broker.acquireWorkerSlot(); next();
+  assert.equal(broker.getSnapshot().activeWorkerSlots, 0);
+});
+
+test('a hanging real HTTP transport is aborted and releases the model slot', async () => {
+  const temporary = mkdtempDisposableSync(join(tmpdir(), 'hama-timeout-'));
+  const fake = createServer((_req, _res) => {});
+  await new Promise<void>(resolve => fake.listen(0, '127.0.0.1', resolve));
+  const runtime = await createOrchestratorRuntime({dataDir: temporary.path, seedSample: false});
+  try {
+    const addr = fake.address(); assert.ok(addr && typeof addr === 'object');
+    runtime.vault.setApiKey('openai', 'local-fixture-secret');
+    runtime.store.updateProviderBaseUrl('openai', `http://127.0.0.1:${addr.port}/v1`);
+    const start = Date.now();
+    const result = await runtime.hub.invokeCapability({runId: 'timeout-test', nodeId: 'model', nodeCode: 'intake',
+      sessionId: 'timeout-test', role: 'specialist', providerId: 'openai', model: 'fixture',
+      capability: runtime.store.listCapabilities().find(c => c.id === 'native-api')!, cwd: temporary.path,
+      permissionTier: 'strict', readOnly: true, textOnly: true, fileScope: [], systemPrompt: '', userPrompt: '', timeoutMs: 100});
+    assert.equal(result.outcome, 'task_failure');
+    assert.match(result.errorMessage, /timed out/);
+    assert.ok(Date.now() - start < 2000);
+    assert.equal(runtime.hub.getSlotSnapshot().activeWorkerSlots, 0);
+  } finally {await runtime.stop(); fake.closeAllConnections(); await new Promise<void>(resolve => fake.close(() => resolve())); temporary.remove();}
+});
