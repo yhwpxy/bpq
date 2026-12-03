@@ -849,7 +849,7 @@ export function CapabilitiesView(props: CapabilitiesViewProps): ReactElement {
                   >
                     <div>
                       <span className="mono tag tag-indigo">{sk.slug}</span>{' '}
-                      <span className="tag">{sk.category}</span>{' '}
+                      <span className="tag">{formatDisplayValue(lang, sk.category)}</span>{' '}
                       <strong>{sk.title}</strong>
                     </div>
                     <span className="mono tag tag-green">

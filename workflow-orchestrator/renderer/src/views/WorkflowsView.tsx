@@ -1304,7 +1304,7 @@ export function WorkflowsView(props: WorkflowsViewProps): ReactElement {
                               : 'tag-indigo'
                         }`}
                       >
-                        {iss.level.toUpperCase()} · {iss.category}
+                        {formatDisplayValue(lang, iss.level)} · {formatDisplayValue(lang, iss.category)}
                       </span>
                       {iss.nodeCode && (
                         <span className="mono tag">{iss.nodeCode}</span>

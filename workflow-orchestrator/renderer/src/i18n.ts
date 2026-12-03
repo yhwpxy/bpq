@@ -189,6 +189,11 @@ export function formatEdgeLabel(lang: UiLang, rawLabel: string): string {
 // Display labels only: persisted protocol and enum values remain unchanged.
 export function formatDisplayValue(lang: UiLang, value: string): string {
   const labels: Record<string, [string, string]> = {
+    structure: ['结构', 'Structure'], capability: ['能力', 'Capability'], policy: ['策略', 'Policy'],
+    conflict: ['冲突', 'Conflict'], ddd_drift: ['领域术语漂移', 'DDD drift'],
+    spec_coverage: ['规格覆盖', 'Specification coverage'], structural: ['结构', 'Structural'],
+    semantic: ['语义', 'Semantic'], runtime: ['运行时', 'Runtime'], governance: ['治理', 'Governance'],
+    pm_plan: ['项目管理计划', 'PM plan'], qa: ['质量审校', 'QA'],
     lead: ['负责人', 'Lead'], worker: ['执行者', 'Worker'], evaluator: ['评估者', 'Evaluator'], specialist: ['领域专家', 'Specialist'],
     backend: ['后端', 'Backend'], frontend: ['前端', 'Frontend'], data: ['数据', 'Data'], security: ['安全', 'Security'],
     integration: ['集成', 'Integration'], contract: ['契约', 'Contract'],

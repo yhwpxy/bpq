@@ -99,7 +99,7 @@ export function buildRehydrationCapsule(args: {
   const deltaBullets: string[] = [];
   if (args.latestRun) {
     deltaBullets.push(
-      `最近运行 ${args.latestRun.id.slice(0, 8)} 状态：${args.latestRun.status}（返工次数：${args.latestRun.reworkCount}/${args.workflow.maxReworkIterations}，花费：$${(args.latestRun.spentUsd ?? 0).toFixed(4)}).`,
+      `最近运行 ${args.latestRun.id.slice(0, 8)} 状态：${{queued: '排队中', running: '执行中', paused: '已暂停', waiting_human: '等待人工门禁', succeeded: '已完成', failed: '失败', cancelled: '已终止'}[args.latestRun.status]}（返工次数：${args.latestRun.reworkCount}/${args.workflow.maxReworkIterations}，花费：$${(args.latestRun.spentUsd ?? 0).toFixed(4)}）。`,
     );
   }
   deltaBullets.push(

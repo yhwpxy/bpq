@@ -151,80 +151,80 @@
       "reason": "说明当前 DeepSeek 模型配置、密钥存放和真实运行方式。"
     },
     "requirements-engineering/src/agents.ts": {
-      "sha256": "6338730111c7c330f5ade329ffaaa8f5580c179ccb9db0eea951724f4666f7fc",
-      "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。"
+      "sha256": "65247124da4212b05719b3f49ab4a9ef0ca66f80f6c2775d994b0fdaa9a15e4b",
+      "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
     },
     "requirements-engineering/src/pipeline.ts": {
       "sha256": "2176fb492f99b1fa75b1966a188fdcdfb7329bf5338a493c7454f8c4b47a4132",
       "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。"
     },
     "requirements-engineering/verify/hama.test.ts": {
-      "sha256": "029baf877291c7f0b3f56e818a5666fa4439c5df8fb987ce1f9f550f427db707",
-      "reason": "真实执行发现六轮工具预算在勘察后过早收尾且无文件仍成功；保留有界预算并增加写入机会，传递批准需求/AC全文，不以未写文件的总结算交付。"
+      "sha256": "cec140d23c995bcb4adf5ff7c6c89c8ce1afa3aa1b3240a9d5d7ebdc4c43030a",
+      "reason": "真实执行发现六轮工具预算在勘察后过早收尾且无文件仍成功；保留有界预算并增加写入机会，传递批准需求/AC全文，不以未写文件的总结算交付。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
     },
     "workflow-orchestrator/src/adapters/contracts.ts": {
       "sha256": "182ce50add276523de42beefc428680835d27bfdc6ea966a45813c8edcfebc1e",
       "reason": "新增可选的内部 JSON 输出请求选项，不修改公开 HTTP API。"
     },
     "workflow-orchestrator/src/adapters/native-api.ts": {
-      "sha256": "cad23e1bd122a17d10bcb8aa22765b06d9e8e198abd7148fa113e190a8c22c62",
-      "reason": "真实执行发现六轮工具预算在勘察后过早收尾且无文件仍成功；保留有界预算并增加写入机会，传递批准需求/AC全文，不以未写文件的总结算交付。 提高真实写文件响应预算并明确参数JSON截断错误。"
+      "sha256": "ef64a01d0b9ae970b4e0edbc5b4707302db90041c7ea33c1ab0c780df6a96708",
+      "reason": "真实执行发现六轮工具预算在勘察后过早收尾且无文件仍成功；保留有界预算并增加写入机会，传递批准需求/AC全文，不以未写文件的总结算交付。 提高真实写文件响应预算并明确参数JSON截断错误。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
     },
     "requirements-engineering/src/service.ts": {
-      "sha256": "b2ea1dd82ce64c195b82694839ebdfc3446037a1e97e3aaa6845e5ccd4e4cd69",
-      "reason": "Clear active blockers when a human resolves the bound issue; retain prior discussion artifacts."
+      "sha256": "8bf7d1ed07b84556e55559c038bbf62573138e7410f186ed5f81d31a327746f6",
+      "reason": "Clear active blockers when a human resolves the bound issue; retain prior discussion artifacts.；中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
     },
     "requirements-engineering/src/contracts.ts": {
       "sha256": "e6d62baade6d7bd3b1d53baf71497bca5d52b21c23a0314e9a2ca074bea28c81",
       "reason": "Type the existing persisted humanDecision link on an issue; no JSON schema relaxation."
     },
     "workflow-orchestrator/renderer/src/App.tsx": {
-      "sha256": "c0689f30e4f4a2dc71787e9aeea16ac1b39a9a287e8d284517e6be6546d733a0",
-      "reason": "新增与五主视图平级的独立调试页面及直接访问入口，保留原有导航顺序。"
+      "sha256": "694defdcf40bdddba58bf3421a17a3b2d5e380e7dfaf30260993eb53f955a7fa",
+      "reason": "新增与五主视图平级的独立调试页面及直接访问入口，保留原有导航顺序。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
     },
     "workflow-orchestrator/renderer/src/views/WorkflowsView.tsx": {
-      "sha256": "ecf2d4a864c743ef57fc005e7615d677af00577175407ed255a5ee9c75f7afd4",
-      "reason": "将独立调试按钮改为前往独立页面，保留总览及原导入功能。"
+      "sha256": "0d9bffda6bdbfdaa9f3c3589ca2cfe98fa1cb4ddc28c15c0ad7245baa9825d1d",
+      "reason": "将独立调试按钮改为前往独立页面，保留总览及原导入功能。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
     },
     "workflow-orchestrator/src/core/spec-parser.ts": {
-      "sha256": "c89853cb0c908236d6f1be3535fd8b3f9844a510b592fe89518d9246d3e649ac",
-      "reason": "A 支持 PM goalSpec JSON 与真实 HAMA PRD 编号/验收归属；拒绝无法识别的结构，调试副本不创建正式交接凭据。"
+      "sha256": "ecb68ba927716e4c9d2589077cecff820cc4ca63c407bb9f214acd61e9c35491",
+      "reason": "A 支持 PM goalSpec JSON 与真实 HAMA PRD 编号/验收归属；拒绝无法识别的结构，调试副本不创建正式交接凭据。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
     },
     "workflow-orchestrator/renderer/src/views/RequirementsView.tsx": {
-      "sha256": "e60b782fa5f656a05fabb85aeabb2291b6407f802392b72d7b6223197552eb36",
-      "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。"
+      "sha256": "bc841e1620533863c5efa314be7c45f744ce4d5d763d116c36daac8753891494",
+      "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
     },
     "workflow-orchestrator/renderer/src/views/requirements.css": {
       "sha256": "be4ba1c2be2f24d5c5eea91193f85f00f3bff865afeb7919a1d3e522f25303eb",
       "reason": "按实际角色与能力给任务着色，联动图例、分配矩阵和节点定位；独立页面布局适配。"
     },
     "workflow-orchestrator/renderer/src/components/TwinGraphCanvas.tsx": {
-      "sha256": "0487ee5c16cc8c3686cb420a822f7d6322a84ac061b537aa2b2515f8bb55ea18",
-      "reason": "按实际角色与能力给任务着色，联动图例、分配矩阵和节点定位；独立页面布局适配。"
+      "sha256": "dab8af5eb32c041a0a85ddbcea2fe032561545d1bd25f3a463cf7ce7efe925b9",
+      "reason": "按实际角色与能力给任务着色，联动图例、分配矩阵和节点定位；独立页面布局适配。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
     },
     "workflow-orchestrator/src/core/pm-planner.ts": {
-      "sha256": "2da6cfac4c5eaba88d853529dc6789bcf8511f17b8692c68aa504eb96f851f5c",
-      "reason": "D 导出任务输入输出、依赖、验证、人工门禁和分批执行顺序；Mermaid 使用无冲突 ID 与转义标签。"
+      "sha256": "4048c96ed3284b9a600b10cbe993571bc4d3604849f6e088c91063f973003b33",
+      "reason": "D 导出任务输入输出、依赖、验证、人工门禁和分批执行顺序；Mermaid 使用无冲突 ID 与转义标签。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
     },
     "workflow-orchestrator/verify/planner-and-validator.verify.ts": {
-      "sha256": "2b36a6824c24fb193cc65f5c23e28d25b3dc8e8e825b2db290d1c0e758d034b7",
-      "reason": "A/D 新增真实 PRD/PM JSON 导入保真、非法输入、纯文本与可落地方案导出回归；保留全部旧断言。"
+      "sha256": "a20b6fdc25a13edf9cf23d16fe88fbed2f2b80f089c9d6fd470e9dfbb1e07c7a",
+      "reason": "A/D 新增真实 PRD/PM JSON 导入保真、非法输入、纯文本与可落地方案导出回归；保留全部旧断言。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。校验中文内置示例与原版的模块分层、需求优先级及验收命令语义一致。"
     },
     "software-design/src/generator.ts": {
-      "sha256": "26cee333b37e38dfffc89015e7f95be6d9fcbc303c8a8684155585e5cf4f109e",
-      "reason": "真实 DeepSeek 设计暴露证据 ID 与模块归属错误；复用校验器证据集合给模型，有限自动纠错且保留严格校验，增加纠正后成功回归。"
+      "sha256": "e6edc2af61e99e27e3c259a9ee11feb32c52ef19a0c8bef7d8e235b8927de076",
+      "reason": "真实 DeepSeek 设计暴露证据 ID 与模块归属错误；复用校验器证据集合给模型，有限自动纠错且保留严格校验，增加纠正后成功回归。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
     },
     "workflow-orchestrator/src/adapters/index.ts": {
-      "sha256": "876c1585796c81cc93a552be3046e65514ab3175ec208296616b638baf8edcb4",
-      "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。"
+      "sha256": "b5b6bf9f53a750e6f66c8674770037125f019ade98c1184d723984d266b94f8b",
+      "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
     },
     "workflow-orchestrator/src/adapters/resource-broker.ts": {
-      "sha256": "f221c31acebd0bcb758fece390dd4573ad5652e051dd2385c0314b65da2f6724",
-      "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。"
+      "sha256": "52f4abec1de81ff88702ef5cb953b8444d4b6dcf293a88695900b0026b71cfb3",
+      "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
     },
     "workflow-orchestrator/src/engines/pm-agent.ts": {
-      "sha256": "7d7ca621a46492521f713023421f7ce9e482725ea69f13f035111406c69250f9",
-      "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。"
+      "sha256": "432a69748ad881968da9ef0da038681e98a7037a9dc236daac445eadd441b064",
+      "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
     },
     "software-design/src/design-validation.ts": {
       "sha256": "b39311b2fd0b4492630763e543adea0bcc5fd999b7c0ca05ab09bc3cebc92a69",
@@ -235,14 +235,154 @@
       "reason": "真实 DeepSeek 设计暴露证据 ID 与模块归属错误；复用校验器证据集合给模型，有限自动纠错且保留严格校验，增加纠正后成功回归。"
     },
     "workflow-orchestrator/src/engines/orchestrator.ts": {
-      "sha256": "fea09b3c05eddb533850790f44fff7924705c97a295313034b29584f55616c4b",
-      "reason": "真实执行发现六轮工具预算在勘察后过早收尾且无文件仍成功；保留有界预算并增加写入机会，传递批准需求/AC全文，不以未写文件的总结算交付。"
+      "sha256": "ce21fad8edeefd2b707d6a14648c496a130ebbbaef3541b3b969bbced5f3431b",
+      "reason": "真实执行发现六轮工具预算在勘察后过早收尾且无文件仍成功；保留有界预算并增加写入机会，传递批准需求/AC全文，不以未写文件的总结算交付。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "requirements-engineering/src/demo.ts": {
+      "sha256": "a898ccffb67d0d1a024631ca4b74d80037e5ddb317da169564c115f434239314",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "requirements-engineering/src/markdown.ts": {
+      "sha256": "7bc5f35bde079c7635f09724994640e70ef35772efb8fcbecfe1b7fac21d62d7",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "requirements-engineering/src/schema.ts": {
+      "sha256": "a7afc9106c521883347726b36c391b13fc6b6cb4b5e596adc4fddf9157e0a9c3",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "software-design/design-spec-template.md": {
+      "sha256": "bc53a2ac6c00eb76da400611dd4010d47a61fad8a5233cda002b5d239c499e5e",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "software-design/src/service.ts": {
+      "sha256": "037feba320597fb354e25fe9788babdeb9d928cfc178efe46e4fad038c6e5d25",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/renderer/index.html": {
+      "sha256": "0009abf04e8b9a7ffa9328a5eb8d5be0a288b03c6f30a31b201c09bc5f6c83ab",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/renderer/src/components/DesignHandoffPanel.tsx": {
+      "sha256": "64cc52932b6062da8e0d4015dfc5ea957ece5fd26f26ac9500d766d39f730747",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/renderer/src/components/DesignReviewPanel.tsx": {
+      "sha256": "0c5e7e0ac0c4175217b291b6267b01c15ad4f60a61b8bf151d15fcac2be0ffa8",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/renderer/src/components/DesignStart.tsx": {
+      "sha256": "4f79c7bbfa2ece3282b95244166a3be56a9ce52d285ddb3fdfaf2cbbcad12197",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/renderer/src/i18n.ts": {
+      "sha256": "74a1ce506f7213be5ebc2861ac9af167a2ef8a9decc1e89d862d9a42f235b4c6",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/renderer/src/views/CapabilitiesView.tsx": {
+      "sha256": "b4cac1e4b325da45c06aef47487859aa9af81fcc7a5d1788ced7acff197b596a",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/renderer/src/views/WorkstationView.tsx": {
+      "sha256": "8af7a6baf99a091658cc3ba09d662951a6da8ef4f93830bb3a432201ea833d98",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/src/adapters/acp-client.ts": {
+      "sha256": "40f2864e9ab55883b6508932ab0bb8f906a4bcc9d070ecfff5ff764fd507d892",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/src/adapters/cli-stream.ts": {
+      "sha256": "82b26d4ecc770882d2cd89f5975d33a2ccc122ee42ddf2dbbfd1e6e1d907a37e",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/src/adapters/tool-runner.ts": {
+      "sha256": "5f9be5916490dcf8c87b96b8685fb1dc96b2a157d12af4e6803093e7d745d795",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/src/core/cognitive.ts": {
+      "sha256": "170a7ac352e0856b9bf9f543ee2f064a4f66daa8cad6ed93cb816210b317670a",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/src/core/ddd.ts": {
+      "sha256": "bfdca846b2b1e65c3bbb0ac4cfbd1dd9ce66da4ce922ce17ce3ce25e11d6fefb",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/src/core/policy.ts": {
+      "sha256": "78736d368f1dcbb08413f42b23c3d1699398a1655a152a2d005a8bbed51d6871",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/src/core/presets.ts": {
+      "sha256": "3c8bd05d0231a64c77bb49faf3e94f4b547ec09388ef582fa6dd27205d7d7285",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/src/core/trial-simulator.ts": {
+      "sha256": "2efed060aad575486f70aecfc72d770eb63fa5a4409d9f3417bd45036a2eadac",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/src/core/twin-graph.ts": {
+      "sha256": "2a420995e6d5f8f50d4429adb4652d9a4f2a39a81f95716d84ba62ce1444e92f",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/src/core/validator.ts": {
+      "sha256": "9b4c66f05693bd53c42ca8b160ccba5eb6fb02b15b569e7e70e7e346a0cb6ae3",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/src/engines/certifier.ts": {
+      "sha256": "fd36637fe8df1e623853bba3a7e1348858d0dc270ce87c52d6047a1a08061dce",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/src/engines/dreaming.ts": {
+      "sha256": "5acab5b191e7ca36c8f9baee8feec2ca142b3b9f190724474b2db4949d0e74e8",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/src/engines/planner.ts": {
+      "sha256": "f10eddd2ce89f3cab1d85da07ddea8886dfd4360981c4b6ec9f7626786891cf9",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/src/sandbox/git-worktree.ts": {
+      "sha256": "bdee59c6f82a3b14622e6ddeea25b91a1277ee3de0596dc1d7cab42aef41ace7",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/src/sandbox/process-runner.ts": {
+      "sha256": "02aa8d76d02d2c2ef4126e2cb07f18341cc2442a8fac0072915adab6b5c99bb7",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/src/server/http-router.ts": {
+      "sha256": "30198329072154f56765fedc90d397002e8eddb481c7f7b46722fe712ad48d73",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/src/server/secret-vault.ts": {
+      "sha256": "fdaffc23f59ac737b89a015d5359eda5683a2e339ef74985913460a5e337ae04",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/src/shared/errors.ts": {
+      "sha256": "1c4eeb1bf8ee4ce2b9b049af83d8a5b65e29a54f8f86bdb6deaa6dc13e023ac9",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/src/shared/validation.ts": {
+      "sha256": "14ec8057e28b138891ae93c4c0779cf68ab61326474ef891d905a36927f1ba02",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/src/store/database.ts": {
+      "sha256": "f2416425bd0370100d196c036c1dd5313583517217090c122e579d5a5a5f87a8",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/src/store/schema.ts": {
+      "sha256": "78c41d86e95964687b0ab2d40f339831b208ebb3609e6fad7b025a3071fa6f70",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/verify/fullstack-smoke.verify.ts": {
+      "sha256": "ae7fd2d8e250c62f41295177824e2f9c3e996ccc425ef78c9b0d41536a19c063",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "workflow-orchestrator/verify/orchestrator-and-sandbox.verify.ts": {
+      "sha256": "0518bc6e8ddf010f35c776c1feb083d43e92e8b28bbad735d39b44b56ae685dc",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
     }
   },
   "localAdditions": {
     "workflow-orchestrator/renderer/src/views/IndependentDebugView.tsx": {
-      "sha256": "1d7fcea17962dc640e2aa9859475d9d2a1dd6ae0470985f26a58d7df6985f1a3",
-      "reason": "用户明确要求独立第二部分视图；复用现有 API、TwinGraphCanvas 与工作流持久化。"
+      "sha256": "2e7d57c09927a95750d10d2e98273c84454ef25104ab09a5664b140d2fbd5b65",
+      "reason": "用户明确要求独立第二部分视图；复用现有 API、TwinGraphCanvas 与工作流持久化。；补齐中文本地化展示。"
     }
   }
 }

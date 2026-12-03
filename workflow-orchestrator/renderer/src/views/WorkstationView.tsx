@@ -182,9 +182,6 @@ function formatRetentionTier(lang: UiLang, tier: string): string {
 }
 
 function formatPhaseHeading(lang: UiLang, container: GraphNode): string {
-  if (lang !== 'ZH') {
-    return container.title;
-  }
   if (/^Phase\s*1\b/i.test(container.title) || container.code === 'P1') {
     return tr(lang, "阶段 1 · 规格与契约基线", "Phase 1 · Specification and contract baseline");
   }

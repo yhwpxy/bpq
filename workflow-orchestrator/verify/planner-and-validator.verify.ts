@@ -3,6 +3,7 @@ import {mkdtempSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {parseRequirementsMarkdown} from '../src/core/spec-parser.ts';
+import {BUILTIN_DESIGN_SPEC_PRESETS} from '../src/core/presets.ts';
 import {exportWorkflowPlan} from '../src/core/pm-planner.ts';
 import {hasForwardCycle} from '../src/core/twin-graph.ts';
 import {CognitiveConsolidator} from '../src/engines/dreaming.ts';
@@ -48,6 +49,22 @@ function run(): void {
       '## Assumptions',
       '- Settlement timestamps arrive in UTC.',
     ].join('\n');
+
+    // Localized prose must preserve the original parser's layer and verification semantics.
+    const presetLayers = [
+      ['contract', 'backend', 'frontend', 'frontend'],
+      ['backend', 'frontend', 'security', 'frontend'],
+      ['data', 'backend', 'integration'],
+    ];
+    BUILTIN_DESIGN_SPEC_PRESETS.forEach((preset, index) => {
+      const parsed = parseRequirementsMarkdown({workflowId: 'localized-preset', rawMarkdown: preset.markdown});
+      assert.deepEqual(parsed.modules?.map(module => module.layer), presetLayers[index]);
+      assert.equal(parsed.requirements.length, index === 2 ? 4 : 5);
+      assert.ok(parsed.requirements.every(requirement => requirement.priority === 'must'));
+      assert.equal(parsed.acceptanceCriteria.length, 3);
+      assert.match(parsed.acceptanceCriteria[0]!.verifyCommand!, /^echo /);
+      assert.ok(parsed.modules?.every(module => module.artifacts.length > 0));
+    });
 
     // 1. Parse Requirements Document -> GoalSpec -> WBS + Twin-Graph
     const imported = planner.importRequirements({

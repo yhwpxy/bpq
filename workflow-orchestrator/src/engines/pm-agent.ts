@@ -131,13 +131,13 @@ export class PmAgentDecomposer {
         this.store.listDomainTerms().slice(0, 6),
       );
       const userPrompt = [
-        `Decompose Design Spec "${input.goalSpec.title}" into 2..${baseline.customization.maxParallelWorkers} parallel SE slices.`,
-        `Goal: ${input.goalSpec.goal}`,
-        `Modules: ${(input.goalSpec.modules ?? []).map(m => `${m.name} (${m.artifacts.join(',')})`).join('; ') || 'Synthesize from FRs'}`,
-        `Requirements: ${input.goalSpec.requirements.map(r => `${r.code}: ${r.title}`).join('; ')}`,
+        `拆解设计规格 "${input.goalSpec.title}"，生成 2..${baseline.customization.maxParallelWorkers} 个并行软件工程任务切片。`,
+        `目标：${input.goalSpec.goal}`,
+        `模块：${(input.goalSpec.modules ?? []).map(m => `${m.name} (${m.artifacts.join(',')})`).join('; ') || '根据功能需求生成'}`,
+        `需求：${input.goalSpec.requirements.map(r => `${r.code}: ${r.title}`).join('; ')}`,
         dddText,
-        skillsText ? `Reusable Skills:\n${skillsText}` : '',
-        'Respond strictly with JSON: {"narrative": string, "slices": [{"title": string, "layer": "backend"|"frontend"|"data"|"security"|"integration"|"contract", "fileScope": string[], "requirementRefs": string[], "rationale": string}]}',
+        skillsText ? `可复用技能：\n${skillsText}` : '',
+        '严格返回 JSON：{"narrative": string, "slices": [{"title": string, "layer": "backend"|"frontend"|"data"|"security"|"integration"|"contract", "fileScope": string[], "requirementRefs": string[], "rationale": string}]}',
       ]
         .filter(Boolean)
         .join('\n\n');
@@ -189,7 +189,7 @@ export class PmAgentDecomposer {
               {
                 role: 'system',
                 content:
-                  'You are a Principal Software Engineering PM Agent. Output valid JSON only.',
+                  '你是资深软件工程项目管理智能体。仅输出有效 JSON。',
               },
               {role: 'user', content: userPrompt},
             ],

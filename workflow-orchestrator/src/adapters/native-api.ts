@@ -699,15 +699,15 @@ export async function runNativeApiCapability(
   try {
     if (provider.protocol === 'openai-compatible') {
       const toolGuidance = req.textOnly ? '' : req.readOnly
-        ? 'Execution Mode: Read-only evaluator. Inspect worktree files via read_file/list_dir only if needed (never inspect .git), then respond strictly with valid JSON.'
+        ? '执行模式：只读评估者。仅在需要时通过 read_file/list_dir 检查隔离工作目录文件（不得检查 .git），然后严格返回有效 JSON。'
         : [
-            'Execution Mode: Isolated Git Worktree Worker.',
-            '- Use write_file (and list_dir/read_file only if needed; never inspect .git) to write real code/documentation files on disk instead of only answering in chat.',
-            '- Keep files focused and complete. Batch independent reads, then write the required implementation before concluding; do not spend the entire budget inspecting files.',
+            '执行模式：Git 隔离工作目录执行者。',
+            '- 使用 write_file 将实际代码或文档写入磁盘，不要只在聊天中回答；仅在需要时使用 list_dir/read_file，不得检查 .git。',
+            '- 保持文件职责集中、内容完整。批量读取独立文件，然后在结束前写入所需实现；不要将全部预算用于检查文件。',
             req.fileScope.length > 0
-              ? `- Confine all writes strictly inside your assigned fileScope: ${req.fileScope.join(', ')}.`
-              : '- Write deliverables cleanly into scoped paths inside the worktree.',
-            '- Conclude with a concise engineering summary of created/updated artifacts.',
+              ? `- 所有写入必须严格限定在分配的 fileScope 内：${req.fileScope.join(', ')}.`
+              : '- 将完整交付物写入隔离工作目录内指定范围的路径。',
+            '- 最后简要说明已创建或更新的工件。',
           ].join('\n');
 
       const effectiveSystemPrompt = [req.systemPrompt, toolGuidance]
@@ -718,9 +718,9 @@ export async function runNativeApiCapability(
         : [
             req.userPrompt,
             req.fileScope.length > 0
-              ? `Assigned fileScope: ${req.fileScope.join(', ')}`
+              ? `分配的 fileScope：${req.fileScope.join(', ')}`
               : '',
-            'Action required: Call write_file inside the worktree to create real deliverable file(s) before concluding.',
+            '必须操作：结束前，在隔离工作目录内调用 write_file，创建实际交付文件。',
           ]
             .filter(Boolean)
             .join('\n');
@@ -749,13 +749,13 @@ export async function runNativeApiCapability(
       const maxTurns = req.textOnly ? 1 : 12;
       for (let turn = 0; turn < maxTurns; turn += 1) {
         if (!req.textOnly && turn === maxTurns - 3 && !req.readOnly) {
-          messages.push({role: 'user', content: 'Two tool turns remain. Write the required deliverables now using write_file; a plan without files is not completion.'});
+          messages.push({role: 'user', content: '还剩两轮工具调用。请立即使用 write_file 写入所需交付物；只有计划而没有文件不算完成。'});
         }
         if (!req.textOnly && turn === maxTurns - 1) {
           messages.push({
             role: 'user',
             content:
-              'Provide final plain-text engineering summary now (no tool calls).',
+              '现在给出最终纯文本工程总结，不再调用工具。',
           });
         }
         const requestBody: Record<string, unknown> = {

@@ -103,7 +103,7 @@ export function runTrialSimulation(input: {
         note:
           node.kind === 'human_gate'
             ? '试运行中模拟自动批准人工门禁。'
-            : `输入输出契约模拟通过（${node.inputContract || 'none'} -> ${node.outputContract || 'none'}).`,
+            : `输入输出契约模拟通过（${node.inputContract || '无'} → ${node.outputContract || '无'}）。`,
       });
       return {...node, status: 'succeeded'};
     });

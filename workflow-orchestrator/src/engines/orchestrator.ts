@@ -823,7 +823,7 @@ export class WorkflowOrchestratorEngine {
           nodeId: node.id,
           kind: 'human_gate',
           question: `人工门禁（${node.code}): ${node.title}`,
-          contextSnippet: `${node.description}\nInput Contract: ${node.inputContract}`,
+          contextSnippet: `${node.description}\n输入契约：${node.inputContract}`,
           options: ['批准并继续', '豁免门禁', '拒绝并停止'],
           recommendedIndex: 0,
           downstreamBlockedCount: 1,
@@ -1075,29 +1075,29 @@ export class WorkflowOrchestratorEngine {
       const systemPrompt = [
         cap.sovereignSoul,
         constitution.markdown
-          ? `Engineering Constitution:\n${constitution.markdown}`
+          ? `工程宪法：\n${constitution.markdown}`
           : '',
         dddGlossary,
-        topSkills ? `Active SkillsBank Patterns:\n${topSkills}` : '',
+        topSkills ? `当前技能库模式：\n${topSkills}` : '',
       ]
         .filter(Boolean)
         .join('\n\n');
 
       const upstreamLines = this.buildUpstreamSummaryLines(runId, node.id);
       const userPrompt = [
-        `Workflow Goal: ${goalSpec.goal}`,
-        `Node: ${node.code} — ${node.title}`,
-        `Description: ${node.description}`,
-        `Requirements: ${node.requirementRefs.join(', ') || 'General'}`,
-        `Approved requirements (authoritative over upstream summaries): ${JSON.stringify(goalSpec.requirements)}`,
-        `Acceptance criteria: ${JSON.stringify(goalSpec.acceptanceCriteria)}`,
-        `Constraints: ${JSON.stringify(goalSpec.constraints)}`,
-        `Planning rationale: ${node.planningRationale}`,
+        `工作流目标：${goalSpec.goal}`,
+        `节点：${node.code} — ${node.title}`,
+        `说明：${node.description}`,
+        `需求：${node.requirementRefs.join(', ') || 'General'}`,
+        `已批准需求（优先于上游摘要）：${JSON.stringify(goalSpec.requirements)}`,
+        `验收标准：${JSON.stringify(goalSpec.acceptanceCriteria)}`,
+        `约束：${JSON.stringify(goalSpec.constraints)}`,
+        `规划理由：${node.planningRationale}`,
 
-        `Input Contract: ${node.inputContract}`,
-        `Output Contract: ${node.outputContract}`,
+        `输入契约：${node.inputContract}`,
+        `输出契约：${node.outputContract}`,
         ...(upstreamLines.length > 0
-          ? ['Upstream Completed Outputs:', ...upstreamLines]
+          ? ['上游已完成输出：', ...upstreamLines]
           : []),
       ].join('\n');
 

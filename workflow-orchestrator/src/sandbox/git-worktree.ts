@@ -141,7 +141,7 @@ export class GitWorktreeManager implements IGitWorktreeManager {
     if (entries.length === 0) {
       writeFileSync(
         join(repoPath, '.gitkeep'),
-        '# Workflow Orchestrator Workspace\n',
+        '# 工作流编排器工作区\n',
         'utf8',
       );
     }

@@ -142,16 +142,16 @@ export class ExecutionCertifier {
       .join('\n');
 
     const patchExcerpt = diff.patch.trim()
-      ? `\nDiff Excerpt:\n${diff.patch.slice(0, 14_000)}`
+      ? `\n差异片段：\n${diff.patch.slice(0, 14_000)}`
       : '';
     const prompt = [
-      `Goal: ${goalSpec.goal}`,
-      `Acceptance Criteria: ${goalSpec.acceptanceCriteria.map(a => `${a.code}: ${a.label}`).join('; ')}`,
-      `Deterministic Shell Gate (${run.verifyCommand}): PASSED (exit 0)`,
-      succeededTasks ? `Completed Phase Deliverables:\n${succeededTasks}` : '',
-      `Diff Stat: ${diff.summary}`,
-      `Changed Files: ${diff.changedFiles.join(', ') || '(none)'}${patchExcerpt}`,
-      'Evaluate fairly: if Changed Files, Diff Excerpt, and Deterministic Shell Gate satisfy the core Acceptance Criteria for this scoped prototype iteration, return passed=true with score >= 0.75. Respond strictly with valid JSON only: {"passed": boolean, "score": number, "findings": string[]}',
+      `目标：${goalSpec.goal}`,
+      `验收标准：${goalSpec.acceptanceCriteria.map(a => `${a.code}: ${a.label}`).join('; ')}`,
+      `确定性命令门禁（${run.verifyCommand}）：通过（exit 0）`,
+      succeededTasks ? `已完成阶段交付物：\n${succeededTasks}` : '',
+      `差异统计：${diff.summary}`,
+      `改动文件：${diff.changedFiles.join(', ') || '(none)'}${patchExcerpt}`,
+      '请公正评价：如果改动文件、差异片段和确定性命令门禁满足本次限定范围原型迭代的核心验收标准，返回 passed=true 且 score >= 0.75。仅返回有效 JSON：{"passed": boolean, "score": number, "findings": string[]}',
     ]
       .filter(Boolean)
       .join('\n');
@@ -173,7 +173,7 @@ export class ExecutionCertifier {
       permissionTier: run.permissionTier,
       cwd: run.worktreePath,
       systemPrompt:
-        'You are an independent QA Auditor. Grade the Diff Excerpt and Changed Files strictly against Acceptance Criteria (use read_file/list_dir only if the diff excerpt is insufficient). Respond concisely with ONLY valid JSON: {"passed": boolean, "score": number, "findings": string[]}.',
+        '你是独立质量审校者。严格依据验收标准评估差异片段与改动文件；仅在差异片段不足时使用 read_file/list_dir。仅简洁返回有效 JSON：{"passed": boolean, "score": number, "findings": string[]}。',
       userPrompt: prompt,
       fileScope: [],
       readOnly: true,
