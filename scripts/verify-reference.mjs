@@ -10,8 +10,13 @@ for (const [file, fix] of Object.entries(localFixes)) {
   assert.ok(file in manifest.files, `${file}: local fix must name an existing reference file`);
   assert.ok(fix.reason && /^[a-f0-9]{64}$/.test(fix.sha256), `${file}: local fix needs a reason and exact SHA-256`);
 }
+const additions = manifest.localAdditions ?? {};
+for (const [file, entry] of Object.entries(additions)) {
+  assert.ok(!(file in manifest.files) && manifest.subsystems.some(dir => file.startsWith(`${dir}/`)), `${file}: invalid addition`);
+  assert.ok(entry.reason && /^[a-f0-9]{64}$/.test(entry.sha256), `${file}: addition needs reason and exact SHA-256`);
+}
 const failures = [];
-for (const [file, expected] of Object.entries(manifest.files)) {
+for (const [file, expected] of Object.entries({...manifest.files, ...Object.fromEntries(Object.entries(additions).map(([file, entry]) => [file, entry.sha256]))})) {
   try {
     const actual = createHash('sha256').update(readFileSync(resolve(root, file))).digest('hex');
     if (actual !== (localFixes[file]?.sha256 ?? expected)) {
@@ -27,10 +32,10 @@ function walk(directory) {
     if (entry.isDirectory()) walk(path);
     else if (/\.(ts|tsx|mjs|css|html)$/.test(entry.name)) {
       const file = relative(root, path).replaceAll('\\', '/');
-      if (!(file in manifest.files)) failures.push(`${file}: extra source file not present in reference`);
+      if (!(file in manifest.files) && !(file in additions)) failures.push(`${file}: extra source file not present in reference`);
     }
   }
 }
 for (const directory of manifest.subsystems) walk(resolve(root, directory));
 assert.deepEqual(failures, [], failures.join('\n'));
-console.log(`PASS: ${Object.keys(manifest.files).length} reference files checked against ${manifest.commit}, with ${Object.keys(localFixes).length} documented local fixes; no extra subsystem source files.`);
+console.log(`PASS: ${Object.keys(manifest.files).length} reference files checked against ${manifest.commit}, with ${Object.keys(localFixes).length} documented local fixes; ${Object.keys(additions).length} explicitly hashed additions; no unregistered subsystem source files.`);

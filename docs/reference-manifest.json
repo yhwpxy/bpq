@@ -179,12 +179,12 @@
       "reason": "Type the existing persisted humanDecision link on an issue; no JSON schema relaxation."
     },
     "workflow-orchestrator/renderer/src/App.tsx": {
-      "sha256": "492caddd0b331eef0b87251634fb25cd985b0d25a2cb68237430cb854a691e36",
-      "reason": "A/C 接入完整流程跳转，B 复用现有 SSE 刷新计数；五主视图及顺序不变。"
+      "sha256": "293b1ed7ac5b61b3d8f27c9340e3c66171f5a233323e6b0a2f6012acd7789f0b",
+      "reason": "新增与五主视图平级的独立调试页面及直接访问入口，保留原有导航顺序。"
     },
     "workflow-orchestrator/renderer/src/views/WorkflowsView.tsx": {
-      "sha256": "25cade89116de7ab5c5f665c3a87757cf74ea2a48e41edfe1862aa8caec9a23a",
-      "reason": "A/C 独立调试入口、目标工程、Markdown/JSON 上传、内联导入错误；复用工作流生命周期。"
+      "sha256": "ecf2d4a864c743ef57fc005e7615d677af00577175407ed255a5ee9c75f7afd4",
+      "reason": "将独立调试按钮改为前往独立页面，保留总览及原导入功能。"
     },
     "workflow-orchestrator/src/core/spec-parser.ts": {
       "sha256": "c89853cb0c908236d6f1be3535fd8b3f9844a510b592fe89518d9246d3e649ac",
@@ -209,6 +209,12 @@
     "workflow-orchestrator/verify/planner-and-validator.verify.ts": {
       "sha256": "2b36a6824c24fb193cc65f5c23e28d25b3dc8e8e825b2db290d1c0e758d034b7",
       "reason": "A/D 新增真实 PRD/PM JSON 导入保真、非法输入、纯文本与可落地方案导出回归；保留全部旧断言。"
+    }
+  },
+  "localAdditions": {
+    "workflow-orchestrator/renderer/src/views/IndependentDebugView.tsx": {
+      "sha256": "bb8c19bb48751d59258e83a3fc35b7b86a072165c4c7e1917619fdb24367bd8f",
+      "reason": "用户明确要求独立第二部分视图；复用现有 API、TwinGraphCanvas 与工作流持久化。"
     }
   }
 }

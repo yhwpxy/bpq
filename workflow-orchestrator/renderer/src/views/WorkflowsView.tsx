@@ -43,6 +43,7 @@ interface WorkflowsViewProps {
   readonly selectedWorkflowId: string | null;
   readonly onSelectWorkflow: (workflowId: string) => void;
   readonly onRefreshBootstrap: () => Promise<void>;
+  readonly onOpenIndependent: () => void;
   readonly onOpenRequirements: () => void;
   readonly onStartedRun: (runId: string) => void;
 }
@@ -86,6 +87,7 @@ export function WorkflowsView(props: WorkflowsViewProps): ReactElement {
     onRefreshBootstrap,
     onStartedRun,
     onOpenRequirements,
+    onOpenIndependent,
   } = props;
 
   const [detail, setDetail] = useState<WorkflowDetailSnapshot | null>(null);
@@ -96,7 +98,6 @@ export function WorkflowsView(props: WorkflowsViewProps): ReactElement {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   // Import Design Spec Modal & SE Workflow Customization
-  const [path, setPath] = useState<'full' | 'debug'>('full');
   const [importWorkspaceId, setImportWorkspaceId] = useState('');
   const [showImport, setShowImport] = useState(false);
   const [selectedPresetId, setSelectedPresetId] = useState(
@@ -443,16 +444,14 @@ export function WorkflowsView(props: WorkflowsViewProps): ReactElement {
       <section className="card" style={{margin: '10px 18px', padding: '12px 16px'}}>
         <div className="hama-row">
           <div className="hama-actions">
-            <button className={`btn ${path === 'full' ? 'btn-primary' : ''}`} onClick={() => setPath('full')}>
+            <button className="btn btn-primary" onClick={() => setSubTab('graph')}>
               {tr(lang, '完整流程', 'Full workflow')}</button>
-            <button className={`btn ${path === 'debug' ? 'btn-primary' : ''}`} onClick={() => {setPath('debug'); setShowImport(true);}}>
+            <button className="btn" onClick={onOpenIndependent}>
               {tr(lang, '独立调试第二部分', 'Debug orchestration independently')}</button>
           </div>
           <button className="btn" onClick={onOpenRequirements}>{tr(lang, '前往需求工程与设计', 'Open requirements & design')}</button>
         </div>
-        <p style={{margin: '8px 0 0'}}>{path === 'full'
-          ? tr(lang, '总览：需求 → 软件设计 → PM 编排 → 校验 / 试运行 → 锁版 → 实时执行。下方列表可继续任何来源的工作流。', 'Overview: Requirements → Design → PM planning → Validation / Trial → Lock → Live execution. Continue any workflow below.')
-          : tr(lang, '直接输入规格即可编排，无需运行需求工程。产物已进入工作流列表，可切回完整流程继续执行。', 'Plan directly from a specification. Results join the workflow list and can continue in the full workflow.')}</p>
+        <p style={{margin: '8px 0 0'}}>{tr(lang, '总览：需求 → 软件设计 → PM 编排 → 校验 / 试运行 → 锁版 → 实时执行。下方列表可继续任何来源的工作流。', 'Overview: Requirements → Design → PM planning → Validation / Trial → Lock → Live execution. Continue any workflow below.')}</p>
       </section>
       {/* Top Design Studio Bar */}
       <div

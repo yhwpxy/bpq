@@ -13,14 +13,15 @@ import {formatRunStatus, tr, type UiLang} from './i18n';
 import {CapabilitiesView} from './views/CapabilitiesView';
 import {RequirementsView} from './views/RequirementsView';
 import {RunsAuditView} from './views/RunsAuditView';
+import {IndependentDebugView} from './views/IndependentDebugView';
 import {WorkflowsView} from './views/WorkflowsView';
 import {WorkstationView} from './views/WorkstationView';
 
-type TopSection = 'design' | 'requirements' | 'live' | 'capabilities' | 'audit';
+type TopSection = 'design' | 'requirements' | 'live' | 'capabilities' | 'audit' | 'independent-debug';
 
 export function App(): ReactElement {
   const [lang, setLang] = useState<UiLang>('ZH');
-  const [section, setSection] = useState<TopSection>('design');
+  const [section, setSection] = useState<TopSection>(window.location.hash === '#independent-debug' ? 'independent-debug' : 'design');
   const [snapshot, setSnapshot] = useState<BootstrapSnapshot | null>(null);
   const [selectedWorkflowId, setSelectedWorkflowId] = useState<string | null>(
     null,
@@ -77,11 +78,19 @@ export function App(): ReactElement {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (section === 'independent-debug') url.hash = 'independent-debug';
+    else if (url.hash === '#independent-debug') url.hash = '';
+    window.history.replaceState(null, '', url);
+  }, [section]);
+
   const isWin = (window.workflowOrchestrator?.platform ?? navigator.platform)
     .toLowerCase()
     .includes('win');
 
   const quickCommands = [
+    {label: tr(lang, '切换到 · 独立调试第二部分', 'Go to · Independent Debug'), run: () => setSection('independent-debug')},
     {label: tr(lang, '切换到 · 需求工程', 'Go to · Requirements'), run: () => setSection('requirements')},
     {
       label: tr(lang, '切换到 · 编排设计台', 'Go to · Design Studio'),
@@ -171,6 +180,10 @@ export function App(): ReactElement {
               <HistoryIcon size={14} />{' '}
               {tr(lang, '版本与日志审计', 'Versions & Audit')}
             </button>
+            <button type="button" className={`nav-pill ${section === 'independent-debug' ? 'active' : ''}`}
+              onClick={() => setSection('independent-debug')}>
+              <FlowIcon size={14} /> {tr(lang, '独立调试第二部分', 'Independent Debug')}
+            </button>
           </nav>
         </div>
 
@@ -236,6 +249,11 @@ export function App(): ReactElement {
               setSection('design');
             }}
           />
+        ) : section === 'independent-debug' ? (
+          <IndependentDebugView lang={lang} workspaces={snapshot.workspaces} presets={snapshot.designSpecPresets}
+            workflows={snapshot.workflows} selectedWorkflowId={selectedWorkflowId} onSelectWorkflow={setSelectedWorkflowId}
+            onRefresh={loadBootstrap} onOpenFull={() => setSection('design')}
+            onStartedRun={runId => {setSelectedRunId(runId); setSection('live');}} />
         ) : section === 'design' ? (
           <WorkflowsView
             lang={lang}
@@ -247,6 +265,7 @@ export function App(): ReactElement {
             selectedWorkflowId={selectedWorkflowId}
             onSelectWorkflow={setSelectedWorkflowId}
             onRefreshBootstrap={loadBootstrap}
+            onOpenIndependent={() => setSection('independent-debug')}
             onOpenRequirements={() => setSection('requirements')}
             onStartedRun={runId => {
               setSelectedRunId(runId);
