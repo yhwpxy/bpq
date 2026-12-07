@@ -19,7 +19,7 @@ import {
   computeRewindSet,
   spliceGhostNode,
 } from '../core/twin-graph.ts';
-import type {ICapabilityHub} from '../adapters/contracts.ts';
+import type {CapabilityInvocationRequest, ICapabilityHub} from '../adapters/contracts.ts';
 import type {IGitWorktreeManager} from '../sandbox/contracts.ts';
 import type {
   ProposeGhostNodeRequest,
@@ -1107,7 +1107,7 @@ export class WorkflowOrchestratorEngine {
         content: userPrompt,
       });
 
-      const result = await this.hub.invokeCapability({
+      const request: CapabilityInvocationRequest = {
         sessionId: session.id,
         runId,
         nodeId: node.id,
@@ -1136,7 +1136,36 @@ export class WorkflowOrchestratorEngine {
             {sessionId: session.id, role, content},
           );
         },
-      });
+      };
+      let result = await this.hub.invokeCapability(request);
+      // 仅对原生执行者缺少交付文件重试一次，沿用当前会话和取消信号。
+      if (cap.transport === 'native-api' &&
+          result.outcome === 'task_failure' &&
+          result.errorMessage === '模型未写入任务交付文件，请重试此节点。' &&
+          !signal.aborted && this.store.getRun(runId).status !== 'paused') {
+        const correction = '上次未落盘，本轮必须调用 write_file。自动重试 1/1。';
+        this.store.appendSessionMessage({
+          sessionId: session.id,
+          role: 'user',
+          content: correction,
+        });
+        this.broadcast(
+          'session.chunk',
+          {workflowId: run.workflowId, runId, nodeId: node.id},
+          {sessionId: session.id, role: 'user', content: correction},
+        );
+        const retried = await this.hub.invokeCapability({
+          ...request,
+          userPrompt: `${userPrompt}\n${correction}`,
+        });
+        result = {
+          ...retried,
+          inputTokens: result.inputTokens + retried.inputTokens,
+          cachedTokens: result.cachedTokens + retried.cachedTokens,
+          outputTokens: result.outputTokens + retried.outputTokens,
+          durationSec: result.durationSec + retried.durationSec,
+        };
+      }
 
       if (signal.aborted || this.store.getRun(runId).status === 'paused') {
         this.store.finishSession(session.id, 'failed');

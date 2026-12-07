@@ -637,7 +637,7 @@ test('a hanging real HTTP transport is aborted and releases the model slot', asy
 });
 
 
-test('native workers can inspect six turns then write; summary without files is a failure', async () => {
+test('native workers can inspect six turns then write; text without tool writes is saved explicitly', async () => {
   const temporary = mkdtempDisposableSync(join(tmpdir(), 'native-write-budget-'));
   let calls = 0;
   let summaryOnly = false;
@@ -669,8 +669,11 @@ test('native workers can inspect six turns then write; summary without files is 
     assert.equal(readFileSync(join(temporary.path, 'deliverable.js'), 'utf8'), 'export const done = true;\n');
     assert.equal(calls, 8);
     summaryOnly = true;
-    const empty = await runtime.hub.invokeCapability(invocation);
-    assert.equal(empty.outcome, 'task_failure');
-    assert.match(empty.errorMessage, /未写入任务交付文件/);
+    const fallback = await runtime.hub.invokeCapability(invocation);
+    assert.equal(fallback.outcome, 'completed');
+    assert.deepEqual(fallback.modifiedFiles, ['deliverable.js']);
+    assert.match(fallback.finalText, /已由适配器确定性落盘保底/);
+    assert.equal(readFileSync(join(temporary.path, 'deliverable.js'), 'utf8'), 'Finished inspecting; no further actions.');
+    assert.equal(calls, 11);
   } finally {await runtime.stop(); fake.closeAllConnections(); await new Promise<void>(resolve => fake.close(() => resolve())); temporary.remove();}
 });

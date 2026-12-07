@@ -159,16 +159,16 @@
       "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。"
     },
     "requirements-engineering/verify/hama.test.ts": {
-      "sha256": "cec140d23c995bcb4adf5ff7c6c89c8ce1afa3aa1b3240a9d5d7ebdc4c43030a",
-      "reason": "真实执行发现六轮工具预算在勘察后过早收尾且无文件仍成功；保留有界预算并增加写入机会，传递批准需求/AC全文，不以未写文件的总结算交付。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+      "sha256": "3526c77c6fde514ab2a69633648203cce7e03d7838170fe7f84e350d2c47e922",
+      "reason": "保留既有需求工程、门禁及工具预算测试；将纯文本必须失败的旧断言替换为当前要求的有界纠正后保底落盘，检查精确文件内容、modifiedFiles 与透明记录。"
     },
     "workflow-orchestrator/src/adapters/contracts.ts": {
       "sha256": "182ce50add276523de42beefc428680835d27bfdc6ea966a45813c8edcfebc1e",
       "reason": "新增可选的内部 JSON 输出请求选项，不修改公开 HTTP API。"
     },
     "workflow-orchestrator/src/adapters/native-api.ts": {
-      "sha256": "ef64a01d0b9ae970b4e0edbc5b4707302db90041c7ea33c1ab0c780df6a96708",
-      "reason": "真实执行发现六轮工具预算在勘察后过早收尾且无文件仍成功；保留有界预算并增加写入机会，传递批准需求/AC全文，不以未写文件的总结算交付。 提高真实写文件响应预算并明确参数JSON截断错误。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+      "sha256": "d04e33061b7ec06b9acb1b329e0ec8bfc5a06e392675939731c2aae5c6a24af4",
+      "reason": "保留既有工具预算、中文文案及离线行为；首轮强制写入、无工具回合有界纠正、参数与路径纠错；模型有文本但未写文件时在 fileScope 内确定性落盘并明确记录适配器行为，仍须通过后续门禁。"
     },
     "requirements-engineering/src/service.ts": {
       "sha256": "8bf7d1ed07b84556e55559c038bbf62573138e7410f186ed5f81d31a327746f6",
@@ -235,8 +235,8 @@
       "reason": "真实 DeepSeek 设计暴露证据 ID 与模块归属错误；复用校验器证据集合给模型，有限自动纠错且保留严格校验，增加纠正后成功回归。"
     },
     "workflow-orchestrator/src/engines/orchestrator.ts": {
-      "sha256": "ce21fad8edeefd2b707d6a14648c496a130ebbbaef3541b3b969bbced5f3431b",
-      "reason": "真实执行发现六轮工具预算在勘察后过早收尾且无文件仍成功；保留有界预算并增加写入机会，传递批准需求/AC全文，不以未写文件的总结算交付。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+      "sha256": "caa1230167fc7e47cd15398297953dad1789c201202366e9937007c403c86347",
+      "reason": "保留批准需求、验收标准和中文提示；仅对原生执行节点缺少交付文件自动重试一次，记录纠正提示并累计用量，沿用取消信号且不修改人工门禁与暂停恢复语义。"
     },
     "requirements-engineering/src/demo.ts": {
       "sha256": "a898ccffb67d0d1a024631ca4b74d80037e5ddb317da169564c115f434239314",
@@ -380,6 +380,10 @@
     }
   },
   "localAdditions": {
+    "workflow-orchestrator/verify/native-api-deliverable.verify.ts": {
+      "sha256": "4f61bd367f9a597483b57a317d57c767b107dbe0333fd6d99791180f0676a576",
+      "reason": "通过真实本地 HTTP 工具循环验证纯文本保底、reasoning、JSON/路径纠错、取消与范围约束、离线和只读行为，以及独立第二部分整图完成和有界自动重试；由现有 verify:gates 自动发现并纳入 check。"
+    },
     "workflow-orchestrator/renderer/src/views/IndependentDebugView.tsx": {
       "sha256": "2e7d57c09927a95750d10d2e98273c84454ef25104ab09a5664b140d2fbd5b65",
       "reason": "用户明确要求独立第二部分视图；复用现有 API、TwinGraphCanvas 与工作流持久化。；补齐中文本地化展示。"

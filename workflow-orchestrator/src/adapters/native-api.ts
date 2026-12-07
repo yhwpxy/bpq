@@ -9,7 +9,7 @@ import {execFileSync} from 'node:child_process';
 import {mkdirSync, readdirSync, readFileSync, writeFileSync} from 'node:fs';
 import http from 'node:http';
 import https from 'node:https';
-import {dirname} from 'node:path';
+import {dirname, extname, matchesGlob, relative} from 'node:path';
 import tls from 'node:tls';
 import {gunzipSync, inflateSync} from 'node:zlib';
 import type {IGitWorktreeManager} from '../sandbox/contracts.ts';
@@ -530,6 +530,16 @@ const TOOLS_OPENAI = [
   },
 ];
 
+function defaultDeliverablePath(req: CapabilityInvocationRequest): string {
+  const scope = req.fileScope[0];
+  // 编排模板也会分配 src/index.ts 这样的单文件范围，不能将它当目录。
+  if (scope && !/[?*[\]{}]/.test(scope) && extname(scope)) return scope;
+  const scopeHint =
+    req.fileScope[0]?.replace(/\*+$/, '').replace(/\/+$/, '') ||
+    '.orchestrator-artifacts';
+  return `${scopeHint}/${req.nodeCode.toLowerCase().replace(/[^a-z0-9._-]+/g, '-')}.deliverable.md`;
+}
+
 function runWorktreeTool(
   req: CapabilityInvocationRequest,
   worktrees: IGitWorktreeManager,
@@ -557,7 +567,7 @@ function runWorktreeTool(
       }
       const rel = String(args['path'] ?? '').trim();
       if (!rel) {
-        return '缺少路径';
+        throw new Error('缺少路径');
       }
       const content = String(args['content'] ?? '');
       const safe = worktrees.resolveInside(req.cwd, rel);
@@ -570,7 +580,10 @@ function runWorktreeTool(
     }
     return `未知工具 ${name}`;
   } catch (err) {
-    return err instanceof Error ? err.message : String(err);
+    const message = err instanceof Error ? err.message : String(err);
+    return name === 'write_file'
+      ? `${message}\n推荐路径：${defaultDeliverablePath(req)}。请用该相对路径重新调用 write_file。`
+      : message;
   }
 }
 
@@ -702,7 +715,7 @@ export async function runNativeApiCapability(
         ? '执行模式：只读评估者。仅在需要时通过 read_file/list_dir 检查隔离工作目录文件（不得检查 .git），然后严格返回有效 JSON。'
         : [
             '执行模式：Git 隔离工作目录执行者。',
-            '- 使用 write_file 将实际代码或文档写入磁盘，不要只在聊天中回答；仅在需要时使用 list_dir/read_file，不得检查 .git。',
+            '- 第一步必须调用 write_file 写入交付文件，纯文本回答不算完成；仅在需要时使用 list_dir/read_file，不得检查 .git。',
             '- 保持文件职责集中、内容完整。批量读取独立文件，然后在结束前写入所需实现；不要将全部预算用于检查文件。',
             req.fileScope.length > 0
               ? `- 所有写入必须严格限定在分配的 fileScope 内：${req.fileScope.join(', ')}.`
@@ -720,7 +733,7 @@ export async function runNativeApiCapability(
             req.fileScope.length > 0
               ? `分配的 fileScope：${req.fileScope.join(', ')}`
               : '',
-            '必须操作：结束前，在隔离工作目录内调用 write_file，创建实际交付文件。',
+            `第一步必须调用 write_file 写入交付文件，纯文本回答不算完成。可写入路径：${defaultDeliverablePath(req)}`,
           ]
             .filter(Boolean)
             .join('\n');
@@ -745,13 +758,16 @@ export async function runNativeApiCapability(
         lowerEffectiveModel.includes('dsv4') ||
         lowerEffectiveModel.includes('flash');
       let lastAssistantText = '';
+      let consecutiveNoTools = 0;
+      const requiresFile = !req.readOnly && !req.textOnly;
 
       const maxTurns = req.textOnly ? 1 : 12;
       for (let turn = 0; turn < maxTurns; turn += 1) {
         if (!req.textOnly && turn === maxTurns - 3 && !req.readOnly) {
           messages.push({role: 'user', content: '还剩两轮工具调用。请立即使用 write_file 写入所需交付物；只有计划而没有文件不算完成。'});
         }
-        if (!req.textOnly && turn === maxTurns - 1) {
+        if (!req.textOnly && turn === maxTurns - 1 &&
+            (!requiresFile || modifiedFiles.length > 0)) {
           messages.push({
             role: 'user',
             content:
@@ -771,10 +787,17 @@ export async function runNativeApiCapability(
         } else if (useLowReasoning) {
           requestBody['reasoning_effort'] = 'low';
         }
-        if (turn < maxTurns - 1 && !req.textOnly) {
+        if (!req.textOnly &&
+            (turn < maxTurns - 1 || (requiresFile && modifiedFiles.length === 0))) {
           requestBody['tools'] = req.readOnly
             ? TOOLS_OPENAI.slice(0, 2)
             : TOOLS_OPENAI;
+          if (requiresFile && turn === 0) {
+            requestBody['tool_choice'] = {
+              type: 'function',
+              function: {name: 'write_file'},
+            };
+          }
         }
 
         const resp = await postJsonWithOptionalProxy(
@@ -860,8 +883,21 @@ export async function runNativeApiCapability(
         }
 
         if (toolCalls.length === 0) {
+          if (requiresFile && modifiedFiles.length === 0) {
+            consecutiveNoTools += 1;
+            messages.push({
+              role: 'assistant',
+              content: text || null,
+              ...(reasoning ? {reasoning_content: reasoning} : {}),
+            });
+            const correction = `你尚未调用 write_file 成功写入任何文件。请立即调用 write_file 写入交付文件；只输出计划不算完成。可写入路径：${defaultDeliverablePath(req)}`;
+            messages.push({role: 'user', content: correction});
+            emitChunk?.('system', correction, 'native-api');
+            if (consecutiveNoTools < 3) continue;
+          }
           break;
         }
+        consecutiveNoTools = 0;
 
         const assistantHistory: Record<string, unknown> = {
           role: 'assistant',
@@ -883,7 +919,7 @@ export async function runNativeApiCapability(
               unknown
             >;
           } catch {
-            const out = '工具参数无效：JSON 不完整或格式错误。请提交包含 path 和 content 的有效 JSON，必要时缩短或拆分文件。';
+            const out = `工具参数无效：JSON 不完整或格式错误。请提交包含 path 和 content 的有效 JSON，必要时缩短或拆分文件。最简单的合法调用示例：write_file(${JSON.stringify({path: defaultDeliverablePath(req), content: '实际交付内容'})})`;
             req.onChunk?.('tool', out, tName);
             messages.push({role: 'tool', tool_call_id: String(tc['id'] ?? ''), content: out});
             continue;
@@ -905,7 +941,31 @@ export async function runNativeApiCapability(
       }
 
       if (!req.readOnly && !req.textOnly && modifiedFiles.length === 0) {
-        throw new Error('模型未写入任务交付文件，请重试此节点。');
+        const content = finalText.trim() ? finalText : lastAssistantText;
+        if (!content.trim()) {
+          throw new Error('模型未写入任务交付文件，请重试此节点。');
+        }
+        requestSignal.throwIfAborted();
+        const relTarget = defaultDeliverablePath(req);
+        const absTarget = worktrees.resolveInside(req.cwd, relTarget);
+        // 同时核对真实路径与分配范围，防止符号链接将保底文件导向其他节点。
+        const actualRelative = relative(
+          worktrees.resolveInside(req.cwd, '.'),
+          absTarget,
+        ).replaceAll('\\', '/');
+        if (req.fileScope.length > 0 && !req.fileScope.some(scope =>
+          matchesGlob(actualRelative, scope) ||
+          (!extname(scope) && !/[?*[\]{}]/.test(scope) &&
+            actualRelative.startsWith(`${scope.replace(/\/+$/, '')}/`)),
+        )) {
+          throw new Error(`保底交付路径超出 fileScope：${relTarget}`);
+        }
+        mkdirSync(dirname(absTarget), {recursive: true});
+        writeFileSync(absTarget, content, 'utf8');
+        modifiedFiles.push(relTarget);
+        const notice = `模型未调用 write_file，已由适配器确定性落盘保底：${relTarget}（没有成功的模型写入；文件内容来自模型文本，仍需通过后续验收）。`;
+        finalText = `${notice}\n${content}`;
+        emitChunk?.('system', notice, 'native-api');
       }
 
       return {
