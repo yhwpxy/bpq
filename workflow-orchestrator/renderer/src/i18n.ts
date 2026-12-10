@@ -69,6 +69,8 @@ export function formatExecutorKind(lang: UiLang, kind: string): string {
   switch (kind) {
     case 'agent':
       return tr(lang, '智能体', 'Agent');
+    case 'agent-coder':
+      return tr(lang, '编码智能体 (agent-coder)', 'Coding Agent (agent-coder)');
     case 'tool':
       return tr(lang, '工具', 'Tool');
     case 'human':

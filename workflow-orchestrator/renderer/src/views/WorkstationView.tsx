@@ -28,6 +28,7 @@ import {
   ShieldCheckIcon,
 } from '../components/Icons';
 import {TwinGraphCanvas} from '../components/TwinGraphCanvas';
+import {ProductPanel} from '../components/ProductPanel';
 import {
   formatExecutorKind,
   formatNodeStatus,
@@ -400,6 +401,7 @@ export function WorkstationView(props: WorkstationViewProps): ReactElement {
     null,
   );
   const [showGhostModal, setShowGhostModal] = useState(false);
+  const [showProduct, setShowProduct] = useState(false);
   const [ghostTitle, setGhostTitle] = useState('');
   const [ghostDesc, setGhostDesc] = useState('');
   const [busy, setBusy] = useState(false);
@@ -423,6 +425,10 @@ export function WorkstationView(props: WorkstationViewProps): ReactElement {
       setErrorMsg(err instanceof Error ? err.message : String(err));
     }
   }, []);
+
+  useEffect(() => {
+    setShowProduct(false);
+  }, [activeRunId]);
 
   useEffect(() => {
     if (activeRunId) {
@@ -679,6 +685,18 @@ export function WorkstationView(props: WorkstationViewProps): ReactElement {
         </div>
 
         <div style={{display: 'flex', alignItems: 'center', gap: 8}}>
+          {run.status === 'succeeded' && (
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={run.id !== activeRunId}
+              aria-expanded={showProduct}
+              aria-controls="workstation-product-panel"
+              onClick={() => setShowProduct(true)}
+            >
+              {tr(lang, '查看产物', 'View Product')}
+            </button>
+          )}
           {run.status === 'running' ? (
             <button
               type="button"
@@ -865,6 +883,19 @@ export function WorkstationView(props: WorkstationViewProps): ReactElement {
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {showProduct && run.id === activeRunId && (
+        <div id="workstation-product-panel" style={{padding: 16, maxHeight: '65vh', overflowY: 'auto', flexShrink: 0}}>
+          <ProductPanel
+            runId={run.id}
+            fetchManifest={orchApi.getRunProductManifest}
+            fetchTree={orchApi.getRunProductTree}
+            fetchFile={orchApi.getRunProductFile}
+            downloadZip={orchApi.downloadRunProductZip}
+            onClose={() => setShowProduct(false)}
+          />
         </div>
       )}
 

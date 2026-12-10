@@ -7,6 +7,7 @@ import type {GenerationRequest} from '../../../../software-design/src/design-sch
 import type {DesignRevision, ReviewRequest} from '../../../../software-design/src/reviews.ts';
 import type {DesignPmInput} from '../../../../software-design/src/pm-input.ts';
 import type {DesignHandoffReceipt} from '../../../../software-design/src/handoff.ts';
+import type {ProductPanelManifest, ProductPanelTreeNode} from '../components/ProductPanel';
 import type {
   BootstrapSnapshot,
   ConfirmVersionRequest,
@@ -59,6 +60,37 @@ export interface DoctorReportDto {
   readonly checkedAt: string;
 }
 
+export interface AgentEngineHealthDto {
+  available: boolean;
+  command: string;
+  executable: string;
+  version?: string;
+  reason?: string;
+  checkedAt: string;
+  config: {
+    concurrency: number;
+    timeoutMs: number;
+    rolesDir: string;
+    model?: string;
+    preflightEnabled: boolean;
+  };
+}
+
+export interface ProductListEntryDto {
+  workflowId: string;
+  workflowCode?: string;
+  workflowTitle: string;
+  runId: string;
+  versionNumber: number;
+  generatedAt: string;
+  fileCount: number;
+  totalBytes: number;
+  acPassed: number;
+  acTotal: number;
+  readmePath: string | null;
+  startCommand: string | null;
+}
+
 function getBridgeConfig(): {
   readonly apiBaseUrl: string;
   readonly sessionToken: string;
@@ -91,7 +123,11 @@ function getBridgeConfig(): {
 
 async function apiFetch<T>(
   path: string,
-  options?: {readonly method?: 'GET' | 'POST'; readonly body?: unknown},
+  options?: {
+    readonly method?: 'GET' | 'POST';
+    readonly body?: unknown;
+    readonly responseType?: 'json' | 'response';
+  },
 ): Promise<T> {
   const cfg = getBridgeConfig();
   const res = await fetch(`${cfg.apiBaseUrl}${path}`, {
@@ -103,6 +139,9 @@ async function apiFetch<T>(
     body:
       options?.body !== undefined ? JSON.stringify(options.body) : undefined,
   });
+  if (res.ok && options?.responseType === 'response') {
+    return res as T;
+  }
   const json = (await res.json()) as Record<string, unknown>;
   if (!res.ok) {
     const msg =
@@ -203,6 +242,59 @@ export const orchApi = {
 
   getRunDetail: (runId: string) =>
     apiFetch<RunDetailSnapshot>(`/api/runs/${runId}`),
+
+  getAgentEngineHealth: () =>
+    apiFetch<AgentEngineHealthDto>('/api/agent-engine/health'),
+
+  getRunProductManifest: (runId: string) =>
+    apiFetch<ProductPanelManifest>(`/api/runs/${encodeURIComponent(runId)}/product/manifest`),
+
+  getRunProductTree: (runId: string) =>
+    apiFetch<{
+      runId: string;
+      workflowId: string;
+      totalFiles: number;
+      totalBytes: number;
+      tree: ProductPanelTreeNode[];
+    }>(`/api/runs/${encodeURIComponent(runId)}/product/tree`),
+
+  getRunProductFile: (runId: string, filePath: string) =>
+    apiFetch<{path: string; size: number; content: string; encoding: 'utf8'}>(
+      `/api/runs/${encodeURIComponent(runId)}/product/file?path=${encodeURIComponent(filePath)}`,
+    ),
+
+  downloadRunProductZip: async (runId: string): Promise<void> => {
+    const response = await apiFetch<Response>(
+      `/api/runs/${encodeURIComponent(runId)}/product/zip`,
+      {responseType: 'response'},
+    );
+    const disposition = response.headers.get('Content-Disposition') ?? '';
+    const encodedName = disposition.match(/filename\*\s*=\s*UTF-8''([^;]+)/i)?.[1];
+    const plainName = disposition.match(/filename\s*=\s*(?:"([^"]+)"|([^;\s]+))/i);
+    let filename = plainName?.[1] ?? plainName?.[2] ?? `product-${runId}.zip`;
+    if (encodedName) {
+      try {
+        filename = decodeURIComponent(encodedName.trim());
+      } catch {
+        // 无效的扩展文件名使用普通文件名。
+      }
+    }
+    const url = URL.createObjectURL(await response.blob());
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    try {
+      link.click();
+    } finally {
+      link.remove();
+      // 给浏览器读取下载 URL 的时间，再释放 Blob。
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+  },
+
+  listProducts: () =>
+    apiFetch<{products: ProductListEntryDto[]}>('/api/products'),
 
   pauseRun: (runId: string) =>
     apiFetch<RunDetailSnapshot>(`/api/runs/${runId}/pause`, {

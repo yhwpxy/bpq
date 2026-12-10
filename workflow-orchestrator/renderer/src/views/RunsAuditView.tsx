@@ -7,8 +7,9 @@ import type {
   WorkflowRunRecord,
   WorkflowVersionSnapshot,
 } from '../../../src/shared/types';
-import {orchApi} from '../api/client';
+import {orchApi, type ProductListEntryDto} from '../api/client';
 import {HistoryIcon, SearchIcon} from '../components/Icons';
+import {ProductPanel} from '../components/ProductPanel';
 import {formatRunStatus, tr, type UiLang} from '../i18n';
 
 interface RunsAuditViewProps {
@@ -100,6 +101,39 @@ export function RunsAuditView(props: RunsAuditViewProps): ReactElement {
   const [query, setQuery] = useState('');
   const [hits, setHits] = useState<readonly EvidenceSearchHit[] | null>(null);
   const [searching, setSearching] = useState(false);
+  const [products, setProducts] = useState<ProductListEntryDto[]>([]);
+  const [productsLoading, setProductsLoading] = useState(true);
+  const [productsError, setProductsError] = useState<string | null>(null);
+  const [productsRefresh, setProductsRefresh] = useState(0);
+  const [productRunId, setProductRunId] = useState<string | null>(null);
+  const [downloadingRunId, setDownloadingRunId] = useState<string | null>(null);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    setProductsLoading(true);
+    setProductsError(null);
+    void orchApi.listProducts().then(result => {
+      if (active) setProducts(result.products);
+    }).catch(error => {
+      if (active) setProductsError(error instanceof Error ? error.message : String(error));
+    }).finally(() => {
+      if (active) setProductsLoading(false);
+    });
+    return () => {active = false;};
+  }, [productsRefresh]);
+
+  const handleProductDownload = async (runId: string): Promise<void> => {
+    setDownloadingRunId(runId);
+    setDownloadError(null);
+    try {
+      await orchApi.downloadRunProductZip(runId);
+    } catch (error) {
+      setDownloadError(error instanceof Error ? error.message : String(error));
+    } finally {
+      setDownloadingRunId(null);
+    }
+  };
 
   const [constMd, setConstMd] = useState(constitution.markdown);
   const [blockedCmds, setBlockedCmds] = useState(
@@ -278,6 +312,61 @@ export function RunsAuditView(props: RunsAuditViewProps): ReactElement {
           </div>
         )}
       </div>
+
+      <section className="card" style={{marginBottom: 16}} aria-label={tr(lang, '历史产物列表', 'Product History')}>
+        <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8}}>
+          <strong style={{fontSize: 13.5}}>{tr(lang, '历史产物列表', 'Product History')}</strong>
+          <button type="button" className="btn btn-sm" disabled={productsLoading} onClick={() => setProductsRefresh(value => value + 1)}>
+            {tr(lang, '刷新产物', 'Refresh Products')}
+          </button>
+        </div>
+        {productsLoading && <p role="status" style={{color: 'var(--text-muted)'}}>{tr(lang, '正在加载历史产物…', 'Loading product history…')}</p>}
+        {productsError && <p role="alert" style={{color: 'var(--red)'}}>{tr(lang, '历史产物加载失败：', 'Failed to load product history: ')}{productsError}</p>}
+        {!productsLoading && !productsError && products.length === 0 && (
+          <p style={{color: 'var(--text-muted)'}}>{tr(lang, '暂无历史产物，运行成功并生成产物后将在此展示。', 'No products yet. Completed runs will appear here once their products are generated.')}</p>
+        )}
+        {downloadError && <p role="alert" style={{color: 'var(--red)'}}>{tr(lang, '下载 ZIP 失败：', 'ZIP download failed: ')}{downloadError}</p>}
+        <div style={{display: 'grid', gap: 8, marginTop: 8}}>
+          {products.map(product => (
+            <article key={product.runId} style={{padding: 12, border: '1px solid var(--border-card)', borderRadius: 6, minWidth: 0, overflowWrap: 'anywhere'}}>
+              <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8}}>
+                <strong>{product.workflowTitle} <span className="tag">{tr(lang, `版本 ${product.versionNumber}`, `Version ${product.versionNumber}`)}</span></strong>
+                <div style={{display: 'flex', gap: 8}}>
+                  <button type="button" className="btn btn-sm btn-primary" aria-expanded={productRunId === product.runId} aria-controls="audit-product-panel" onClick={() => setProductRunId(product.runId)}>
+                    {tr(lang, '查看产物', 'View Product')}
+                  </button>
+                  <button type="button" className="btn btn-sm" disabled={downloadingRunId !== null} onClick={() => void handleProductDownload(product.runId)}>
+                    {downloadingRunId === product.runId ? tr(lang, '正在准备 ZIP…', 'Preparing ZIP…') : tr(lang, '下载 ZIP', 'Download ZIP')}
+                  </button>
+                </div>
+              </div>
+              <div className="mono" style={{fontSize: 12, marginTop: 6}}>Run ID: {product.runId}</div>
+              <div style={{display: 'flex', flexWrap: 'wrap', gap: '6px 16px', color: 'var(--text-muted)', fontSize: 12, marginTop: 6}}>
+                <span>{tr(lang, `文件数：${product.fileCount}`, `Files: ${product.fileCount}`)}</span>
+                <span>{tr(lang, 'AC 通过率：', 'AC pass rate: ')}{product.acTotal > 0 ? `${Math.round(product.acPassed / product.acTotal * 100)}% (${product.acPassed}/${product.acTotal})` : tr(lang, '暂无验收结果', 'No acceptance results')}</span>
+                <span>{tr(lang, '生成时间：', 'Generated: ')}{new Date(product.generatedAt).toLocaleString(lang === 'ZH' ? 'zh-CN' : 'en-US', {hour12: false})}</span>
+              </div>
+              <div style={{marginTop: 6, fontSize: 12}}>
+                {tr(lang, '启动命令：', 'Start command: ')}
+                {product.startCommand ? <code style={{whiteSpace: 'pre-wrap'}}>{product.startCommand}</code> : tr(lang, '未提供，请查看 README。', 'Not provided; see README.')}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {productRunId && (
+        <div id="audit-product-panel" style={{marginBottom: 16}}>
+          <ProductPanel
+            runId={productRunId}
+            fetchManifest={orchApi.getRunProductManifest}
+            fetchTree={orchApi.getRunProductTree}
+            fetchFile={orchApi.getRunProductFile}
+            downloadZip={orchApi.downloadRunProductZip}
+            onClose={() => setProductRunId(null)}
+          />
+        </div>
+      )}
 
       <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16}}>
         {/* Immutable Versions */}
