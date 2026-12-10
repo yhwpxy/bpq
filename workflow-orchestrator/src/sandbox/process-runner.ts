@@ -359,6 +359,7 @@ export class SandboxProcessRunner implements ISandboxProcessRunner {
         env,
         shell: false,
         windowsHide: true,
+        detached: process.platform !== 'win32',
         stdio: ['pipe', 'pipe', 'pipe'],
       });
 
@@ -457,6 +458,7 @@ export class SandboxProcessRunner implements ISandboxProcessRunner {
     cwd: string,
     timeoutMs = DEFAULT_TIMEOUT_MS,
     blockedPatterns: readonly string[] = [],
+    signal?: AbortSignal,
   ): Promise<ProcessRunResult> {
     const rawViolation = findBlockedCommandViolation(commandLine, [
       ...this.globalBlockedPatterns,
@@ -483,6 +485,7 @@ export class SandboxProcessRunner implements ISandboxProcessRunner {
     let totalDurationMs = 0;
 
     for (const seg of segments) {
+      signal?.throwIfAborted();
       const argv = tokenizeCommandArgv(seg);
       if (argv.length === 0) {
         continue;
@@ -510,6 +513,7 @@ export class SandboxProcessRunner implements ISandboxProcessRunner {
               cwd,
               timeoutMs,
               blockedCommandPatterns: blockedPatterns,
+              signal,
             }
           : {
               executable: argv[0]!,
@@ -517,6 +521,7 @@ export class SandboxProcessRunner implements ISandboxProcessRunner {
               cwd,
               timeoutMs,
               blockedCommandPatterns: blockedPatterns,
+              signal,
             },
       );
       if (res.stdout) {

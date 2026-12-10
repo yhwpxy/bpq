@@ -15,6 +15,7 @@ import type {
 } from '../shared/types.ts';
 import type {OrchestratorStore} from '../store/database.ts';
 import {runAcpCapability} from './acp-client.ts';
+import {checkAgentEngineHealth} from './agent-coder.ts';
 import {runCliStreamCapability} from './cli-stream.ts';
 import type {
   CapabilityInvocationRequest,
@@ -27,6 +28,7 @@ import {ResourceSlotBroker} from './resource-broker.ts';
 import {runLocalToolCapability} from './tool-runner.ts';
 
 export * from './acp-client.ts';
+export * from './agent-coder.ts';
 export * from './cli-stream.ts';
 export * from './contracts.ts';
 export * from './native-api.ts';
@@ -57,6 +59,14 @@ export class CapabilityHub implements ICapabilityHub {
   async probeCapability(
     manifest: CapabilityAdapterManifest,
   ): Promise<{readonly ok: boolean; readonly message: string}> {
+    if (manifest.executorKind === 'agent-coder') {
+      const health = await checkAgentEngineHealth();
+      const message = health.available
+        ? `编码智能体已就绪：${health.version}`
+        : health.reason ?? '编码智能体不可用，请检查 ORCH_AGENT_CMD 配置。';
+      this.store.setCapabilityProbe(manifest.id, health.available, message);
+      return {ok: health.available, message};
+    }
     if (
       manifest.transport === 'native-api' ||
       manifest.transport === 'local-tool' ||
@@ -106,6 +116,9 @@ export class CapabilityHub implements ICapabilityHub {
   async invokeCapability(
     req: CapabilityInvocationRequest,
   ): Promise<CapabilityInvocationResult> {
+    if (req.capability.executorKind === 'agent-coder') {
+      throw new Error('编码智能体必须由工作流编排器执行，以应用预算预检、任务提示词与验收重试。');
+    }
     const deadline = new AbortController();
     const timer = setTimeout(() => deadline.abort(new Error('模型调用超时（包含资源等待时间）')), req.timeoutMs ?? 180_000);
     req = {...req, signal: req.signal ? AbortSignal.any([req.signal, deadline.signal]) : deadline.signal};

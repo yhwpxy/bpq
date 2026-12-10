@@ -20,6 +20,7 @@ export const PERMISSION_TIERS: readonly PermissionTier[] = [
 
 const EXECUTOR_KINDS: readonly ExecutorKind[] = [
   'agent',
+  'agent-coder',
   'tool',
   'human',
   'control',

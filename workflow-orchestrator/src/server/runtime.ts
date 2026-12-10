@@ -46,7 +46,7 @@ export async function createOrchestratorRuntime(
   options: OrchestratorRuntimeOptions = {},
 ): Promise<OrchestratorRuntime> {
   const dataDir = resolve(
-    options.dataDir ?? join(process.cwd(), '.orchestrator'),
+    options.dataDir ?? process.env['ORCH_DATA_DIR'] ?? join(process.cwd(), '.orchestrator'),
   );
   mkdirSync(dataDir, {recursive: true});
 

@@ -636,7 +636,8 @@ export function planCustomizableTwinGraph(input: {
     const nodeId = makeNodeId(`p2t${index + 1}`);
     sliceNodeIds.push(nodeId);
     const assignedCap =
-      slice.assignedRole === 'evaluator' ? evalCap : workerCap;
+      slice.executorKind === 'agent-coder' ? 'agent-coder' :
+        slice.assignedRole === 'evaluator' ? evalCap : workerCap;
     nodes.push({
       id: nodeId,
       scopeId,

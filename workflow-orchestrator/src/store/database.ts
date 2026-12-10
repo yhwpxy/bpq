@@ -134,6 +134,8 @@ export class OrchestratorStore {
       {name: 'total_output_tokens', def: 'INTEGER NOT NULL DEFAULT 0'},
     ]);
     ensureCols('node_attempts', [
+      {name: 'gate_passed', def: 'INTEGER'},
+      {name: 'gate_output', def: 'TEXT'},
       {name: 'input_tokens', def: 'INTEGER NOT NULL DEFAULT 0'},
       {name: 'cached_tokens', def: 'INTEGER NOT NULL DEFAULT 0'},
       {name: 'output_tokens', def: 'INTEGER NOT NULL DEFAULT 0'},
@@ -165,7 +167,27 @@ export class OrchestratorStore {
       `INSERT OR IGNORE INTO capabilities (id, manifest_json, enabled, probe_ok, probe_message, probed_at, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?)`,
     );
-    for (const cap of BUILTIN_CAPABILITIES) {
+    const agentCoder: (typeof BUILTIN_CAPABILITIES)[number] = {
+      id: 'agent-coder',
+      label: '编码智能体',
+      executorKind: 'agent-coder',
+      specialty: '在隔离工作目录内运行真实编码命令并验收交付文件',
+      sovereignSoul: '遵守任务契约、文件范围与人工门禁，禁止伪造产物。',
+      transport: 'cli-stream',
+      command: 'claude',
+      baseArgs: ['-p', '--dangerously-skip-permissions'],
+      healthProbeArgs: ['--version'],
+      mcpInjection: 'none',
+      jsonlParser: 'none',
+      permissionFlags: {turbo: [], supervised: [], strict: []},
+      envAllowlist: [],
+      defaultModel: '',
+      supportedRoles: ['lead', 'worker', 'evaluator', 'specialist'],
+      maxConcurrentSlots: 1,
+      enabled: true,
+      builtIn: true,
+    };
+    for (const cap of [...BUILTIN_CAPABILITIES, agentCoder]) {
       const autoReady =
         cap.transport === 'native-api' ||
         cap.transport === 'local-tool' ||
@@ -1230,6 +1252,14 @@ export class OrchestratorStore {
           cached_tokens = excluded.cached_tokens,
           output_tokens = excluded.output_tokens,
           cost_usd = excluded.cost_usd,
+          session_id = CASE WHEN excluded.executor_kind = 'agent-coder'
+            THEN excluded.session_id ELSE node_attempts.session_id END,
+          input_snapshot_json = CASE WHEN excluded.executor_kind = 'agent-coder'
+            THEN excluded.input_snapshot_json ELSE node_attempts.input_snapshot_json END,
+          model = CASE WHEN excluded.executor_kind = 'agent-coder'
+            THEN excluded.model ELSE node_attempts.model END,
+          capability_id = CASE WHEN excluded.executor_kind = 'agent-coder'
+            THEN excluded.capability_id ELSE node_attempts.capability_id END,
           finished_at = excluded.finished_at`,
       )
       .run(
@@ -1255,6 +1285,11 @@ export class OrchestratorStore {
         attempt.startedAt,
         attempt.finishedAt,
       );
+    if (attempt.gatePassed !== undefined || attempt.gateOutput !== undefined) {
+      this.db.prepare('UPDATE node_attempts SET gate_passed = ?, gate_output = ? WHERE id = ?')
+        .run(attempt.gatePassed == null ? null : Number(attempt.gatePassed),
+          attempt.gateOutput ?? null, attempt.id);
+    }
     return attempt;
   }
 
@@ -1293,6 +1328,10 @@ export class OrchestratorStore {
       cachedTokens: Number(r['cached_tokens'] ?? 0),
       outputTokens: Number(r['output_tokens'] ?? 0),
       costUsd: Number(r['cost_usd'] ?? 0),
+      ...(r['gate_passed'] == null && r['gate_output'] == null ? {} : {
+        gatePassed: r['gate_passed'] == null ? null : Boolean(r['gate_passed']),
+        gateOutput: r['gate_output'] == null ? null : String(r['gate_output']),
+      }),
       startedAt: String(r['started_at']),
       finishedAt: r['finished_at'] ? String(r['finished_at']) : null,
     }));

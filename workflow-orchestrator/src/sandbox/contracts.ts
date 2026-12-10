@@ -34,6 +34,7 @@ export interface ISandboxProcessRunner {
     cwd: string,
     timeoutMs?: number,
     blockedPatterns?: readonly string[],
+    signal?: AbortSignal,
   ): Promise<ProcessRunResult>;
 }
 

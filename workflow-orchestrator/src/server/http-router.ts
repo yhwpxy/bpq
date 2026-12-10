@@ -20,6 +20,7 @@ import {projectConfirmedDesign} from '../../../software-design/src/pm-input.ts';
 import type {DesignHandoffService} from '../../../software-design/src/handoff.ts';
 import type {CreateDesignInput} from '../../../software-design/src/contracts.ts';
 import type {ICapabilityHub} from '../adapters/contracts.ts';
+import {checkAgentEngineHealth} from '../adapters/agent-coder.ts';
 import {exportWorkflowPlan} from '../core/pm-planner.ts';
 import {BUILTIN_DESIGN_SPEC_PRESETS} from '../core/presets.ts';
 import {CognitiveConsolidator} from '../engines/dreaming.ts';
@@ -446,6 +447,42 @@ export class OrchestratorHttpServer {
 
     try {
       const method = req.method ?? 'GET';
+      if (method === 'GET' && path === '/api/agent-engine/health') {
+        this.writeJson(res, 200, await checkAgentEngineHealth());
+        return;
+      }
+      if (method === 'GET' && path === '/api/products') {
+        this.writeJson(res, 200, {products: this.orchestrator.productManager.listProducts()});
+        return;
+      }
+      const productMatch = path.match(/^\/api\/runs\/([^/]+)\/product\/(manifest|tree|file|zip)$/);
+      if (method === 'GET' && productMatch) {
+        const runId = decodeURIComponent(productMatch[1]!);
+        const products = this.orchestrator.productManager;
+        switch (productMatch[2]) {
+          case 'manifest':
+            this.writeJson(res, 200, products.getManifest(runId));
+            break;
+          case 'tree':
+            this.writeJson(res, 200, products.getTree(runId));
+            break;
+          case 'file':
+            this.writeJson(res, 200, products.readFile(runId, url.searchParams.get('path') ?? ''));
+            break;
+          case 'zip': {
+            const zip = products.buildZip(runId);
+            res.writeHead(200, {
+              'Content-Type': 'application/zip',
+              'Content-Disposition': `attachment; filename="${encodeURIComponent(zip.filename)}"`,
+              'Content-Length': zip.buffer.length,
+              'Access-Control-Allow-Origin': '*',
+            });
+            res.end(zip.buffer);
+            break;
+          }
+        }
+        return;
+      }
       const requirements = this.requirements;
       if (this.designHandoffs) {
         const handoff = /^\/api\/designs\/([\w-]+)\/revisions\/([1-9]\d*)\/handoff$/.exec(path);
@@ -837,6 +874,7 @@ export class OrchestratorHttpServer {
               executorKind: rec['executorKind']
                 ? reqEnum(rec, 'executorKind', [
                     'agent',
+                    'agent-coder',
                     'tool',
                     'human',
                     'control',

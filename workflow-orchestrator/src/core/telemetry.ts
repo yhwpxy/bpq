@@ -86,7 +86,7 @@ export function selectHealthyCapability(
     cap =>
       cap.enabled &&
       cap.executorKind === executorKind &&
-      (executorKind !== 'agent' || cap.supportedRoles.includes(role)),
+      (!['agent', 'agent-coder'].includes(executorKind) || cap.supportedRoles.includes(role)),
   );
 
   const closed = matching.find(cap => {

@@ -10,8 +10,11 @@
  */
 
 import {randomUUID} from 'node:crypto';
-import {mkdirSync} from 'node:fs';
-import {join} from 'node:path';
+import {existsSync, mkdirSync} from 'node:fs';
+import {dirname, join} from 'node:path';
+import {executeAgentCoder, getAgentCoderConfig, RunConcurrencyLimiter} from '../adapters/agent-coder.ts';
+import {buildAgentTaskPrompt} from './agent-prompt.ts';
+import {ProductManager} from './product-manager.ts';
 import {buildRehydrationCapsule} from '../core/cognitive.ts';
 import {renderUbiquitousLanguageSection} from '../core/ddd.ts';
 import {
@@ -32,13 +35,20 @@ import type {
   CheckpointRecord,
   GoalSpec,
   GraphNode,
+  NodeAttemptRecord,
   WorkflowRunRecord,
 } from '../shared/types.ts';
 import type {OrchestratorStore} from '../store/database.ts';
 import type {ExecutionCertifier} from './certifier.ts';
 import type {WorkflowHandler, WorkflowStepContext, WorkflowStepResult} from './workflow-handler.ts';
 
+const AGENT_PREFLIGHT_QUESTION = '编码智能体预算预检';
+const AGENT_RETRY_QUESTION = '编码智能体三轮验收失败';
+
 export class WorkflowOrchestratorEngine {
+  readonly productManager: ProductManager;
+  private readonly agentLimiter = new RunConcurrencyLimiter();
+  private readonly activeAgentNodes = new Set<string>();
   private readonly store: OrchestratorStore;
   private readonly worktrees: IGitWorktreeManager;
   private readonly hub: ICapabilityHub;
@@ -74,6 +84,7 @@ export class WorkflowOrchestratorEngine {
     readonly hub: ICapabilityHub;
     readonly certifier: ExecutionCertifier;
     readonly worktreesRoot: string;
+    readonly dataDir?: string;
     readonly broadcast: (
       type:
         | 'run.status'
@@ -97,6 +108,7 @@ export class WorkflowOrchestratorEngine {
     this.hub = input.hub;
     this.certifier = input.certifier;
     this.worktreesRoot = input.worktreesRoot;
+    this.productManager = new ProductManager(input.dataDir ?? dirname(input.worktreesRoot));
     this.broadcast = input.broadcast;
   }
 
@@ -384,8 +396,13 @@ export class WorkflowOrchestratorEngine {
 
     if (item.nodeId) {
       if (action === 'approve' || action === 'override') {
+        const coderGate = item.kind === 'human_gate' &&
+          (item.question === AGENT_PREFLIGHT_QUESTION ||
+            item.question.startsWith(`${AGENT_RETRY_QUESTION}：`));
         this.store.updateNodeState(item.nodeId, {
-          status: action === 'override' ? 'waived' : 'succeeded',
+          status: coderGate && (action === 'approve' || item.question === AGENT_PREFLIGHT_QUESTION)
+            ? 'pending'
+            : action === 'override' ? 'waived' : 'succeeded',
           outputSummary: `人工决定（${action}): ${req.resolution}`,
         });
       } else {
@@ -647,9 +664,30 @@ export class WorkflowOrchestratorEngine {
         continue;
       }
 
+      const readyCoder = latestNodes.find(node =>
+        node.executorKind === 'agent-coder' && node.status === 'pending' &&
+        frontier.readyNodeIds.includes(node.id),
+      );
+      if (readyCoder && getAgentCoderConfig().preflightEnabled &&
+          !this.store.listInterventions(runId).some(item =>
+            item.kind === 'human_gate' && item.question === AGENT_PREFLIGHT_QUESTION &&
+            item.status === 'resolved',
+          )) {
+        const config = getAgentCoderConfig();
+        this.waitForAgentGate(run, readyCoder, AGENT_PREFLIGHT_QUESTION, [
+          `本次编码任务数：${latestNodes.filter(node => node.executorKind === 'agent-coder').length}`,
+          `并发上限 ORCH_AGENT_CONCURRENCY：${config.concurrency}`,
+          `单任务超时 ORCH_AGENT_TIMEOUT_MS：${config.timeoutMs} 毫秒`,
+          `执行命令 ORCH_AGENT_CMD：${config.command}`,
+          `模型 ORCH_AGENT_MODEL：${config.model || '命令默认模型'}`,
+          '批准后开始执行；同一运行仅确认一次。',
+        ].join('\n'));
+        return;
+      }
+
       for (const readyId of frontier.readyNodeIds) {
         const node = latestNodes.find(n => n.id === readyId);
-        if (!node || node.status !== 'pending') {
+        if (!node || node.status !== 'pending' || this.activeAgentNodes.has(node.id)) {
           continue;
         }
         const claimed = this.store.updateNodeState(node.id, {
@@ -679,6 +717,7 @@ export class WorkflowOrchestratorEngine {
             status: 'succeeded',
             finishedAt: new Date().toISOString(),
           });
+          this.snapshotProduct(runId);
           this.broadcast(
             'run.status',
             {workflowId: run.workflowId, runId},
@@ -774,6 +813,16 @@ export class WorkflowOrchestratorEngine {
           this.store.savepoint(() => this.finishRegisteredStep(context, result, startedAt));
         } else {
           this.markInterrupted(attemptId);
+        }
+        return;
+      }
+
+      if (node.executorKind === 'agent-coder') {
+        this.activeAgentNodes.add(node.id);
+        try {
+          await this.executeCoderNode(run, node, goalSpec, attemptId, startedAt, signal);
+        } finally {
+          this.activeAgentNodes.delete(node.id);
         }
         return;
       }
@@ -1228,6 +1277,174 @@ export class WorkflowOrchestratorEngine {
         msg,
         null,
       );
+    }
+  }
+
+  private waitForAgentGate(
+    run: WorkflowRunRecord,
+    node: GraphNode,
+    question: string,
+    contextSnippet: string,
+  ): void {
+    const item = this.store.createIntervention({
+      runId: run.id, nodeId: node.id, kind: 'human_gate', question, contextSnippet,
+      options: question === AGENT_PREFLIGHT_QUESTION
+        ? ['确认预算并开始执行', '拒绝并停止']
+        : ['批准重新执行', '人工豁免', '拒绝并停止'],
+      recommendedIndex: 0,
+      downstreamBlockedCount: 1,
+    });
+    this.store.updateNodeState(node.id, {status: 'waiting_human'});
+    // 已暂停的运行仍需等待用户主动恢复。
+    const paused = this.store.getRun(run.id).status === 'paused';
+    if (!paused) this.store.updateRun(run.id, {status: 'waiting_human'});
+    const ids = {workflowId: run.workflowId, runId: run.id, nodeId: node.id};
+    this.store.appendAudit({
+      ...ids, category: 'execution', author: '编码智能体',
+      title: question, detail: contextSnippet,
+    });
+    this.broadcast('intervention.created', ids, {
+      interventionId: item.id, question, contextSnippet,
+    });
+    this.broadcast('node.status', ids, {status: 'waiting_human', code: node.code});
+    this.broadcast('run.status', ids, {status: paused ? 'paused' : 'waiting_human'});
+  }
+
+  private async executeCoderNode(
+    run: WorkflowRunRecord,
+    initialNode: GraphNode,
+    goalSpec: GoalSpec,
+    initialAttemptId: string,
+    initialStartedAt: string,
+    signal: AbortSignal,
+  ): Promise<void> {
+    let node = initialNode;
+    let previousFailureReason = this.store.listAttempts(run.id)
+      .find(attempt => attempt.nodeId === node.id && attempt.status === 'failed')?.errorMessage;
+    for (let round = 1; round <= 3; round += 1) {
+      if (signal.aborted) return;
+      const attemptId = round === 1 ? initialAttemptId : `att-${randomUUID().slice(0, 8)}`;
+      const startedAt = round === 1 ? initialStartedAt : new Date().toISOString();
+      if (round > 1) {
+        node = this.store.updateNodeState(node.id, {status: 'running', attemptCount: node.attemptCount + 1});
+      }
+      const config = getAgentCoderConfig();
+      const session = this.store.createSession({
+        runId: run.id, nodeId: node.id, capabilityId: 'agent-coder',
+        model: config.model ?? '', role: node.assignedRole,
+      });
+      const attempt: NodeAttemptRecord = {
+        id: attemptId, runId: run.id, nodeId: node.id, nodeCode: node.code,
+        attemptNumber: node.attemptCount, executorKind: 'agent-coder',
+        capabilityId: 'agent-coder', model: config.model ?? '',
+        status: 'running', exitCode: null, durationSec: 0,
+        inputSnapshotJson: JSON.stringify({inputContract: node.inputContract, previousFailureReason}),
+        outputSummary: '', errorMessage: '', sessionId: session.id, startedAt, finishedAt: null,
+      };
+      this.store.recordAttempt(attempt);
+      const ids = {workflowId: run.workflowId, runId: run.id, nodeId: node.id};
+      this.broadcast('attempt.updated', ids, {attemptId, status: 'running', attemptNumber: node.attemptCount});
+      const appendChunk = (role: 'assistant' | 'tool', content: string): void => {
+        this.store.appendSessionMessage({sessionId: session.id, role, content});
+        this.broadcast('session.chunk', ids, {sessionId: session.id, role, content});
+      };
+      let passed = false;
+      let exitCode = 1;
+      let failure = '';
+      let summary = '';
+      let gatePassed: boolean | null = null;
+      let gateOutput: string | null = null;
+      let retryable = false;
+      try {
+        const built = buildAgentTaskPrompt({
+          node, goalSpec, upstreamLines: this.buildUpstreamSummaryLines(run.id, node.id),
+          worktreePath: run.worktreePath, previousFailureReason, attemptIndex: node.attemptCount,
+        });
+        this.store.appendSessionMessage({sessionId: session.id, role: 'user', content: built.prompt});
+        const result = await executeAgentCoder({
+          runId: run.id, worktreePath: run.worktreePath, prompt: built.prompt, signal,
+          onChunk: (stream, chunk) => appendChunk(stream === 'stderr' ? 'tool' : 'assistant', chunk),
+        }, this.agentLimiter);
+        summary = [result.stdout, result.stderr].filter(Boolean).join('\n').slice(-8000);
+        exitCode = result.exitCode ?? 1;
+        passed = result.ok;
+        // 启动失败不会盲目重试，运行超时和非零退出才进入反馈循环。
+        retryable = result.timedOut || result.exitCode !== null;
+        failure = result.errorMessage ?? '';
+        if (passed && node.gateCommand?.trim() && !signal.aborted) {
+          retryable = true;
+          const gate = await this.certifier.runShellGate(run, node, signal);
+          gatePassed = gate.passed;
+          gateOutput = gate.output ?? gate.summary;
+          appendChunk('tool', `验收命令：${node.gateCommand}\n${gateOutput}`);
+          passed = gate.passed;
+          exitCode = gate.exitCode;
+          if (!passed) failure = `${gate.errorMessage}\n验收命令输出原文：\n${gateOutput}`;
+        }
+      } catch (error) {
+        passed = false;
+        exitCode = 1;
+        failure = error instanceof Error ? error.message : String(error);
+        if (retryable && node.gateCommand) {
+          gatePassed = false;
+          gateOutput = failure;
+        }
+      }
+      const interrupted = signal.aborted || ['paused', 'cancelled'].includes(this.store.getRun(run.id).status);
+      if (interrupted) {
+        passed = false;
+        exitCode = 1;
+        failure = '编码任务已因暂停或取消中止。';
+      }
+      if (!passed && summary) failure += `\n智能体输出摘要：\n${summary}`;
+      const finishedAt = new Date().toISOString();
+      const status = passed ? 'succeeded' : 'failed';
+      this.store.finishSession(session.id, passed ? 'completed' : 'failed');
+      this.store.recordAttempt({
+        ...attempt, status, exitCode: passed ? 0 : exitCode,
+        durationSec: (Date.parse(finishedAt) - Date.parse(startedAt)) / 1000,
+        outputSummary: summary, errorMessage: failure, gatePassed, gateOutput, finishedAt,
+      });
+      this.broadcast('attempt.updated', ids, {attemptId, status, gatePassed, gateOutput});
+      if (interrupted) return;
+      this.store.updateNodeState(node.id, {status, outputSummary: passed ? summary || '编码任务已完成。' : failure});
+      this.store.recountRunProgress(run.id);
+      this.broadcast('node.status', ids, {status, code: node.code, summary, errorMessage: failure});
+      this.store.appendAudit({
+        ...ids, category: 'execution', author: '编码智能体',
+        title: `节点 ${node.code} 第 ${node.attemptCount} 轮${passed ? '通过' : '失败'}`,
+        detail: passed ? summary || '编码任务已完成。' : failure,
+      });
+      if (passed || !retryable) return;
+      previousFailureReason = failure;
+      if (round === 3) {
+        this.waitForAgentGate(run, node, `${AGENT_RETRY_QUESTION}：${node.code}`, failure);
+        return;
+      }
+    }
+  }
+
+  private snapshotProduct(runId: string): void {
+    const run = this.store.getRun(runId);
+    if (!run.worktreePath || !existsSync(run.worktreePath)) return;
+    const workflow = this.store.getWorkflow(run.workflowId);
+    const version = this.store.getVersion(run.versionId);
+    try {
+      const manifest = this.productManager.snapshotRunProduct({
+        workflowId: workflow.id, workflowCode: workflow.code, workflowTitle: workflow.title,
+        runId, versionNumber: version.versionNumber, versionLabel: version.label,
+        worktreePath: run.worktreePath, nodes: this.store.listGraphNodes(runId),
+        attempts: this.store.listAttempts(runId), goalSpec: version.goalSpec,
+      });
+      this.store.appendAudit({
+        workflowId: workflow.id, runId, category: 'execution', author: '产物管理器',
+        title: '产物快照已生成', detail: `已保存 ${manifest.fileCount} 个文件和产物清单。`,
+      });
+    } catch (error) {
+      this.store.appendAudit({
+        workflowId: workflow.id, runId, category: 'execution', author: '产物管理器',
+        title: '产物快照失败', detail: error instanceof Error ? error.message : String(error),
+      });
     }
   }
 

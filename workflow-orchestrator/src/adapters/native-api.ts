@@ -671,11 +671,11 @@ export async function runNativeApiCapability(
     ? lookupProvider(req.providerId)
     : resolveProvider(req.model, lookupProvider);
   if (!provider || !provider.apiKey) {
-    if (req.textOnly || req.providerId) {
+    if (req.textOnly || req.providerId || process.env['ORCH_OFFLINE_VERIFY'] !== '1') {
       return {
         outcome: 'task_failure', exitCode: 1, finalText: '', modifiedFiles: [],
         inputTokens: 0, cachedTokens: 0, outputTokens: 0,
-        durationSec: 0, errorMessage: '尚未配置原生模型凭据',
+        durationSec: 0, errorMessage: '尚未配置原生模型凭据。请在模型池配置 API 密钥，或选择编码智能体并配置 ORCH_AGENT_CMD（GET /api/agent-engine/health 可检查状态）。',
       };
     }
     return runDeterministicOfflineSynthesis(req, worktrees, t0);

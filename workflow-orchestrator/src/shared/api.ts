@@ -34,6 +34,21 @@ import type {
   WorkspaceEntry,
 } from './types.ts';
 
+export type {AgentEngineHealthResult} from '../adapters/agent-coder.ts';
+export type {
+  ProductManifest,
+  ProductTaskSummary,
+  ProductAcResult,
+  ProductTreeNode,
+  ProductFileContent,
+  ProductListEntry,
+} from '../engines/product-manager.ts';
+export type ProductTreeResponse =
+  ReturnType<import('../engines/product-manager.ts').ProductManager['getTree']>;
+export interface ProductListResponse {
+  readonly products: import('../engines/product-manager.ts').ProductListEntry[];
+}
+
 export interface OrchestratorSseEvent {
   readonly seq: number;
   readonly type:

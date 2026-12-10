@@ -6,7 +6,7 @@
 
 export type PermissionTier = 'turbo' | 'supervised' | 'strict';
 
-export type ExecutorKind = 'agent' | 'tool' | 'human' | 'control';
+export type ExecutorKind = 'agent' | 'agent-coder' | 'tool' | 'human' | 'control';
 
 export type AdapterTransport =
   | 'acp-stdio'
@@ -343,6 +343,8 @@ export interface WorkflowRunRecord {
 }
 
 export interface NodeAttemptRecord {
+  readonly gatePassed?: boolean | null;
+  readonly gateOutput?: string | null;
   readonly id: string;
   readonly runId: string;
   readonly nodeId: string;

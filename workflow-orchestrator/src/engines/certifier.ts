@@ -15,6 +15,7 @@ import type {GoalSpec, GraphNode, WorkflowRunRecord} from '../shared/types.ts';
 import type {OrchestratorStore} from '../store/database.ts';
 
 export interface NodeCertifyOutcome {
+  readonly output?: string;
   readonly passed: boolean;
   readonly exitCode: number;
   readonly summary: string;
@@ -46,6 +47,7 @@ export class ExecutionCertifier {
   async runShellGate(
     run: WorkflowRunRecord,
     node: GraphNode,
+    signal?: AbortSignal,
   ): Promise<NodeCertifyOutcome> {
     const cmd = node.gateCommand?.trim() || run.verifyCommand;
     const blocked = this.store.getConstitutionRule().blockedCommands;
@@ -54,13 +56,16 @@ export class ExecutionCertifier {
       run.worktreePath,
       90_000,
       blocked,
+      signal,
     );
+    const output = [res.stdout, res.stderr].filter(Boolean).join('\n');
     const out = [res.stdout.trim(), res.stderr.trim()]
       .filter(Boolean)
       .join('\n')
       .slice(0, 1800);
     const passed = res.exitCode === 0 && !res.timedOut;
     return {
+      output,
       passed,
       exitCode: res.exitCode,
       summary: passed
