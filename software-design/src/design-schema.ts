@@ -3,10 +3,19 @@ import {array, boolean, choice, identifier, integer, object, string, type Valida
 const text = string(6000);
 const texts = array(text, 0, 100);
 const refs = array(identifier, 1, 100);
-export const generationRequestSchema = object({
+const baseGenerationRequestSchema = object({
   expectedHash: string(64, 64, /^[a-f0-9]{64}$/), providerId: identifier, model: string(120), feedback: string(6000, 0),
 });
-export type GenerationRequest = Validated<typeof generationRequestSchema>;
+export type GenerationRequest = Validated<typeof baseGenerationRequestSchema> & {maxAttempts?: number};
+export const generationRequestSchema = {
+  parse(value: unknown): GenerationRequest {
+    if (value && typeof value === 'object' && !Array.isArray(value) && Object.hasOwn(value, 'maxAttempts')) {
+      const {maxAttempts, ...base} = value as Record<string, unknown>;
+      return {...baseGenerationRequestSchema.parse(base), maxAttempts: integer(1, 3).parse(maxAttempts)};
+    }
+    return baseGenerationRequestSchema.parse(value);
+  },
+};
 
 export const designCheckSchema = object({
   id: string(80, 1, /^DC-[A-Za-z0-9_-]+$/),

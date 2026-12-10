@@ -24,6 +24,7 @@ const ENV_FALLBACK: Readonly<Record<string, string>> = {
 export class HostSecretVault {
   private readonly filePath: string;
   private keys: Record<string, string> = {};
+  private readonly memoryKeys = new Map<string, string>();
 
   constructor(filePath: string) {
     this.filePath = filePath;
@@ -55,8 +56,14 @@ export class HostSecretVault {
     });
   }
 
-  setApiKey(providerId: string, rawKey: string): void {
+  setApiKey(providerId: string, rawKey: string, storage: 'persistent' | 'memory' = 'persistent'): void {
     const trimmed = rawKey.trim();
+    if (storage === 'memory') {
+      // Empty memory values deliberately suppress both disk and environment fallback until restart.
+      this.memoryKeys.set(providerId, trimmed);
+      return;
+    }
+    this.memoryKeys.delete(providerId);
     if (!trimmed) {
       if (providerId === 'opencode-go') {
         this.keys[providerId] = CLEARED_SENTINEL;
@@ -79,11 +86,12 @@ export class HostSecretVault {
     }
     return {
       hasApiKey: true,
-      maskedKeyHint: `${raw.slice(0, Math.min(4, raw.length))}••••${raw.slice(-4)}`,
+      maskedKeyHint: this.memoryKeys.has(providerId) ? '已配置（仅本次运行）' : '已配置（持久化或环境）',
     };
   }
 
   getRawApiKey(providerId: string): string | null {
+    if (this.memoryKeys.has(providerId)) return this.memoryKeys.get(providerId) || null;
     const explicit = this.keys[providerId];
     if (explicit === CLEARED_SENTINEL) {
       return null;

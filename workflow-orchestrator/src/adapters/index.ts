@@ -119,12 +119,21 @@ export class CapabilityHub implements ICapabilityHub {
       switch (transport) {
         case 'local-tool':
           return await runLocalToolCapability(req, this.runner, this.worktrees);
-        case 'native-api':
+        case 'native-api': {
+          // Only HamaAgents.call and DesignGenerator.generate own three-attempt outer loops.
+          // Use the persisted workflow identity; ordinary text-only requests retain transport retries.
+          const workflowId = req.textOnly
+            ? this.store.db.prepare('SELECT workflow_id FROM workflow_runs WHERE id=?').get(req.runId)?.['workflow_id']
+            : undefined;
+          const outerRetries = req.textOnly && (req.nodeCode === 'software-design' ||
+            (typeof workflowId === 'string' && workflowId.startsWith('wf-hama-')));
           return await runNativeApiCapability(
             req,
             this.worktrees,
             this.lookupProvider,
+            outerRetries ? 1 : 2,
           );
+        }
         case 'cli-stream':
           return await runCliStreamCapability(req, this.runner);
         case 'acp-stdio':

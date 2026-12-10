@@ -124,6 +124,8 @@ export interface PmDecompositionSlice {
 }
 
 export interface PmDecompositionReport {
+  readonly modelAttempts?: readonly {attempt: number; startedAt: string; durationMs: number; outcome: string;
+    model: string | null; inputTokens: number | null; outputTokens: number | null; diagnostic: string}[];
   readonly id: string;
   readonly workflowId: string;
   readonly mode: 'llm_assisted' | 'structural_pm';

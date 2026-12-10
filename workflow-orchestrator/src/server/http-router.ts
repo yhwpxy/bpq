@@ -451,7 +451,7 @@ export class OrchestratorHttpServer {
         const handoff = /^\/api\/designs\/([\w-]+)\/revisions\/([1-9]\d*)\/handoff$/.exec(path);
         const origin = /^\/api\/workflows\/([\w-]+)\/design-handoff$/.exec(path);
         if (method === 'POST' && handoff) {
-          const result = this.designHandoffs.handoff(handoff[1]!, Number(handoff[2]), await this.readJsonBody(req));
+          const result = await this.designHandoffs.handoff(handoff[1]!, Number(handoff[2]), await this.readJsonBody(req));
           this.writeJson(res, result.created ? 201 : 200, result.receipt); return;
         }
         if (method === 'GET' && handoff) {
@@ -957,7 +957,10 @@ export class OrchestratorHttpServer {
       if (method === 'POST' && provSecretMatch) {
         const rec = asRecord(await this.readJsonBody(req));
         const providerId = provSecretMatch[1]!;
-        this.vault.setApiKey(providerId, optString(rec, 'apiKey', '', 512));
+        if (rec['storage'] !== undefined && rec['storage'] !== 'memory' && rec['storage'] !== 'persistent') {
+          throw new OrchestratorError('VALIDATION_ERROR', '密钥保存方式无效');
+        }
+        this.vault.setApiKey(providerId, optString(rec, 'apiKey', '', 512), rec['storage'] === 'memory' ? 'memory' : 'persistent');
         if (rec['baseUrl']) {
           this.store.updateProviderBaseUrl(
             providerId,

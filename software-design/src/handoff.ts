@@ -51,7 +51,8 @@ export function verifyPmReceipt(source: DesignPmInput, detail: WorkflowDetailSna
 
 export class DesignHandoffService {
   constructor(private readonly store: OrchestratorStore, private readonly reviews: DesignReviewService,
-    private readonly designs: DesignService, private readonly planner: Pick<WorkflowPlannerEngine, 'importStructuredRequirements' | 'getWorkflowDetail'>) {
+    private readonly designs: DesignService, private readonly planner: Pick<WorkflowPlannerEngine, 'importStructuredRequirements' | 'getWorkflowDetail'> &
+      Partial<Pick<WorkflowPlannerEngine, 'prepareStructuredRequirementsLive'>>) {
     const columns = new Set(store.db.prepare("PRAGMA table_info('design_handoffs')").all().map(r => r['name']));
     for (const [name, definition] of Object.entries({content_sha256: 'TEXT', pm_report_id: 'TEXT',
       status: "TEXT NOT NULL DEFAULT 'pending_review'", diagnostics_json: "TEXT NOT NULL DEFAULT '[]'", receipt_json: 'TEXT'})) {
@@ -69,7 +70,10 @@ export class DesignHandoffService {
 
   private prepare(id: string, revision: number, value: unknown) {
     let request;
-    try {request = handoffSchema.parse(value);} catch (e) {throw new OrchestratorError('VALIDATION_ERROR', e instanceof SchemaError ? e.message : '交接参数无效');}
+    try {
+      const {pmMode: _mode, maxAttempts: _attempts, ...identity} = value as Record<string, unknown>;
+      request = handoffSchema.parse(identity);
+    } catch (e) {throw new OrchestratorError('VALIDATION_ERROR', e instanceof SchemaError ? e.message : '交接参数无效');}
     const snapshot = this.reviews.read(id, revision), source = projectConfirmedDesign(snapshot, request.expectedHash);
     if (request.workspaceId !== source.designRef.workspaceId) throw new OrchestratorError('CONFLICT', 'workspaceId 与确认设计的目标工程不一致', 409, {field: 'workspaceId', expected: source.designRef.workspaceId});
     if (this.store.getWorkspace(request.workspaceId).description === 'hama-document-workspace') throw new OrchestratorError('SPEC_INVALID', '文档工作区不能接收正式设计交接', 422);
@@ -110,7 +114,18 @@ export class DesignHandoffService {
       JSON.stringify(diagnostics), workflow ? JSON.stringify(workflow) : null, d.designId, d.revision, d.workspaceId);
     return receipt;
   }
-  handoff(id: string, revision: number, value: unknown): DesignHandoffResult {
+  async handoff(id: string, revision: number, value: unknown): Promise<DesignHandoffResult> {
+    const mode = (value as {pmMode?: unknown})?.pmMode ?? 'structural';
+    if (mode !== 'structural' && mode !== 'deepseek') throw new OrchestratorError('VALIDATION_ERROR', 'PM 模式无效');
+    let prepared: Awaited<ReturnType<WorkflowPlannerEngine['prepareStructuredRequirementsLive']>> | undefined;
+    if (mode === 'deepseek') {
+      const {snapshot, source} = this.prepare(id, revision, value);
+      const existing = this.existing(source);
+      if (existing) return {created: false, receipt: existing};
+      this.assertSource(snapshot);
+      if (!this.planner.prepareStructuredRequirementsLive) throw new OrchestratorError('CAPABILITY_UNAVAILABLE', '正式模型 PM 不可用', 422);
+      prepared = await this.planner.prepareStructuredRequirementsLive(source.designRef.workspaceId, source.goalSpec, (value as {maxAttempts?: number}).maxAttempts);
+    }
     const notifications: Array<() => void> = [];
     this.store.db.exec('BEGIN IMMEDIATE');
     let result: DesignHandoffResult;
@@ -120,10 +135,12 @@ export class DesignHandoffService {
       if (existing) result = {created: false, receipt: existing};
       else {
         this.assertSource(snapshot);
-        const detail = this.planner.importStructuredRequirements(source.designRef.workspaceId, source.goalSpec,
-          {deferBroadcast: publish => notifications.push(publish)});
+        const detail = prepared ? prepared(publish => notifications.push(publish)) :
+          this.planner.importStructuredRequirements(source.designRef.workspaceId, source.goalSpec,
+            {deferBroadcast: publish => notifications.push(publish)});
         this.assertSource(snapshot);
         const diagnostics = verifyPmReceipt(source, detail, detail.workflow.id);
+        if (prepared && diagnostics.length) throw new OrchestratorError('SPEC_INVALID', '正式模型 PM 回执未通过校验', 422, {diagnostics});
         const receipt: DesignHandoffReceipt = {designRef: source.designRef, workflowId: detail.workflow.id,
           pmReportId: detail.pmReport?.id ?? null, status: diagnostics.length ? 'pending_review' : 'received',
           createdAt: new Date().toISOString(), diagnostics, workflow: detail};

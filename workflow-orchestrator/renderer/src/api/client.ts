@@ -115,7 +115,7 @@ async function apiFetch<T>(
 }
 
 export const orchApi = {
-  handoffDesign: (id: string, revision: number, body: {workspaceId: string; expectedHash: string}) =>
+  handoffDesign: (id: string, revision: number, body: {workspaceId: string; expectedHash: string; pmMode?: 'structural' | 'deepseek'; maxAttempts?: number}) =>
     apiFetch<DesignHandoffReceipt>(`/api/designs/${id}/revisions/${revision}/handoff`, {method: 'POST', body}),
   designHandoff: (id: string, revision: number, workspaceId: string, expectedHash: string) =>
     apiFetch<DesignHandoffReceipt>(`/api/designs/${id}/revisions/${revision}/handoff?workspaceId=${encodeURIComponent(workspaceId)}&expectedHash=${encodeURIComponent(expectedHash)}`),
@@ -130,6 +130,7 @@ export const orchApi = {
   designGenerations: (id: string) => apiFetch<DesignGeneration[]>(`/api/designs/${id}/generations`),
   designWorkspace: (id: string) => apiFetch<WorkspaceInventory>(`/api/design-workspaces/${encodeURIComponent(id)}`),
   createDesign: (body: CreateDesignInput) => apiFetch<DesignInputDraft>('/api/designs', {method: 'POST', body}),
+  designInput: (id: string) => apiFetch<DesignInputDraft>(`/api/designs/${encodeURIComponent(id)}`),
   getBootstrap: () => apiFetch<BootstrapSnapshot>('/api/bootstrap'),
   hamaRuns: () => apiFetch<RunSummary[]>('/api/hama/runs'),
   hamaRun: (id: string) => apiFetch<RunView>(`/api/hama/runs/${id}`),

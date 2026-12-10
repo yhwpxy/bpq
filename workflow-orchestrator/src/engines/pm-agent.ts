@@ -22,6 +22,7 @@ import type {
   WorkflowCustomization,
 } from '../shared/types.ts';
 import type {OrchestratorStore} from '../store/database.ts';
+import {OrchestratorError} from '../shared/errors.ts';
 
 export class PmAgentDecomposer {
   private readonly store: OrchestratorStore;
@@ -89,11 +90,66 @@ export class PmAgentDecomposer {
     readonly goalSpec: GoalSpec;
     readonly customization?: Partial<WorkflowCustomization>;
     readonly permissionTier: 'turbo' | 'supervised' | 'strict';
+    readonly requireDeepSeek?: boolean;
+    readonly maxAttempts?: number;
   }): Promise<{
     readonly report: PmDecompositionReport;
     readonly customization: WorkflowCustomization;
   }> {
     const baseline = this.decomposeStructural(input);
+    if (input.requireDeepSeek) {
+      const provider = this.resolveProvider?.('deepseek');
+      if (!provider?.apiKey || provider.protocol !== 'openai-compatible' ||
+          provider.baseUrl.replace(/\/$/, '') !== 'https://api.deepseek.com/v1') {
+        throw new OrchestratorError('CAPABILITY_UNAVAILABLE', '正式 PM 需要 DeepSeek 密钥、OpenAI 兼容协议及 https://api.deepseek.com/v1', 422);
+      }
+      const messages = [
+        {role: 'system', content: '你是软件工程 PM。只输出 JSON，完整保留原始 FR/AC 与模块文件范围，不得新增文件或遗漏覆盖。'},
+        {role: 'user', content: `根据确认设计生成 1..${baseline.customization.maxParallelWorkers} 个任务切片。每个模块的每个文件必须与该模块全部 relatedFrCodes 被同一切片覆盖。rationale 写明实现步骤、相关 AC 与验证方法。\n${JSON.stringify(input.goalSpec)}\n严格返回 {"narrative": string, "slices": [{"title": string, "layer": "backend"|"frontend"|"data"|"security"|"integration"|"contract", "fileScope": string[], "requirementRefs": string[], "rationale": string}]}`},
+      ];
+      let failure = '';
+      const maxAttempts = input.maxAttempts ?? 3;
+      if (!Number.isInteger(maxAttempts) || maxAttempts < 1 || maxAttempts > 3) throw new OrchestratorError('VALIDATION_ERROR', 'maxAttempts必须为1..3');
+      const modelAttempts: NonNullable<PmDecompositionReport['modelAttempts']>[number][] = [];
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        const started = Date.now();
+        const record = {attempt, startedAt: new Date(started).toISOString(), durationMs: 0, outcome: 'failed',
+          model: null as string | null, inputTokens: null as number | null, outputTokens: null as number | null, diagnostic: ''};
+        modelAttempts.push(record);
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 60_000);
+        try {
+          const response = await postJsonWithOptionalProxy(
+            'https://api.deepseek.com/v1/chat/completions',
+            {'Content-Type': 'application/json', Authorization: `Bearer ${provider.apiKey}`},
+            {model: 'deepseek-flash', response_format: {type: 'json_object'}, thinking: {type: 'disabled'},
+              max_tokens: 8192, temperature: 0.2, messages},
+            controller.signal, 1,
+          );
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const data = response.json() as Record<string, unknown>;
+          record.model = typeof data.model === 'string' ? data.model : null;
+          const usage = data.usage as Record<string, unknown> | undefined;
+          record.inputTokens = typeof usage?.prompt_tokens === 'number' ? usage.prompt_tokens : null;
+          record.outputTokens = typeof usage?.completion_tokens === 'number' ? usage.completion_tokens : null;
+          let parsed: unknown;
+          try {parsed = JSON.parse(extractLlmText(data, false));}
+          catch {throw new Error('响应不是有效 JSON 对象');}
+          const slices = validateStrictPmOutput(parsed, input.goalSpec, baseline.customization.maxParallelWorkers);
+          record.outcome = 'completed';
+          return {customization: baseline.customization, report: {...baseline.report, mode: 'llm_assisted',
+            slices, pmNarrative: (parsed as {narrative: string}).narrative, modelAttempts}};
+        } catch (error) {
+          // Never expose provider bodies, transport errors or model output, which may echo credentials.
+          failure = controller.signal.aborted ? '请求超过 60000ms' :
+            error instanceof PmOutputError ? error.message :
+            error instanceof Error && /^(HTTP \d{3}|响应不是有效 JSON 对象)$/.test(error.message) ? error.message : '模型网络请求失败';
+          messages.push({role: 'user', content: `第 ${attempt} 次未通过：${failure}。请修正并重新输出完整 JSON。`});
+          record.diagnostic = failure;
+        } finally {clearTimeout(timer); record.durationMs = Date.now() - started;}
+      }
+      throw new OrchestratorError('SPEC_INVALID', `正式 PM 在 ${maxAttempts} 次尝试后失败：${failure}；未创建工作流，未回退结构化生成`, 422, {modelAttempts});
+    }
     if (
       baseline.customization.pmAgentMode !== 'hybrid_llm' ||
       !this.resolveProvider
@@ -275,6 +331,36 @@ export class PmAgentDecomposer {
       clearTimeout(timer);
     }
   }
+}
+
+class PmOutputError extends Error {}
+
+export function validateStrictPmOutput(value: unknown, goal: GoalSpec, max: number): PmDecompositionSlice[] {
+  const fail = (message: string): never => {throw new PmOutputError(message);};
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return fail('要求 JSON 对象');
+  const data = value as Record<string, unknown>;
+  if (typeof data['narrative'] !== 'string' || !data['narrative'].trim()) return fail('narrative 必须是非空文本');
+  if (!Array.isArray(data['slices']) || !data['slices'].length || data['slices'].length > max) return fail(`slices 数量必须为 1..${max}`);
+  const required = new Set(goal.requirements.map(r => r.code));
+  const files = new Set(goal.modules?.flatMap(m => [...m.artifacts]) ?? []);
+  const layers = new Set(['contract', 'backend', 'frontend', 'data', 'security', 'integration']);
+  const slices = data['slices'].map((entry: unknown, index): PmDecompositionSlice => {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return fail(`slices[${index}] 必须是对象`);
+    const s = entry as Record<string, unknown>;
+    for (const field of ['title', 'rationale']) if (typeof s[field] !== 'string' || !(s[field] as string).trim()) fail(`slices[${index}].${field} 必须非空`);
+    if (typeof s['layer'] !== 'string' || !layers.has(s['layer'])) fail(`slices[${index}].layer 无效`);
+    for (const [field, allowed] of [['fileScope', files], ['requirementRefs', required]] as const) {
+      if (!Array.isArray(s[field]) || !s[field].length || s[field].some((v: unknown) => typeof v !== 'string' || !allowed.has(v))) fail(`slices[${index}].${field} 必须非空且仅包含确认设计中的值`);
+    }
+    return {code: `P2.T${index + 1}`, phase: 'P2', assignedRole: 'worker', executorKind: 'agent', dependsOnCodes: [],
+      title: s['title'] as string, rationale: s['rationale'] as string, layer: s['layer'] as DesignSpecModule['layer'],
+      fileScope: s['fileScope'] as string[], requirementRefs: s['requirementRefs'] as string[]};
+  });
+  for (const code of required) if (!slices.some(s => s.requirementRefs.includes(code))) fail(`需求 ${code} 未覆盖`);
+  for (const [index, module] of (goal.modules ?? []).entries()) {
+    if (module.artifacts.some(file => !slices.some(s => s.fileScope.includes(file) && module.relatedFrCodes.every(r => s.requirementRefs.includes(r))))) fail(`modules[${index}] 的文件与关联 FR 未被同一切片覆盖`);
+  }
+  return slices;
 }
 
 function extractLlmText(

@@ -45,6 +45,7 @@ export function CapabilitiesView(props: CapabilitiesViewProps): ReactElement {
   const [busy, setBusy] = useState(false);
   const [doctor, setDoctor] = useState<DoctorReportDto | null>(null);
   const [apiKeyDraft, setApiKeyDraft] = useState<Record<string, string>>({});
+  const [keyStorage, setKeyStorage] = useState<Record<string, 'persistent' | 'memory'>>({});
 
   // Inline sovereignSoul editor
   const [editingSoulId, setEditingSoulId] = useState<string | null>(null);
@@ -117,6 +118,7 @@ export function CapabilitiesView(props: CapabilitiesViewProps): ReactElement {
     try {
       await orchApi.setProviderSecret(providerId, {
         apiKey: apiKeyDraft[providerId] ?? '',
+        storage: keyStorage[providerId] ?? 'persistent',
       });
       setApiKeyDraft(prev => ({...prev, [providerId]: ''}));
       await onRefresh();
@@ -742,8 +744,8 @@ export function CapabilitiesView(props: CapabilitiesViewProps): ReactElement {
             >
               {tr(
                 lang,
-                '密钥持久化在主机安全文件，永不进入 SQLite 转录日志；未配密钥时自动降级为确定性本地执行以保障演示和离线验证。',
-                'API keys live outside SQLite transcripts; offline deterministic synthesis works cleanly when unconfigured.',
+                '密钥可持久保存或仅保留在本次服务运行内存中，不进入 SQLite 转录日志。正式真实模型 PM 缺少密钥时会明确失败。',
+                'Keys can be persisted or kept only in server memory, outside SQLite transcripts. Formal live PM fails explicitly when its key is missing.',
               )}
             </div>
             {modelProviders.map(p => (
@@ -796,6 +798,11 @@ export function CapabilitiesView(props: CapabilitiesViewProps): ReactElement {
                       'Enter API Key, leave empty to clear...',
                     )}
                   />
+                  <select aria-label={tr(lang, '密钥保存方式', 'Key storage')} value={keyStorage[p.id] ?? 'persistent'}
+                    onChange={e => setKeyStorage(prev => ({...prev, [p.id]: e.target.value as 'persistent' | 'memory'}))}>
+                    <option value="persistent">{tr(lang, '持久保存', 'Persist')}</option>
+                    <option value="memory">{tr(lang, '仅本次运行 / 内存', 'This run / memory')}</option>
+                  </select>
                   <button
                     type="button"
                     className="btn btn-soft"
@@ -805,6 +812,7 @@ export function CapabilitiesView(props: CapabilitiesViewProps): ReactElement {
                     {tr(lang, '保存', 'Save')}
                   </button>
                 </div>
+                <small>{tr(lang, '内存方式：留空清除本次值并屏蔽旧值；服务重启后恢复原磁盘/环境配置。持久保存留空可清除磁盘值。', 'Memory: empty clears this run and masks old values; server restart restores disk/environment configuration. Empty persistent save clears the disk value.')}</small>
               </div>
             ))}
           </div>

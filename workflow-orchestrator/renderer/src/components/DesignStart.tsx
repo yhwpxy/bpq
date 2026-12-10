@@ -23,6 +23,8 @@ export function DesignStart({lang, baseline, workspaces, providers, onReturnToHa
   const [providerId, setProviderId] = useState('');
   const [model, setModel] = useState('');
   const [feedback, setFeedback] = useState('');
+  const [maxAttempts, setMaxAttempts] = useState(3);
+  const [resumeId, setResumeId] = useState('');
   const [generation, setGeneration] = useState<DesignGeneration | null>(null);
   const validProviders = providers.filter(p => p.hasApiKey);
   useEffect(() => {
@@ -58,6 +60,14 @@ export function DesignStart({lang, baseline, workspaces, providers, onReturnToHa
         }}>{busy ? tr(lang, "正在创建设计草案…", "Creating design draft…") : tr(lang, "生成软件设计", "Generate software design")}</button>
     </div>
     <p className="hama-muted">{tr(lang, "先保存基线与工程输入，再选择模型起草设计正文。", "Save the baseline and project inputs, then select a model to draft the design.")}</p>
+    <label>{tr(lang, "恢复设计输入 ID", "Resume design input ID")}<input value={resumeId} disabled={busy} onChange={e => setResumeId(e.target.value)} /></label>
+    <button className="btn" disabled={busy || !resumeId.trim() || !workspaceId} onClick={() => {
+      setBusy(true); setError('');
+      void orchApi.designInput(resumeId.trim()).then(value => {
+        if (value.baselineRef.id !== baseline.id || value.workspace.workspaceId !== workspaceId) throw new Error('设计输入与当前基线或工作区不匹配');
+        setDraft(value); setGeneration(null);
+      }).catch(e => setError((e as Error).message)).finally(() => setBusy(false));
+    }}>{tr(lang, "恢复已有设计输入", "Resume existing design input")}</button>
     {error && <p role="alert">{error}</p>}
       <label>{tr(lang, "设计模型提供商", "Design model provider")}<select value={providerId} disabled={busy} onChange={e => {setProviderId(e.target.value); setModel('');}}>
         <option value="">{tr(lang, "选择已配置提供商", "Select a configured provider")}</option>
@@ -67,12 +77,15 @@ export function DesignStart({lang, baseline, workspaces, providers, onReturnToHa
         <datalist id="design-models">{validProviders.find(p => p.id === providerId)?.models.map(m => <option value={m.id} key={m.id} />)}</datalist>
       </label>
       <label>{tr(lang, "本次设计反馈", "Feedback for this design")}<textarea value={feedback} disabled={busy} maxLength={6000} onChange={e => setFeedback(e.target.value)} /></label>
+    <label>{tr(lang, "本次最多模型请求次数", "Maximum model requests")}<select value={maxAttempts} disabled={busy} onChange={e => setMaxAttempts(Number(e.target.value))}>
+      {[1, 2, 3].map(n => <option key={n} value={n}>{n}</option>)}
+    </select></label>
     {draft && <div className="hama-stack" role="status">
       <p>{tr(lang, "已保存设计输入草案 ", "Saved design input draft ")}{draft.designId} {tr(lang, " · 修订 ", " · Revision ")}{draft.revision} · {draft.contentSha256}</p>
       {draft.blockers.map(b => <p key={b}>{b}</p>)}
       <button className="btn btn-primary" disabled={busy || !model.trim() || !validProviders.some(p => p.id === providerId)} onClick={() => {
         setBusy(true); setError(''); setGeneration(null);
-        void orchApi.generateDesign(draft.designId, {expectedHash: draft.contentSha256, providerId, model, feedback})
+        void orchApi.generateDesign(draft.designId, {expectedHash: draft.contentSha256, providerId, model, feedback, maxAttempts})
           .then(setGeneration).catch(async e => {
             setError((e as Error).message);
             try {setGeneration((await orchApi.designGenerations(draft.designId)).at(-1) ?? null);} catch { /* keep the original error */ }

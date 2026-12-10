@@ -194,12 +194,13 @@ export async function postJsonWithOptionalProxy(
   headers: Readonly<Record<string, string>>,
   body: unknown,
   signal?: AbortSignal,
+  maxAttempts = 2,
 ): Promise<ProxyJsonPostResponse> {
   let lastErr: unknown = null;
-  for (let attempt = 0; attempt < 2; attempt += 1) {
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
     try {
       const response = await postJsonWithOptionalProxyOnce(url, headers, body, signal);
-      if (attempt === 0 && [408, 429, 500, 502, 503, 504].includes(response.status) && !signal?.aborted) {
+      if (attempt + 1 < maxAttempts && [408, 429, 500, 502, 503, 504].includes(response.status) && !signal?.aborted) {
         await new Promise(resolveDelay => setTimeout(resolveDelay, 300));
         signal?.throwIfAborted();
         continue;
@@ -210,7 +211,7 @@ export async function postJsonWithOptionalProxy(
       const msg = err instanceof Error ? err.message : String(err);
       const isTransientTls =
         !signal?.aborted &&
-        attempt === 0 &&
+        attempt + 1 < maxAttempts &&
         /tls|econnreset|socket|epipe|hang up|timed out/i.test(msg);
       if (!isTransientTls) {
         throw err;
@@ -663,6 +664,7 @@ export async function runNativeApiCapability(
   req: CapabilityInvocationRequest,
   worktrees: IGitWorktreeManager,
   lookupProvider: ProviderSecretLookup,
+  transportMaxAttempts = 2,
 ): Promise<CapabilityInvocationResult> {
   const t0 = Date.now();
   const provider = req.providerId
@@ -684,6 +686,7 @@ export async function runNativeApiCapability(
   let cachedTokens = 0;
   let outputTokens = 0;
   let finalText = '';
+  let responseMetadata: CapabilityInvocationResult['responseMetadata'];
 
   const effectiveModel =
     provider.providerId === 'opencode-go' &&
@@ -782,7 +785,7 @@ export async function runNativeApiCapability(
         if (req.responseFormat) {
           requestBody['response_format'] = {type: req.responseFormat};
         }
-        if (provider.providerId === 'deepseek' && effectiveModel === 'deepseek-flash') {
+        if (provider.providerId === 'deepseek' && ['deepseek-flash', 'deepseek-v4-pro'].includes(effectiveModel)) {
           requestBody['thinking'] = {type: 'disabled'};
         } else if (useLowReasoning) {
           requestBody['reasoning_effort'] = 'low';
@@ -805,6 +808,7 @@ export async function runNativeApiCapability(
           requestHeaders,
           requestBody,
           requestSignal,
+          transportMaxAttempts,
         );
 
         if (resp.status === 429) {
@@ -854,6 +858,8 @@ export async function runNativeApiCapability(
         const choices = (data['choices'] ?? []) as Array<
           Record<string, unknown>
         >;
+        responseMetadata = {model: typeof data['model'] === 'string' ? data['model'] : null,
+          usageReported: !!data['usage'], finishReason: typeof choices[0]?.['finish_reason'] === 'string' ? choices[0]['finish_reason'] : null};
         const msg = (choices[0]?.['message'] ?? {}) as Record<string, unknown>;
         const text = typeof msg['content'] === 'string' ? msg['content'] : '';
         const reasoning =
@@ -970,6 +976,7 @@ export async function runNativeApiCapability(
 
       return {
         outcome: 'completed',
+        responseMetadata,
         exitCode: 0,
         finalText:
           finalText ||
@@ -1010,6 +1017,7 @@ export async function runNativeApiCapability(
         messages: [{role: 'user', content: req.userPrompt}],
       },
       requestSignal,
+      transportMaxAttempts,
     );
     if (!resp.ok) {
       return {

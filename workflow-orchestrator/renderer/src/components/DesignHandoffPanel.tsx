@@ -10,6 +10,8 @@ export function DesignHandoffPanel({lang, snapshot, onOpenWorkflow}: {lang: UiLa
   const [knownAbsent, setKnownAbsent] = useState(false);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState('');
+  const [pmMode, setPmMode] = useState<'deepseek' | 'structural'>('deepseek');
+  const [maxAttempts, setMaxAttempts] = useState(3);
   const {designId, revision, contentSha256} = snapshot;
   const workspaceId = snapshot.input.workspace.workspaceId;
   const query = () => orchApi.designHandoff(designId, revision, workspaceId, contentSha256);
@@ -28,7 +30,7 @@ export function DesignHandoffPanel({lang, snapshot, onOpenWorkflow}: {lang: UiLa
   const submit = async () => {
     setBusy(true); setError('');
     try {
-      const value = await orchApi.handoffDesign(designId, revision, {workspaceId, expectedHash: contentSha256});
+      const value = await orchApi.handoffDesign(designId, revision, {workspaceId, expectedHash: contentSha256, pmMode, maxAttempts});
       setReceipt(value); setKnownAbsent(false);
       if (value.status === 'received') onOpenWorkflow(value.workflowId);
     } catch (e) {
@@ -48,6 +50,15 @@ export function DesignHandoffPanel({lang, snapshot, onOpenWorkflow}: {lang: UiLa
     <p>{tr(lang, "目标：", "Target: ")}{snapshot.input.workspace.name} · {workspaceId} · {snapshot.input.workspace.sourceCommit}</p>
     {error && <pre role="alert">{error}</pre>}
     <div className="hama-actions">
+      {!receipt && <label>{tr(lang, 'PM 最多请求次数', 'PM maximum requests')}<select disabled={busy} value={maxAttempts} onChange={e => setMaxAttempts(Number(e.target.value))}>
+        {[1, 2, 3].map(n => <option key={n} value={n}>{n}</option>)}
+      </select></label>}
+      {!receipt && <label>{tr(lang, 'PM 生成方式', 'PM generation')}
+        <select disabled={busy} value={pmMode} onChange={e => setPmMode(e.target.value as 'deepseek' | 'structural')}>
+          <option value="deepseek">{tr(lang, '真实 DeepSeek · deepseek-flash（失败不回退）', 'Live DeepSeek · deepseek-flash (no fallback)')}</option>
+          <option value="structural">{tr(lang, '显式结构化拆分', 'Explicit structural decomposition')}</option>
+        </select>
+      </label>}
       {!receipt && <button className="btn btn-primary" disabled={busy || !knownAbsent} onClick={() => void submit()}>{tr(lang, "交接项目管理智能体并打开工作流", "Hand off to PM and open workflow")}</button>}
       <button className="btn" disabled={busy} onClick={() => {
         setBusy(true); setError('');

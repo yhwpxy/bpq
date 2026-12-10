@@ -224,6 +224,21 @@ export class WorkflowPlannerEngine {
     });
   }
 
+  async prepareStructuredRequirementsLive(
+    workspaceId: string,
+    source: Omit<GoalSpec, 'id' | 'workflowId' | 'updatedAt'>,
+    maxAttempts?: number,
+  ): Promise<(deferBroadcast: (publish: () => void) => void) => WorkflowDetailSnapshot> {
+    const workspace = this.store.getWorkspace(workspaceId);
+    const workflowId = `wf-${randomUUID().slice(0, 8)}`;
+    const goalSpec: GoalSpec = {...source, id: `goal-${workflowId}`, workflowId, updatedAt: new Date().toISOString()};
+    const {report, customization} = await this.pmAgent.decomposeHybrid({workflowId, goalSpec,
+      permissionTier: 'supervised', customization: {pmAgentMode: 'hybrid_llm'}, requireDeepSeek: true, maxAttempts});
+    // Network work is finished. The handoff owner commits this prepared result synchronously.
+    return deferBroadcast => this.persistImportedWorkflow({workspaceId, workflowId, goalSpec, report, customization,
+      permissionTier: 'supervised', verifyCommand: workspace.verifyCommand, maxReworkIterations: 3, deferBroadcast});
+  }
+
   updateGoalSpec(
     workflowId: string,
     patch: UpdateGoalSpecRequest,

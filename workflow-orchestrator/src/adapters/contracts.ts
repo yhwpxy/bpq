@@ -51,6 +51,7 @@ export interface CapabilityInvocationRequest {
 }
 
 export interface CapabilityInvocationResult {
+  readonly responseMetadata?: {readonly model: string | null; readonly usageReported: boolean; readonly finishReason: string | null};
   readonly outcome: 'completed' | 'rate_limited' | 'env_fault' | 'task_failure';
   readonly exitCode: number;
   readonly finalText: string;
