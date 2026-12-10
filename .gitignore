@@ -27,4 +27,5 @@ npm-debug.log*
 
 # Local verification evidence
 work/
+docs/orchestration-prompts/runs/
 .DS_Store
