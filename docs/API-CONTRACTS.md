@@ -1,6 +1,6 @@
 # API、SSE 与状态契约
 
-参考及当前入口均为 `workflow-orchestrator/src/server/http-router.ts`，路由结构保留；2026-12-01 输入/导出兼容扩展见本文末尾。路由清单从该文件提取，共 60 个方法/路径组合；`docs/api-routes.json` 保存入口行号。动态参数中的 `:id` 按路径分别表示 designId、workflowId、runId、gateId、workspaceId、nodeId、capabilityId、providerId 或 sessionId；`:revision` 为正整数。
+参考及当前入口均为 `workflow-orchestrator/src/server/http-router.ts`，原有路由结构保留；输入/导出兼容扩展与真实编码执行桥增量路由见本文末尾。下方原有路由清单共 60 个方法/路径组合；`docs/api-routes.json` 保存参考入口行号。动态参数中的 `:id` 按路径分别表示 designId、workflowId、runId、gateId、workspaceId、nodeId、capabilityId、providerId 或 sessionId；`:revision` 为正整数。
 
 ## 通用规则
 
@@ -119,8 +119,10 @@ Design: draft → in_review → confirmed
                     ↓
               changes_requested → 新修订 draft
 PermissionTier: turbo / supervised / strict
-ExecutorKind: agent / tool / human / control
+ExecutorKind: agent / agent-coder / tool / human / control
 ```
+
+`agent-coder` 为真实编码 CLI 执行器，复用现有运行、节点和人工门禁状态；其配置与增量路由见 2026-12-10 扩展。
 
 Git 工作树隔离、受限并发、条件路径跳过、Join、人工门禁、GhostNode、有界返工和 rescue refs 均直接沿用参考引擎。HAMA 使用 document-runs 文档目录，不伪装成代码工作树。设计交接按 (designId, revision, workspaceId) 幂等，并保留需求/AC 的原始 ID。
 
@@ -141,3 +143,30 @@ JSON 语法/结构错误或不支持的格式返回 422 `SPEC_INVALID` 与可读
 模型调用的超时现在覆盖资源排队和传输；HAMA 每次 60 秒、最多 3 次，设计生成每次 120 秒、含 Schema/语义纠错最多 3 次，普通执行默认 180 秒。取消会移除待排队调用并释放槽位。传输层最多 2 次，对暂时性 HTTP 408/429/5xx 重试，认证和余额错误不重试该传输。错误详情可在失败节点查看并通过原「重试此节点」继续。在线 PM 降为结构化规划时明确显示原因。前端将 SSE 和轮询合并为顺序刷新，人工提交期间不接受旧快照覆盖门禁。
 
 真实执行补充：原生工具执行保持 180 秒默认总超时，工具对话最多 12 轮（最后一轮收尾）。文本模式一次请求；只读评价不要求写文件。写入任务若未产生任何文件则返回失败，不能用纯文字总结标记完成。执行提示包含批准需求正文、AC 和约束，优先于上游摘要，防止只有需求 ID 时误读业务规则。HTTP 路由和 DTO 未变。
+
+## 2026-12-10 真实编码执行桥与产物管理扩展
+
+以下 6 条为增量 HTTP 路由，不改变上方原有 60 条路由的契约。全部使用 `Authorization: Bearer <本次宿主令牌>` 鉴权；未提供令牌或令牌无效时返回 401 `{code:"UNAUTHORIZED",error}`。编码引擎健康检查不同于免鉴权的 `/api/health`。
+
+| 方法与路径 | 请求体/查询参数 | 成功返回 |
+| --- | --- | --- |
+| GET `/api/agent-engine/health` | 无 | 200 `{available,command,executable,version?,reason?,checkedAt,config}` |
+| GET `/api/runs/:runId/product/manifest` | runId | 200 `ProductManifest` |
+| GET `/api/runs/:runId/product/tree` | runId | 200 `{runId,workflowId,totalFiles,totalBytes,tree}` |
+| GET `/api/runs/:runId/product/file` | runId；必填查询参数 `path`，为快照内相对路径 | 200 `{path,size,content,encoding}` |
+| GET `/api/runs/:runId/product/zip` | runId | 200 `application/zip` 二进制响应，带 `Content-Disposition` 下载文件名 |
+| GET `/api/products` | 无 | 200 `{products: ProductListEntry[]}` |
+
+健康检查只运行 CLI 的 `--version` 探测，不调用模型或消耗额度；CLI 不可用时以 `available: false` 和 `reason` 说明原因。`checkedAt` 为检查时间；`config` 包含 `concurrency`、`timeoutMs`、`rolesDir`、可选 `model` 与 `preflightEnabled`。健康检查成功仅表示版本探测可用，不保证模型认证或真实任务执行成功。配置变量为 `ORCH_AGENT_CMD`、`ORCH_AGENT_MODEL`、`ORCH_AGENT_CONCURRENCY`、`ORCH_AGENT_TIMEOUT_MS`、`ORCH_AGENT_ROLES_DIR`、`ORCH_AGENT_PREFLIGHT`，默认值与使用方式见 README。
+
+产物类型定义位于 `workflow-orchestrator/src/engines/product-manager.ts`：
+
+- `ProductManifest`：`workflowId`、可选 `workflowCode`、`workflowTitle`、`runId`、`versionNumber`、可选 `versionLabel`、`tasks`、`acResults`、`readmePath`、`startCommand`、`generatedAt`、`fileCount`、`totalBytes`。`readmePath` 与 `startCommand` 在未发现对应内容时为 `null`。
+- `tasks[]`：`nodeId`、`code`、`title`、`status`、`executorKind`、可选 `gateCommand`。
+- `acResults[]`：`id`、`criterion`、`status`（`passed` / `failed` / `unverified`），以及可选 `nodeCode`、`gateCommand`、`evidence`。结果依据关联节点的最新执行尝试和验收记录生成，没有验收通过证据时保留未验证状态。
+- `tree[]` 为递归的 `ProductTreeNode`：`name`、相对 `path`、`kind`（`file` / `directory`）、`size`，目录另含 `children`；文件大小和 `totalBytes` 单位均为字节，目录大小为其子项大小之和。
+- `ProductListEntry`：`workflowId`、可选 `workflowCode`、`workflowTitle`、`runId`、`versionNumber`、`generatedAt`、`fileCount`、`totalBytes`、`acPassed`、`acTotal`、`readmePath`、`startCommand`。列表按生成时间倒序，无记录时 `products` 为 `[]`。
+
+文件接口仅预览合法 UTF-8 文本，`encoding` 固定为 `utf8`，单文件上限为 524288 字节（512 KiB）。缺失或非法路径、包含 `..` 的路径、绝对路径及符号链接越界访问返回 400 `FORBIDDEN_PATH`；超限或非文本文件返回 400 `VALIDATION_ERROR`。产物或文件不存在时返回 404 `NOT_FOUND`。ZIP 下载文件名为 `<runId>-product.zip`，归档内容来自快照的 `files/`。
+
+执行过程继续使用既有 SSE `session.chunk` 推送 stdout/stderr，不新增事件名称。预算预检与最多 3 轮失败后的人工处理复用 `human_gate`，不改变原有状态枚举；`ExecutorKind` 增加 `agent-coder`。

@@ -35,7 +35,7 @@ npm run check
 npm start
 ```
 
-`setup` 在 `workflow-orchestrator/` 安装锁定依赖；`check` 检查参考文件一致性、服务端/前端类型、生产构建、三组编排门禁及当前 34 项需求/设计测试。验收脚本使用本地模型协议夹具及临时数据库，不需要付费模型密钥。
+`setup` 在 `workflow-orchestrator/` 安装锁定依赖；`check` 检查参考文件一致性、服务端/前端类型、生产构建、六组编排门禁及当前 38 项需求/设计测试。验收脚本使用本地模型协议夹具及临时数据库，不需要付费模型密钥。
 
 也可以完全沿用参考项目命令：
 
@@ -48,7 +48,7 @@ npm run verify:gates
 npm run start:web
 ```
 
-基础演示不需要配置文件。如果要通过环境变量配置 DeepSeek，在仓库根目录复制模板：
+校园需求演示与隔离试运行不需要模型密钥；正式执行需要配置可用的模型或编码智能体 CLI。如果要通过环境变量配置 DeepSeek，在仓库根目录复制模板：
 
 ```sh
 # macOS / Linux
@@ -116,14 +116,14 @@ Web 默认数据目录为 `workflow-orchestrator/.orchestrator/`，其中包含�
 
 内置内容包括：账本工作流、编排器/课程选课/账本三份设计规格预设，以及「校园服务平台活动报名」HAMA 演示。校园账号是演示中的需求设定，并非可登录账号。
 
-### 演示一：编排执行（无需密钥）
+### 演示一：编排执行
 
 1. 打开「编排设计台」，选择默认 `WF-001` 账本工作流。
 2. 点击「隔离试运行」，查看校验及试运行报告。
-3. 点击「锁定不可变版本」，再点击「发布并实时执行」。
+3. 配置节点使用的模型或编码智能体 CLI，点击「锁定不可变版本」，再点击「发布并实时执行」；若出现预算预检人工门禁，核对配置后批准。
 4. 在实时控制台查看图、节点输出、日志和检查点；在审计页查看版本与证据。
 
-未配置模型时，编排器使用参考项目的确定性本地合成逻辑。它能验证编排、文件产物和检查点流程，不代表已经实现了规格描述的完整业务软件。
+隔离试运行使用 `trial-simulator` 校验任务图，不调用编码模型。生产执行不再在缺少模型配置时生成确定性本地合成产物；模型或 CLI 不可用会报错并提示配置。自动化验证仍可使用 `ORCH_OFFLINE_VERIFY=1` 离线协议夹具，夹具结果不能作为真实业务软件已实现的证据。
 
 ### 演示二：校园需求基线（无需密钥）
 
@@ -142,6 +142,33 @@ Web 默认数据目录为 `workflow-orchestrator/.orchestrator/`，其中包含�
 5. 在编排设计台继续校验、试运行、锁版和执行。
 
 校园 `demo` 基线只能演练，**不能完成正式设计确认或 PM 交接**。完整正式流程要求 HAMA `live` 基线及已配置模型。自动验收使用本地模型协议夹具验证这条链路；未将其当作真实在线模型质量验证。
+
+### 真实编码执行与产物
+
+`agent-coder`（编码智能体）以运行的 Git worktree 沙箱为工作目录，spawn 本机无交互 CLI，默认命令为 `claude -p --dangerously-skip-permissions`。任务提示词包含角色定义、输入输出契约、文件范围、批准需求、AC、验收命令及上游输出，通过 stdin 传入，绝不放入 argv。stdout/stderr 写入会话，并通过既有 SSE `session.chunk` 流式推送到实时控制台。headless 模式无法回答权限弹窗，因此默认跳过 CLI 权限确认；执行仍遵循文件范围与 BPQ 的 `permissionTier`，工作目录使用独立 worktree。
+
+暂停或取消会通过 AbortSignal 终止子进程树；超时也会终止进程并记录失败。Windows 使用 `taskkill /T /F /PID`，POSIX 使用 SIGTERM，必要时再发 SIGKILL。首次编码任务前默认显示预算预检人工门禁，列出任务数、并发上限、超时及执行命令，由操作员确认。同一任务的 CLI 退出失败或后续 `gateCommand` 验收失败，会将失败输出反馈到重试提示词；自动执行最多 3 轮，仍失败则进入 `human_gate` 人工门禁，不自动放行。
+
+启动 BPQ 服务前可设置以下环境变量：
+
+| 环境变量 | 默认值 | 作用 |
+| --- | --- | --- |
+| `ORCH_AGENT_CMD` | `claude -p --dangerously-skip-permissions` | 完整 CLI 命令；测试/CI 可设为 `node scripts/agent-fixture.mjs`，不调用真实模型。相对脚本路径须在服务进程和执行 worktree 中均可解析，也可改用脚本绝对路径。 |
+| `ORCH_AGENT_MODEL` | 未设置 | 可选，向 CLI 追加 `--model <值>`；未设置时由 CLI 决定模型。 |
+| `ORCH_AGENT_CONCURRENCY` | `1` | 单个 run 内编码任务并发上限，超出排队。 |
+| `ORCH_AGENT_TIMEOUT_MS` | `1800000` | 单任务超时，单位毫秒（默认 30 分钟）。 |
+| `ORCH_AGENT_ROLES_DIR` | `.claude/agents` | 角色模板目录；默认从服务进程工作目录查找，从 `workflow-orchestrator/` 启动且本地目录不存在时查找仓库根目录的同名目录。缺失角色文件会报配置错误。 |
+| `ORCH_AGENT_PREFLIGHT` | 开启 | 仅设为 `0` 时跳过预算预检人工门禁。 |
+
+`GET /api/agent-engine/health` 使用 Bearer Token 鉴权，通过 `--version` 探测 CLI 是否可启动，返回版本、配置或不可用原因，不调用模型、不消耗额度。这项检查不验证模型凭据、余额或实际编码能力。
+
+运行成功后自动将工作树快照保存到 `<ORCH_DATA_DIR>/products/<workflowId>/<runId>/`：`files/` 存放文件，`product-manifest.json` 记录版本、任务、逐条 AC 结果、README 路径、启动命令与生成时间。Web 模式的默认数据目录是 `workflow-orchestrator/.orchestrator/`。快照排除 `.git`、`node_modules`、`.env`/`.env.*`、`.orchestrator`、`secrets.json`、SQLite 运行数据及符号链接。
+
+实时控制台的运行成功卡片提供「查看产物」按钮，打开后可浏览文件树、README、逐条 AC 结果与验收证据、启动命令，并下载 ZIP；「版本与日志审计」页提供历史产物列表。在线文件预览仅支持 UTF-8 文本，单文件上限为 512 KiB。未找到 README 或启动命令时如实显示缺失；AC 区分通过、失败和未验证，不能只凭 run 成功就认定全部 AC 已通过。
+
+2026-12-10 的自动检查、生产 Web HTTP 链路和两处产物面板实测见 [编码执行桥验收报告](docs/acceptance/2026-12-10/REPORT.md)。该次使用确定性编码夹具，没有调用付费模型。
+
+**无模型不再合成产物**：生产路径已移除无模型配置时的确定性本地合成产物回退。模型或 CLI 不可用时直接报错并提示配置。`ORCH_OFFLINE_VERIFY=1` 离线验证夹具与 `trial-simulator` 继续保留，分别服务于自动化门禁和任务图校验；`agent-fixture.mjs` 也仅用于测试，不代表真实模型交付。
 
 ## 验收与维护
 

@@ -1,6 +1,6 @@
 # SQLite 表字段与约束
 
-数据来自迁移版实际启动后的 sqlite_master 和 PRAGMA table_info / foreign_key_list。与参考版 65 个 schema 对象逐项一致；下列 41 个表包含 FTS5 虚表及 SQLite 自动创建的 FTS 内部表。无外部数据库或 ORM。
+基线数据来自迁移版实际启动后的 sqlite_master 和 PRAGMA table_info / foreign_key_list，当时与参考版 65 个 schema 对象逐项一致；下列 41 个表包含 FTS5 虚表及 SQLite 自动创建的 FTS 内部表。2026-12-10 编码执行桥通过既有补列机制为 node_attempts 增加 gate_passed、gate_output，不新增表；因此当前结构不再与原始参考 SQL 完全相同。无外部数据库或 ORM。
 
 核心模型与 JSON 字段的结构以 src/shared/types.ts、src/shared/api.ts、requirements-engineering/src/contracts.ts、software-design/src/{contracts,design-schema,reviews,pm-input,handoff}.ts 为准。
 
@@ -614,6 +614,8 @@ CREATE TABLE model_providers (
 ```
 
 ## node_attempts
+
+编码执行桥增量字段：`gate_passed INTEGER NULL`（NULL 未执行、0 失败、1 通过）和 `gate_output TEXT NULL`（实际验收命令输出）。服务启动时使用既有 `ensureCols` 机制补列，旧记录保持 NULL；下面 SQL 保留基线定义，实际表另有这两个可空列。
 
 | 字段 | 类型 | NOT NULL | 主键序号 | 默认值 |
 | --- | --- | --- | --- | --- |

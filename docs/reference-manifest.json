@@ -146,6 +146,22 @@
     "workflow-orchestrator/verify/planner-and-validator.verify.ts": "6765d36ee265bc9a25362d9651ecf468db7db70f22aab0f0ac54c219e77714ee"
   },
   "localFixes": {
+    "software-design/src/handoff.ts": {
+      "sha256": "c7c79130468de96a64b594d5ff3fb45e6a635fe0522d89e668e75f4747823b34",
+      "reason": "正式交接支持严格 DeepSeek PM；事务外完成模型规划，事务内重验确认稿、源提交和回执并原子写入，保留结构化路径与幂等回执。；阶段D授权：可选PM maxAttempts默认3、本次1；响应model/token/duration台账及单次失败协议测试，不放宽校验。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。"
+    },
+    "software-design/verify/handoff.test.ts": {
+      "sha256": "817bed19698d0cf4f4ea61dd3346c04f7f6d3b55f8cf07ef0e4542e75614f9f6",
+      "reason": "新增正式 PM 协议夹具，验证模型、JSON、60000ms、三次错误反馈与耗尽拒绝、事务外网络、FR/AC/模块覆盖、并发幂等和源提交漂移回滚；不冒充 live 验收。；阶段D授权：可选PM maxAttempts默认3、本次1；响应model/token/duration台账及单次失败协议测试，不放宽校验。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。"
+    },
+    "workflow-orchestrator/renderer/src/api/client.ts": {
+      "sha256": "69c263b9168e610b2028bf2e890ef97ec128ba905fb9099efee3479c2eec5efb",
+      "reason": "正式交接客户端传递显式 deepseek/structural PM 模式。；2026-12-10授权修复：v4-pro官方参数、显式单次预算、逐次元数据及解析诊断、最近真实body续写、原设计输入页面恢复；保留严格验证和原测试。；阶段D授权：可选PM maxAttempts默认3、本次1；响应model/token/duration台账及单次失败协议测试，不放宽校验。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
+    },
+    "workflow-orchestrator/src/shared/api.ts": {
+      "sha256": "87e5448ac9247c633c32692145b36a065d7d48fe0fbe4509c51ca72438902c3c",
+      "reason": "密钥接口增加兼容的可选 memory/persistent 保存方式。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
+    },
     "requirements-engineering/README.md": {
       "sha256": "767d54ca9cb4776392ad79d61c88f1d7d24e28f98bcaeea41b0ff938e5b4a9a7",
       "reason": "说明当前 DeepSeek 模型配置、密钥存放和真实运行方式。"
@@ -163,12 +179,12 @@
       "reason": "保留既有需求工程、门禁及工具预算测试；将纯文本必须失败的旧断言替换为当前要求的有界纠正后保底落盘，检查精确文件内容、modifiedFiles 与透明记录。"
     },
     "workflow-orchestrator/src/adapters/contracts.ts": {
-      "sha256": "182ce50add276523de42beefc428680835d27bfdc6ea966a45813c8edcfebc1e",
-      "reason": "新增可选的内部 JSON 输出请求选项，不修改公开 HTTP API。"
+      "sha256": "267eeea93db9d9d02a8a9e57b77d88a5c3dd333dce1b2dc22044fa4001684a9d",
+      "reason": "新增可选的内部 JSON 输出请求选项，不修改公开 HTTP API。；2026-12-10授权修复：v4-pro官方参数、显式单次预算、逐次元数据及解析诊断、最近真实body续写、原设计输入页面恢复；保留严格验证和原测试。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。"
     },
     "workflow-orchestrator/src/adapters/native-api.ts": {
-      "sha256": "d04e33061b7ec06b9acb1b329e0ec8bfc5a06e392675939731c2aae5c6a24af4",
-      "reason": "保留既有工具预算、中文文案及离线行为；首轮强制写入、无工具回合有界纠正、参数与路径纠错；模型有文本但未写文件时在 fileScope 内确定性落盘并明确记录适配器行为，仍须通过后续门禁。"
+      "sha256": "5804d2f8b79ea527e0a48d6b280f5a2910ed0fd34c7e2d87480146d0d704180c",
+      "reason": "保留既有工具预算、中文文案及离线行为；首轮强制写入、无工具回合有界纠正、参数与路径纠错；模型有文本但未写文件时在 fileScope 内确定性落盘并明确记录适配器行为，仍须通过后续门禁。正式 PM 可指定单次传输；Hub 对已识别 HAMA/设计外层重试传入单次传输，OpenAI/Anthropic 均遵循上限，其他调用保持原重试默认值。；2026-12-10授权修复：v4-pro官方参数、显式单次预算、逐次元数据及解析诊断、最近真实body续写、原设计输入页面恢复；保留严格验证和原测试。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
     },
     "requirements-engineering/src/service.ts": {
       "sha256": "8bf7d1ed07b84556e55559c038bbf62573138e7410f186ed5f81d31a327746f6",
@@ -203,40 +219,40 @@
       "reason": "按实际角色与能力给任务着色，联动图例、分配矩阵和节点定位；独立页面布局适配。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
     },
     "workflow-orchestrator/src/core/pm-planner.ts": {
-      "sha256": "4048c96ed3284b9a600b10cbe993571bc4d3604849f6e088c91063f973003b33",
-      "reason": "D 导出任务输入输出、依赖、验证、人工门禁和分批执行顺序；Mermaid 使用无冲突 ID 与转义标签。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+      "sha256": "e8a80413f4f81c4b49ef0bff0ede4c0aeef3e8640f73d1fbb2db7b0cbe440a0f",
+      "reason": "D 导出任务输入输出、依赖、验证、人工门禁和分批执行顺序；Mermaid 使用无冲突 ID 与转义标签。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
     },
     "workflow-orchestrator/verify/planner-and-validator.verify.ts": {
       "sha256": "a20b6fdc25a13edf9cf23d16fe88fbed2f2b80f089c9d6fd470e9dfbb1e07c7a",
       "reason": "A/D 新增真实 PRD/PM JSON 导入保真、非法输入、纯文本与可落地方案导出回归；保留全部旧断言。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。校验中文内置示例与原版的模块分层、需求优先级及验收命令语义一致。"
     },
     "software-design/src/generator.ts": {
-      "sha256": "e6edc2af61e99e27e3c259a9ee11feb32c52ef19a0c8bef7d8e235b8927de076",
-      "reason": "真实 DeepSeek 设计暴露证据 ID 与模块归属错误；复用校验器证据集合给模型，有限自动纠错且保留严格校验，增加纠正后成功回归。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+      "sha256": "436f87292c77e57de4e4d3b28df5c996709b0f9878e9894eb744439726cc5a93",
+      "reason": "真实 DeepSeek 设计暴露证据 ID 与模块归属错误；复用校验器证据集合给模型，有限自动纠错且保留严格校验，增加纠正后成功回归。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。设计正文单次调用超时统一为用户要求的 60000ms。；2026-12-10授权修复：v4-pro官方参数、显式单次预算、逐次元数据及解析诊断、最近真实body续写、原设计输入页面恢复；保留严格验证和原测试。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。"
     },
     "workflow-orchestrator/src/adapters/index.ts": {
-      "sha256": "b5b6bf9f53a750e6f66c8674770037125f019ade98c1184d723984d266b94f8b",
-      "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+      "sha256": "dbf69ba8019d4ac5200dec4a51a3852d3dce5e07893a61ff6989f09830125004",
+      "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。按持久化 HAMA 工作流身份及既有设计节点识别有外层三次重试的文本调用，仅这些调用关闭内层重试，普通 JSON 文本请求不变。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
     },
     "workflow-orchestrator/src/adapters/resource-broker.ts": {
       "sha256": "52f4abec1de81ff88702ef5cb953b8444d4b6dcf293a88695900b0026b71cfb3",
       "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
     },
     "workflow-orchestrator/src/engines/pm-agent.ts": {
-      "sha256": "432a69748ad881968da9ef0da038681e98a7037a9dc236daac445eadd441b064",
-      "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+      "sha256": "209368abf77e47c4fb724b892fba0ec3745aaad310b888ff4f4cd3a744a294fb",
+      "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。复用 hybrid PM 增加严格 DeepSeek 分支：固定 deepseek-flash、JSON、60 秒、三次反馈校验，覆盖失败显式拒绝且不回退。；阶段D授权：可选PM maxAttempts默认3、本次1；响应model/token/duration台账及单次失败协议测试，不放宽校验。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。"
     },
     "software-design/src/design-validation.ts": {
       "sha256": "b39311b2fd0b4492630763e543adea0bcc5fd999b7c0ca05ab09bc3cebc92a69",
       "reason": "真实 DeepSeek 设计暴露证据 ID 与模块归属错误；复用校验器证据集合给模型，有限自动纠错且保留严格校验，增加纠正后成功回归。"
     },
     "software-design/verify/design-generation.test.ts": {
-      "sha256": "1249e4da566b3b744f1693dce66fd3d582750df2a742094333e183b4a0df5abd",
-      "reason": "真实 DeepSeek 设计暴露证据 ID 与模块归属错误；复用校验器证据集合给模型，有限自动纠错且保留严格校验，增加纠正后成功回归。"
+      "sha256": "885c41e7905a9cb725219b36eb6546589b35e0e698bf54c1b758411fc4c8c5e2",
+      "reason": "真实 DeepSeek 设计暴露证据 ID 与模块归属错误；复用校验器证据集合给模型，有限自动纠错且保留严格校验，增加纠正后成功回归。新增本地 HTTP 协议计数：设计的 HTTP/断连/结构错误及混合纠错最多三次、60000ms/JSON 配置；HAMA 外层请求最多三次且反馈具体结构错误；无外层普通 JSON 调用保留两次传输。；2026-12-10授权修复：v4-pro官方参数、显式单次预算、逐次元数据及解析诊断、最近真实body续写、原设计输入页面恢复；保留严格验证和原测试。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。"
     },
     "workflow-orchestrator/src/engines/orchestrator.ts": {
-      "sha256": "caa1230167fc7e47cd15398297953dad1789c201202366e9937007c403c86347",
-      "reason": "保留批准需求、验收标准和中文提示；仅对原生执行节点缺少交付文件自动重试一次，记录纠正提示并累计用量，沿用取消信号且不修改人工门禁与暂停恢复语义。"
+      "sha256": "a5a46a70e1259f999648f706edf9145fd05339b7d496f3c7531163dfe3490a48",
+      "reason": "保留批准需求、验收标准和中文提示；仅对原生执行节点缺少交付文件自动重试一次，记录纠正提示并累计用量，沿用取消信号且不修改人工门禁与暂停恢复语义。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
     },
     "requirements-engineering/src/demo.ts": {
       "sha256": "a898ccffb67d0d1a024631ca4b74d80037e5ddb317da169564c115f434239314",
@@ -263,28 +279,28 @@
       "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
     },
     "workflow-orchestrator/renderer/src/components/DesignHandoffPanel.tsx": {
-      "sha256": "64cc52932b6062da8e0d4015dfc5ea957ece5fd26f26ac9500d766d39f730747",
-      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+      "sha256": "aadb74902e6b6a7fbf0094987e8cf6ce08b73aec6625bfe79a3d74867d2d2d39",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。正式交接页面默认选择严格真实 DeepSeek PM，保留显式结构化选项。；阶段D授权：可选PM maxAttempts默认3、本次1；响应model/token/duration台账及单次失败协议测试，不放宽校验。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。"
     },
     "workflow-orchestrator/renderer/src/components/DesignReviewPanel.tsx": {
       "sha256": "0c5e7e0ac0c4175217b291b6267b01c15ad4f60a61b8bf151d15fcac2be0ffa8",
       "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
     },
     "workflow-orchestrator/renderer/src/components/DesignStart.tsx": {
-      "sha256": "4f79c7bbfa2ece3282b95244166a3be56a9ce52d285ddb3fdfaf2cbbcad12197",
-      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+      "sha256": "1910a5b9b1ae219fe45a8ade0b450726aa002a9944369fcbf00464d9ce3f16db",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；2026-12-10授权修复：v4-pro官方参数、显式单次预算、逐次元数据及解析诊断、最近真实body续写、原设计输入页面恢复；保留严格验证和原测试。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。"
     },
     "workflow-orchestrator/renderer/src/i18n.ts": {
-      "sha256": "74a1ce506f7213be5ebc2861ac9af167a2ef8a9decc1e89d862d9a42f235b4c6",
-      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+      "sha256": "09d3d6e6243d29d87d421731dacabd40480635a3077b37d10dd1fdf76008deb5",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
     },
     "workflow-orchestrator/renderer/src/views/CapabilitiesView.tsx": {
-      "sha256": "b4cac1e4b325da45c06aef47487859aa9af81fcc7a5d1788ced7acff197b596a",
-      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+      "sha256": "ef150a272a938f5c1f193f8dad9ccb2f58a127a1f80802d8586b8013db37f6b6",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。模型池增加仅本次运行内存保存选择，明确清除与服务重启语义，并传入现有密钥接口。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。"
     },
     "workflow-orchestrator/renderer/src/views/WorkstationView.tsx": {
-      "sha256": "8af7a6baf99a091658cc3ba09d662951a6da8ef4f93830bb3a432201ea833d98",
-      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+      "sha256": "2eddda43c5fb2e09e726dc17a53c97c49f80b8c2843ba1e9096f96406edf8088",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
     },
     "workflow-orchestrator/src/adapters/acp-client.ts": {
       "sha256": "40f2864e9ab55883b6508932ab0bb8f906a4bcc9d070ecfff5ff764fd507d892",
@@ -327,44 +343,44 @@
       "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
     },
     "workflow-orchestrator/src/engines/certifier.ts": {
-      "sha256": "fd36637fe8df1e623853bba3a7e1348858d0dc270ce87c52d6047a1a08061dce",
-      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+      "sha256": "d3ba7fce606e82397f82db9da53e7ff90517c9cacbe86ff90e143c469aa25a69",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
     },
     "workflow-orchestrator/src/engines/dreaming.ts": {
       "sha256": "5acab5b191e7ca36c8f9baee8feec2ca142b3b9f190724474b2db4949d0e74e8",
       "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
     },
     "workflow-orchestrator/src/engines/planner.ts": {
-      "sha256": "f10eddd2ce89f3cab1d85da07ddea8886dfd4360981c4b6ec9f7626786891cf9",
-      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+      "sha256": "faf823b186d2a0a774eaf46a63125eb6aa9af2d45cfa4097dbe9294498e543fd",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。正式 PM 预规划复用 hybrid 和原工作流持久化，异步网络结束后返回同步提交步骤供交接事务使用。；阶段D授权：可选PM maxAttempts默认3、本次1；响应model/token/duration台账及单次失败协议测试，不放宽校验。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。"
     },
     "workflow-orchestrator/src/sandbox/git-worktree.ts": {
       "sha256": "bdee59c6f82a3b14622e6ddeea25b91a1277ee3de0596dc1d7cab42aef41ace7",
       "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
     },
     "workflow-orchestrator/src/sandbox/process-runner.ts": {
-      "sha256": "02aa8d76d02d2c2ef4126e2cb07f18341cc2442a8fac0072915adab6b5c99bb7",
-      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+      "sha256": "150e2e39fba92aee6be0f9ce08e48cb4086755a0b93a614b99b9f05ecb82c2f2",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
     },
     "workflow-orchestrator/src/server/http-router.ts": {
-      "sha256": "30198329072154f56765fedc90d397002e8eddb481c7f7b46722fe712ad48d73",
-      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+      "sha256": "c682f229740bc44bd4e2bf44f4cbdbc62474f2ba1b01d1568f7c9bffd5011f41",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。等待正式异步 PM 交接并校验、传递密钥 memory/persistent 保存方式。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
     },
     "workflow-orchestrator/src/server/secret-vault.ts": {
-      "sha256": "fdaffc23f59ac737b89a015d5359eda5683a2e339ef74985913460a5e337ae04",
-      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+      "sha256": "e09cb383404ff4cd9853c3dee70318b0d5042a8997e35cba72ec1873bff14b6c",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。内存覆盖值与磁盘集合隔离，其他提供商保存不夹带内存值；空内存值屏蔽旧值直到重启，状态不输出密钥片段。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。"
     },
     "workflow-orchestrator/src/shared/errors.ts": {
       "sha256": "1c4eeb1bf8ee4ce2b9b049af83d8a5b65e29a54f8f86bdb6deaa6dc13e023ac9",
       "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
     },
     "workflow-orchestrator/src/shared/validation.ts": {
-      "sha256": "14ec8057e28b138891ae93c4c0779cf68ab61326474ef891d905a36927f1ba02",
-      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+      "sha256": "b7adbb722f2e726091443f3e172c38e9fb99bb30a3d1fbe8940b672083429d6f",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
     },
     "workflow-orchestrator/src/store/database.ts": {
-      "sha256": "f2416425bd0370100d196c036c1dd5313583517217090c122e579d5a5a5f87a8",
-      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+      "sha256": "582939d148d2ce4580e4e20f09c8c177daef10ca75cc1c9cde500cb0e30332be",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
     },
     "workflow-orchestrator/src/store/schema.ts": {
       "sha256": "78c41d86e95964687b0ab2d40f339831b208ebb3609e6fad7b025a3071fa6f70",
@@ -377,9 +393,45 @@
     "workflow-orchestrator/verify/orchestrator-and-sandbox.verify.ts": {
       "sha256": "0518bc6e8ddf010f35c776c1feb083d43e92e8b28bbad735d39b44b56ae685dc",
       "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+    },
+    "software-design/src/design-schema.ts": {
+      "sha256": "505e72b58c46b128cfd56711e99d190d98ce574a40116c4e071763a0ccdef67a",
+      "reason": "；2026-12-10授权修复：v4-pro官方参数、显式单次预算、逐次元数据及解析诊断、最近真实body续写、原设计输入页面恢复；保留严格验证和原测试。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。"
+    },
+    "workflow-orchestrator/src/shared/types.ts": {
+      "sha256": "31dd0e0b616af05d75d45750ad036d4c9e6d3ba610cbd2dd5983ac5cfdd63e45",
+      "reason": "；阶段D授权：可选PM maxAttempts默认3、本次1；响应model/token/duration台账及单次失败协议测试，不放宽校验。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
+    },
+    "workflow-orchestrator/renderer/src/views/RunsAuditView.tsx": {
+      "sha256": "b19fb09aebf9b6b3b73a739b8927ab3df4a75a4eb630e5dc6fe5dd56103f4aaa",
+      "reason": "真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
+    },
+    "workflow-orchestrator/src/core/telemetry.ts": {
+      "sha256": "c3f2b9c148869e84fd8ecfa1680330b6b8a48675aac2bdbe7fd62e823d4e22e0",
+      "reason": "真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
+    },
+    "workflow-orchestrator/src/sandbox/contracts.ts": {
+      "sha256": "71bff856cdda2dc47e4c91d6d0095f0d0c6c73c57e2940b100902286dcead3dd",
+      "reason": "真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
+    },
+    "workflow-orchestrator/src/server/runtime.ts": {
+      "sha256": "d04891bba9fe361e2fec6fe93841003b087fada40504e8e71b7b0a9798e0f309",
+      "reason": "真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
     }
   },
   "localAdditions": {
+    "software-design/verify/secret-memory.test.ts": {
+      "sha256": "81b01ad3fe5cb1b606d2599f7268cbcf5cabbcc10f2a1440924beae9dc5e66f6",
+      "reason": "假密钥验证内存不落盘、其他提供商保存隔离、清除与重启、旧磁盘配置兼容，以及 HTTP/数据库输出不含内存密钥。"
+    },
+    "workflow-orchestrator/verify/live-selection-ui.fixture.tsx": {
+      "sha256": "825370af036d28ca71158c89cb1cc5db77b06e570c57051170734d2fea165acc",
+      "reason": "用实际 React 组件渲染检查内存/持久化密钥和正式 DeepSeek/结构化 PM 选择控件及说明。"
+    },
+    "workflow-orchestrator/verify/live-selection-ui.verify.ts": {
+      "sha256": "10ff919cdd6f0e2b799ab7127313c373cc910a14f9dfebbad1fd69f9551c05ee",
+      "reason": "由现有 verify:gates 自动发现，使用 renderer JSX 配置运行真实页面组件渲染回归。"
+    },
     "workflow-orchestrator/verify/native-api-deliverable.verify.ts": {
       "sha256": "4f61bd367f9a597483b57a317d57c767b107dbe0333fd6d99791180f0676a576",
       "reason": "通过真实本地 HTTP 工具循环验证纯文本保底、reasoning、JSON/路径纠错、取消与范围约束、离线和只读行为，以及独立第二部分整图完成和有界自动重试；由现有 verify:gates 自动发现并纳入 check。"
@@ -387,6 +439,26 @@
     "workflow-orchestrator/renderer/src/views/IndependentDebugView.tsx": {
       "sha256": "2e7d57c09927a95750d10d2e98273c84454ef25104ab09a5664b140d2fbd5b65",
       "reason": "用户明确要求独立第二部分视图；复用现有 API、TwinGraphCanvas 与工作流持久化。；补齐中文本地化展示。"
+    },
+    "workflow-orchestrator/renderer/src/components/ProductPanel.tsx": {
+      "sha256": "cc509528f4eb2bd0e184b7699a4c39477697fd0fda277b833b17295be4966662",
+      "reason": "真实编码执行桥：新增文件树、README、验收结果、启动命令和下载产物面板。"
+    },
+    "workflow-orchestrator/src/adapters/agent-coder.ts": {
+      "sha256": "62f6be97d5e40ec8f590fd5d203fe42aa7ba8eda5744bc4fccf87bffa6fcfd78",
+      "reason": "真实编码执行桥：新增 headless 编码执行器、并发限制、超时取消和健康探测。"
+    },
+    "workflow-orchestrator/src/engines/agent-prompt.ts": {
+      "sha256": "f484b490059f4a58fb8b4b94859f735996a7f925555df46a8cfd5b2a19006fa5",
+      "reason": "真实编码执行桥：新增内嵌完整角色定义、任务契约、需求与失败反馈的自包含提示词。"
+    },
+    "workflow-orchestrator/src/engines/product-manager.ts": {
+      "sha256": "a42adeda4453a2710e4c1d211ea143b5364fa10b3e6729f0e0de33f6e3ee59ec",
+      "reason": "真实编码执行桥：新增安全快照、逐条验收证据、文件预览与 ZIP 归档。"
+    },
+    "workflow-orchestrator/verify/agent-coder-bridge.verify.ts": {
+      "sha256": "cabcaaa09ae177ff2029b8d53b720dcba16172b0e0625ea88e63451d4f7a0811",
+      "reason": "真实编码执行桥：新增提示词、执行重试、超时并发、HTTP 产物、端到端与编排脚本回归。"
     }
   }
 }
