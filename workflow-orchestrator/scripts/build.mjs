@@ -36,7 +36,8 @@ await esbuild({
   format: 'cjs',
   sourcemap: true,
   define: {'import.meta.dirname': '__dirname'},
-  external: ['node:sqlite'],
+  // esbuild 由产物管理器在运行时动态加载（生成可运行预览页），不打进服务端包。
+  external: ['node:sqlite', 'esbuild'],
 });
 
 if (!process.argv.includes('--main-only')) {

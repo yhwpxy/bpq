@@ -29,7 +29,7 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^6.0.0",
-    "electron": "^44.5.1",
+    "electron": "^44.12.2",
     "esbuild": "^0.27.0",
     "gts": "^7.0.0",
     "tsx": "^4.19.3",

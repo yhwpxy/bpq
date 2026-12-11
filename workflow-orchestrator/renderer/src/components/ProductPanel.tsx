@@ -29,6 +29,8 @@ export interface ProductPanelManifest {
   acResults: ProductPanelAcResult[];
   readmePath: string | null;
   startCommand: string | null;
+  /** 可在浏览器打开的产物入口（相对 files/）；null 表示快照时未找到浏览器入口。 */
+  previewPath?: string | null;
   generatedAt: string;
   fileCount: number;
   totalBytes: number;
@@ -108,6 +110,15 @@ function errorMessage(error: unknown, file = false): string {
     return '暂时无法访问产物，请检查登录状态与访问权限。';
   }
   return file ? '无法读取文件，请重试，或下载 ZIP 后查看。' : '产物加载失败，请检查连接后重试。';
+}
+
+/** 预览站点 URL：鉴权 token 放在查询参数中，配合新标签页打开。 */
+function productPreviewUrl(runId: string): string {
+  const boot = window.__ORCH_BOOT__;
+  const base = boot?.apiBaseUrl ?? window.location.origin;
+  const token = boot?.token ??
+    new URLSearchParams(window.location.search).get('token') ?? '';
+  return `${base}/api/products/${encodeURIComponent(runId)}/preview?token=${encodeURIComponent(token)}`;
 }
 
 function Failure({message, retry}: {message: string; retry?: () => void}) {
@@ -354,6 +365,16 @@ function ProductPanelContent({runId, onClose, fetchManifest, fetchTree, fetchFil
         <p style={styles.muted}>运行 ID：<code style={styles.code}>{runId}</code></p>
       </div>
       <div style={styles.row}>
+        {manifest && <button
+          type="button"
+          className="btn btn-primary"
+          style={styles.button}
+          disabled={!manifest.previewPath}
+          title={manifest.previewPath
+            ? '在新标签页打开产物预览页，页面顶部展示逐条 AC 状态横幅。'
+            : '此运行未生成浏览器可运行入口（快照时产物中没有 HTML 或 TS/JS 入口）。'}
+          onClick={() => window.open(productPreviewUrl(runId), '_blank', 'noopener')}
+        >打开预览</button>}
         {manifest && <button type="button" className="btn" style={styles.button} disabled={downloading} onClick={() => void download()}>{downloading ? '正在准备 ZIP…' : '下载 ZIP'}</button>}
         {onClose && <button type="button" className="btn" style={styles.button} onClick={onClose}>关闭</button>}
       </div>

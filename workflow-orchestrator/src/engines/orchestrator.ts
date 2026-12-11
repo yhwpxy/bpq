@@ -717,7 +717,7 @@ export class WorkflowOrchestratorEngine {
             status: 'succeeded',
             finishedAt: new Date().toISOString(),
           });
-          this.snapshotProduct(runId);
+          void this.snapshotProduct(runId);
           this.broadcast(
             'run.status',
             {workflowId: run.workflowId, runId},
@@ -1424,27 +1424,44 @@ export class WorkflowOrchestratorEngine {
     }
   }
 
-  private snapshotProduct(runId: string): void {
+  private async snapshotProduct(runId: string): Promise<void> {
     const run = this.store.getRun(runId);
     if (!run.worktreePath || !existsSync(run.worktreePath)) return;
     const workflow = this.store.getWorkflow(run.workflowId);
     const version = this.store.getVersion(run.versionId);
     try {
-      const manifest = this.productManager.snapshotRunProduct({
+      const manifest = await this.productManager.snapshotRunProduct({
         workflowId: workflow.id, workflowCode: workflow.code, workflowTitle: workflow.title,
         runId, versionNumber: version.versionNumber, versionLabel: version.label,
         worktreePath: run.worktreePath, nodes: this.store.listGraphNodes(runId),
         attempts: this.store.listAttempts(runId), goalSpec: version.goalSpec,
       });
-      this.store.appendAudit({
-        workflowId: workflow.id, runId, category: 'execution', author: '产物管理器',
-        title: '产物快照已生成', detail: `已保存 ${manifest.fileCount} 个文件和产物清单。`,
-      });
+      this.appendProductAudit(
+        workflow.id, runId, '产物快照已生成',
+        `已保存 ${manifest.fileCount} 个文件和产物清单。`,
+      );
     } catch (error) {
+      this.appendProductAudit(
+        workflow.id, runId, '产物快照失败',
+        error instanceof Error ? error.message : String(error),
+      );
+    }
+  }
+
+  /**
+   * 快照含异步打包步骤，可能在宿主拆除（数据库关闭）后完成；
+   * 审计是尽力而为的旁路记录，不因库已关闭而抛出未处理异常。
+   */
+  private appendProductAudit(
+    workflowId: string, runId: string, title: string, detail: string,
+  ): void {
+    try {
       this.store.appendAudit({
-        workflowId: workflow.id, runId, category: 'execution', author: '产物管理器',
-        title: '产物快照失败', detail: error instanceof Error ? error.message : String(error),
+        workflowId, runId, category: 'execution', author: '产物管理器',
+        title, detail,
       });
+    } catch {
+      // 数据库已关闭或写入失败：放弃本次审计记录。
     }
   }
 

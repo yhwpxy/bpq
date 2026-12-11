@@ -7,7 +7,7 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
-import {isAbsolute, join, relative, resolve, sep, win32} from 'node:path';
+import {extname, isAbsolute, join, relative, resolve, sep, win32} from 'node:path';
 import {deflateRawSync} from 'node:zlib';
 import {OrchestratorError} from '../shared/errors.ts';
 import type {GoalSpec, GraphNode, NodeAttemptRecord} from '../shared/types.ts';
@@ -41,6 +41,8 @@ export interface ProductManifest {
   acResults: ProductAcResult[];
   readmePath: string | null;
   startCommand: string | null;
+  /** 可在浏览器打开的产物入口（相对 files/）；null 表示快照时未找到浏览器入口。 */
+  previewPath: string | null;
   generatedAt: string;
   fileCount: number;
   totalBytes: number;
@@ -236,10 +238,121 @@ function crc32(buffer: Buffer): number {
   return (crc ^ 0xffffffff) >>> 0;
 }
 
+/** 产物预览站点支持的 MIME 类型（未知类型按二进制下载处理）。 */
+const SITE_MIME: Record<string, string> = {
+  '.html': 'text/html', '.htm': 'text/html',
+  '.js': 'text/javascript', '.mjs': 'text/javascript',
+  '.css': 'text/css', '.svg': 'image/svg+xml',
+  '.json': 'application/json', '.txt': 'text/plain',
+  '.md': 'text/markdown',
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif', '.webp': 'image/webp', '.ico': 'image/x-icon',
+  '.woff': 'font/woff', '.woff2': 'font/woff2',
+};
+
+function escapeHtml(text: string): string {
+  return text.replace(/[&<>"']/g, character => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  })[character]!);
+}
+
+/**
+ * 预览页顶部横幅：展示运行任务与逐条 AC 状态。
+ * 数据以 JSON 注入并由脚本用 textContent 渲染，防止产物内容注入 HTML。
+ */
+function bannerBlock(manifest: ProductManifest): string {
+  const data = JSON.stringify({
+    workflowCode: manifest.workflowCode ?? '',
+    workflowTitle: manifest.workflowTitle,
+    runId: manifest.runId,
+    versionNumber: manifest.versionNumber,
+    versionLabel: manifest.versionLabel ?? '',
+    generatedAt: manifest.generatedAt,
+    tasks: manifest.tasks,
+    acResults: manifest.acResults,
+  }).replace(/</g, '\\u003c');
+  return `<style>
+#__bpq-preview-banner{position:fixed;top:0;left:0;right:0;z-index:2147483000;background:#1f2328;color:#e6e8eb;font:12px/1.5 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+#__bpq-preview-banner .b-inner{padding:8px 12px;display:flex;gap:10px;align-items:flex-start}
+#__bpq-preview-banner .b-title{font-weight:600;white-space:nowrap}
+#__bpq-preview-banner .b-ac{display:flex;flex-wrap:wrap;gap:4px 12px;flex:1;min-width:0}
+#__bpq-preview-banner .b-ac span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:360px}
+#__bpq-preview-banner .b-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:baseline}
+#__bpq-preview-banner .passed{color:#7ee2a8}
+#__bpq-preview-banner .failed{color:#ff8f8f}
+#__bpq-preview-banner .unverified{color:#a8b0ba}
+#__bpq-preview-banner .b-btn{background:none;border:1px solid #454c55;color:#c8cdd3;border-radius:4px;cursor:pointer;padding:1px 8px;font-size:11px}
+#__bpq-preview-banner.collapsed .b-ac{display:none}
+</style>
+<div id="__bpq-preview-banner"><div class="b-inner">
+<span class="b-title">产物预览</span>
+<div class="b-ac" id="__bpq-preview-ac"></div>
+<button type="button" class="b-btn" id="__bpq-preview-toggle">收起</button>
+</div></div>
+<script>
+window.__BPQ_PREVIEW__ = ${data};
+(function () {
+  var acBox = document.getElementById('__bpq-preview-ac');
+  var data = window.__BPQ_PREVIEW__;
+  var legend = document.createElement('span');
+  var succeeded = data.tasks.filter(function (t) { return t.status === 'succeeded'; }).length;
+  legend.textContent = (data.workflowCode ? data.workflowCode + ' · ' : '') + data.workflowTitle + ' · 运行 ' + data.runId + ' · 任务 ' + succeeded + '/' + data.tasks.length;
+  acBox.appendChild(legend);
+  var labels = {passed: '通过', failed: '失败', unverified: '未验证'};
+  var colors = {passed: '#2da44e', failed: '#cf222e', unverified: '#6e7681'};
+  (data.acResults || []).forEach(function (ac) {
+    var item = document.createElement('span');
+    item.className = ac.status === 'passed' ? 'passed' : ac.status === 'failed' ? 'failed' : 'unverified';
+    var dot = document.createElement('span');
+    dot.className = 'b-dot';
+    dot.style.background = colors[ac.status] || colors.unverified;
+    item.appendChild(dot);
+    item.appendChild(document.createTextNode(ac.id + ' ' + labels[ac.status] + ' · ' + ac.criterion));
+    acBox.appendChild(item);
+  });
+  if ((data.acResults || []).length === 0) {
+    var empty = document.createElement('span');
+    empty.className = 'unverified';
+    empty.textContent = '无逐条 AC 记录';
+    acBox.appendChild(empty);
+  }
+  var banner = document.getElementById('__bpq-preview-banner');
+  document.getElementById('__bpq-preview-toggle').addEventListener('click', function () {
+    var collapsed = banner.classList.toggle('collapsed');
+    this.textContent = collapsed ? '展开' : '收起';
+  });
+})();
+</script>`;
+}
+
+/** 在既有 HTML 页面（产物自带入口）中注入横幅，不触碰其余内容。 */
+function injectPreviewBanner(html: string, manifest: ProductManifest): string {
+  const block = bannerBlock(manifest);
+  const bodyClose = html.toLowerCase().lastIndexOf('</body>');
+  if (bodyClose >= 0) {
+    return html.slice(0, bodyClose) + block + html.slice(bodyClose);
+  }
+  return html + block;
+}
+
+/** 为打包产物生成自包含预览页（横幅 + #app 挂载点 + 打包脚本）。 */
+function buildPreviewShell(bundledJs: string, manifest: ProductManifest): string {
+  return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>产物预览 · ${escapeHtml(manifest.workflowTitle)}</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f0f2f5;font-family:system-ui,"Segoe UI","Microsoft YaHei",sans-serif}
+</style></head><body>
+${bannerBlock(manifest)}
+<div id="app"></div>
+<script>${bundledJs}</script>
+</body></html>`;
+}
+
 export class ProductManager {
   constructor(private readonly dataDir: string) {}
 
-  snapshotRunProduct(input: SnapshotProductInput): ProductManifest {
+  async snapshotRunProduct(input: SnapshotProductInput): Promise<ProductManifest> {
     validateId(input.workflowId);
     validateId(input.runId);
     const source = resolve(input.worktreePath);
@@ -311,14 +424,24 @@ export class ProductManager {
       acResults: buildAcResults(input, nodes),
       readmePath,
       startCommand,
+      previewPath: null,
       generatedAt: new Date().toISOString(),
       fileCount: files.length,
       totalBytes: files.reduce((sum, file) => sum + file.size, 0),
     };
+    // 浏览器预览：TS/JS 单文件入口会被打包为自包含页面；HTML 入口在访问时注入横幅。
+    const previewPath = await this.buildPreviewPage(filesDir, manifest);
+    const finalFiles = collectFiles(makeTree(filesDir));
+    const finalManifest: ProductManifest = {
+      ...manifest,
+      previewPath,
+      fileCount: finalFiles.length,
+      totalBytes: finalFiles.reduce((sum, file) => sum + file.size, 0),
+    };
     const manifestPath = join(runDir, 'product-manifest.json');
     if (lstatIfPresent(manifestPath)?.isSymbolicLink()) forbiddenPath();
-    writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
-    return manifest;
+    writeFileSync(manifestPath, `${JSON.stringify(finalManifest, null, 2)}\n`, 'utf8');
+    return finalManifest;
   }
 
   findRunProductDir(runId: string): string | null {
@@ -355,6 +478,106 @@ export class ProductManager {
       throw new OrchestratorError('NOT_FOUND', '未找到该运行的产物记录', 404);
     }
     return filesDir;
+  }
+
+  /**
+   * 生成浏览器可运行入口：
+   * - 产物自带 HTML → 直接以其为入口（横幅在访问时注入）；
+   * - 有 TS/JS 单文件入口 → esbuild 打包成自包含 `_preview/index.html`；
+   * - 都没有 → 返回 null（面板按钮禁用并提示原因）。
+   */
+  private async buildPreviewPage(
+    filesDir: string,
+    manifest: ProductManifest,
+  ): Promise<string | null> {
+    const allFiles = collectFiles(makeTree(filesDir));
+    const htmlEntry =
+      allFiles.find(file => /(^|\/)index\.html$/i.test(file.path)) ??
+      allFiles.find(file => /\.html?$/i.test(file.path));
+    if (htmlEntry) {
+      return htmlEntry.path;
+    }
+    const scriptEntry =
+      ['src/index.ts', 'index.ts', 'src/index.mjs', 'index.mjs',
+        'src/index.js', 'index.js']
+        .map(candidate => allFiles.find(file => file.path === candidate))
+        .find((file): file is ProductTreeNode => Boolean(file)) ??
+      allFiles.find(file => /\.ts$/.test(file.path));
+    if (!scriptEntry) {
+      return null;
+    }
+    let bundledJs: string;
+    try {
+      const esbuild = await import('esbuild');
+      const result = await esbuild.build({
+        entryPoints: [join(filesDir, ...scriptEntry.path.split('/'))],
+        bundle: true,
+        platform: 'browser',
+        format: 'iife',
+        target: 'es2020',
+        write: false,
+        logLevel: 'silent',
+      });
+      bundledJs = result.outputFiles?.[0]?.text ?? '';
+    } catch {
+      // esbuild 不可用（如生产环境未安装开发依赖）时降级为无预览，不阻断快照。
+      return null;
+    }
+    if (!bundledJs) {
+      return null;
+    }
+    const previewDir = join(filesDir, '_preview');
+    mkdirSync(previewDir, {recursive: true});
+    writeFileSync(
+      join(previewDir, 'index.html'),
+      buildPreviewShell(bundledJs, manifest),
+      'utf8',
+    );
+    return '_preview/index.html';
+  }
+
+  /**
+   * 预览站点读取：默认文档为 manifest.previewPath（缺失时回退 index.html），
+   * HTML 响应按需注入 AC 横幅；路径穿越与符号链接一律拒绝。
+   */
+  readSiteFile(
+    runId: string,
+    relPath: string,
+  ): {readonly content: Buffer; readonly mime: string} | null {
+    const manifest = this.getManifest(runId);
+    const root = this.getFilesDir(runId);
+    const cleaned = relPath.replace(/^\/+/, '');
+    const resolved = cleaned === ''
+      ? resolve(root, manifest.previewPath ?? 'index.html')
+      : resolve(root, cleaned);
+    const normalized = relative(root, resolved);
+    if (!normalized || normalized === '..' ||
+      normalized.startsWith(`..${sep}`) || isAbsolute(normalized)) forbiddenPath();
+    let current = root;
+    for (const part of normalized.split(sep)) {
+      current = join(current, part);
+      if (lstatIfPresent(current)?.isSymbolicLink()) forbiddenPath();
+    }
+    const info = lstatIfPresent(resolved);
+    if (!info?.isFile()) {
+      if (cleaned === '' && manifest.previewPath) {
+        return this.readSiteFile(runId, 'index.html');
+      }
+      return null;
+    }
+    const mime = SITE_MIME[extname(resolved).toLowerCase()] ??
+      'application/octet-stream';
+    let content = readFileSync(resolved);
+    if (mime === 'text/html' && !content.includes('__bpq-preview-banner')) {
+      content = Buffer.from(
+        injectPreviewBanner(content.toString('utf8'), manifest),
+        'utf8',
+      );
+    }
+    return {
+      content,
+      mime: mime.startsWith('text/') ? `${mime}; charset=utf-8` : mime,
+    };
   }
 
   getTree(runId: string): {

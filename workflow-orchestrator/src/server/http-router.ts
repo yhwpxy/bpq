@@ -483,6 +483,42 @@ export class OrchestratorHttpServer {
         }
         return;
       }
+      // 产物预览：302 到站点默认文档；token 沿用查询参数，便于新标签页直接访问。
+      const previewMatch = /^\/api\/products\/([^/]+)\/preview$/.exec(path);
+      if (method === 'GET' && previewMatch) {
+        const runId = decodeURIComponent(previewMatch[1]!);
+        const token = url.searchParams.get('token') ?? '';
+        res.writeHead(302, {
+          Location: `/api/products/${encodeURIComponent(runId)}/site/?token=${encodeURIComponent(token)}`,
+        });
+        res.end();
+        return;
+      }
+      const siteMatch = /^\/api\/products\/([^/]+)\/site(\/(.*))?$/.exec(path);
+      if (method === 'GET' && siteMatch) {
+        const runId = decodeURIComponent(siteMatch[1]!);
+        const rel = decodeURIComponent(siteMatch[3] ?? '');
+        try {
+          const file = this.orchestrator.productManager.readSiteFile(runId, rel);
+          if (!file) {
+            this.writeJson(res, 404, {
+              error: '产物预览不可用：此运行未生成浏览器入口，或路径不存在。',
+            });
+            return;
+          }
+          res.writeHead(200, {
+            'Content-Type': file.mime,
+            'Content-Length': file.content.length,
+            'Cache-Control': 'no-store',
+          });
+          res.end(file.content);
+        } catch (error) {
+          this.writeJson(res, 404, {
+            error: error instanceof Error ? error.message : '产物预览读取失败',
+          });
+        }
+        return;
+      }
       const requirements = this.requirements;
       if (this.designHandoffs) {
         const handoff = /^\/api\/designs\/([\w-]+)\/revisions\/([1-9]\d*)\/handoff$/.exec(path);
