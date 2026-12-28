@@ -1,5 +1,6 @@
 import {spawn} from 'node:child_process';
-import {existsSync} from 'node:fs';
+import {randomUUID} from 'node:crypto';
+import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import process from 'node:process';
@@ -17,9 +18,36 @@ const {createOrchestratorRuntime} = require(runtimeEntry);
 
 const rendererDir = resolve(root, 'dist/renderer');
 const port = Number(process.env['ORCH_PORT'] ?? '4190');
+const dataDir =
+  process.env['ORCH_DATA_DIR'] ?? resolve(root, '.orchestrator');
+
+function resolveSessionToken() {
+  const configured = process.env['ORCH_TOKEN']?.trim();
+  if (configured) return configured;
+  const tokenFile = resolve(dataDir, 'web-access-token');
+  try {
+    if (existsSync(tokenFile)) {
+      const saved = readFileSync(tokenFile, 'utf8').trim();
+      if (saved) return saved;
+    }
+  } catch {
+    // 无法读取时生成新 token，仅影响本次访问链接。
+  }
+  const generated = randomUUID().replace(/-/g, '');
+  try {
+    mkdirSync(dataDir, {recursive: true});
+    writeFileSync(tokenFile, `${generated}\n`, {encoding: 'utf8', mode: 0o600});
+  } catch {
+    // 文件不可写不阻断本地工作台启动。
+  }
+  return generated;
+}
+
+// 固定访问 token，避免每次重启工作台都让已打开的编排器链接失效。
+process.env['ORCH_TOKEN'] = resolveSessionToken();
 
 const runtime = await createOrchestratorRuntime({
-  dataDir: process.env['ORCH_DATA_DIR'] ?? resolve(root, '.orchestrator'),
+  dataDir,
   port: Number.isFinite(port) ? port : 4190,
   staticDir: existsSync(rendererDir) ? rendererDir : null,
   seedSample: true,

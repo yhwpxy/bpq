@@ -1,0 +1,35 @@
+[1] preparing git workspace…
+    base commit 213b9386
+[2] workspace ws-ddc5f8e6
+[3] workflow wf-e1ab319b WF-006 | nodes 18 | valid true | reqs 3 | acs 3
+     AC-01 → node --test --test-force-exit --test-timeout=30000 test/ui-smoke.test.mjs test/marketplace-v2.test.mjs
+     AC-02 → node --test --test-force-exit --test-timeout=30000 test/search-related.test.mjs
+     AC-03 → node --test --test-force-exit --test-timeout=30000 test/ui-smoke.test.mjs test/marketplace-v2.test.mjs test/search-related.test.mjs test/similar-products.test.mjs
+[4] after patch1 nodes: START:start:control:supports | P2.T1:task:agent-coder:implements | DONE:done:control:supports | CLI.B:task:agent-coder:implements | CLI.C:task:agent-coder:implements | CLI.GATE:gate_shell:tool:verifies
+[5] validation valid: true | errors: 0 | warnings: 0
+    edges: START→P2.T1 START→CLI.B P2.T1→CLI.C CLI.B→CLI.C CLI.C→CLI.GATE CLI.GATE→DONE
+[6] trial passed: true ""
+    version ver-ef91cc9c v1.0
+[7] run run-fb82f399 status running
+    [t] 20:48:48 run=waiting_human | START:succeeded P2.T1:waiting_human DONE:pending CLI.B:pending CLI.C:pending CLI.GATE:pending
+[8] preflight gate: 编码智能体预算预检 | 本次编码任务数：3 并发上限 ORCH_AGENT_CONCURRENCY：2 单任务超时 ORCH_AGENT_TIMEOUT_MS：600000 毫秒 执行命令 ORCH_AGENT_CMD：node D:\test\orchestrator-handoff-20261227\orchestrator\scripts\opencode-cli-agent.mjs 模型 ORCH_AGENT_MODEL：deepseek-v4.1-flash 批准后开始执行；同一运行仅确认一次。
+    resolved → 200 run: running
+    [t] 20:48:52 run=running | START:succeeded P2.T1:running DONE:pending CLI.B:running CLI.C:pending CLI.GATE:pending
+    [t] 20:49:08 run=running | START:succeeded P2.T1:running DONE:pending CLI.B:succeeded CLI.C:pending CLI.GATE:pending
+    [t] 20:50:00 run=running | START:succeeded P2.T1:succeeded DONE:pending CLI.B:succeeded CLI.C:running CLI.GATE:pending
+    [t] 20:50:28 run=running | START:succeeded P2.T1:succeeded DONE:pending CLI.B:succeeded CLI.C:succeeded CLI.GATE:running
+    [t] 20:50:36 run=succeeded | START:succeeded P2.T1:succeeded DONE:succeeded CLI.B:succeeded CLI.C:succeeded CLI.GATE:succeeded
+[9] terminal: succeeded | spent $0 | nodes:
+    START      start      succeeded  att=1 START 控制同步完成。
+    P2.T1      task       succeeded  att=1 >\r\n <h3>${escapeHtml(s.title)}</h3>\r\n <div class=\"price\">${price(s.priceCents)}</div>\r\n </div>\r\n </a
+    DONE       done       succeeded  att=1 所有上游门禁和检查点均已认证，运行完成。
+    CLI.B      task       succeeded  att=1 ws = db.prepare(\n `SELECT id, title, price_cents\n FROM products\n WHERE category = (SELECT category FROM pro
+    CLI.C      task       succeeded  att=1 FR-15 商品列表页提供 name=\"keyword\" 的可提交搜索表单 (2.4696ms)\n✔ FR-15 keyword 搜索真实过滤 SQLite 结果 (2.8316ms)\n✔ FR-15 商品详情页
+    CLI.GATE   gate_shell succeeded  att=1 门禁通过（node --test --test-force-exit --test-timeout=30000 test/ui-smoke.test.mjs test/marketplace-v2.test.mjs te
+[10] attempts:
+     {"node":"CLI.GATE","n":1,"executor":"tool","status":"succeeded","exit":0,"dur":11,"err":""}
+     {"node":"CLI.C","n":1,"executor":"agent-coder","status":"succeeded","exit":0,"gatePassed":true,"dur":26,"err":""}
+     {"node":"CLI.B","n":1,"executor":"agent-coder","status":"succeeded","exit":0,"gatePassed":true,"dur":18,"err":""}
+     {"node":"P2.T1","n":1,"executor":"agent-coder","status":"succeeded","exit":0,"gatePassed":true,"dur":71,"err":""}
+[11] parallel wave1 overlap check: {"A":["20:48:48","20:49:58"],"B":["20:48:48","20:49:06"],"overlapped":true}
+saved D:/test/orchestrator-handoff-20261227/deliverables/native-cli-thread/multi-result.json

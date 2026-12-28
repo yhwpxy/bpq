@@ -1,0 +1,21 @@
+本机编码 CLI 探测（12 个候选 · 可用 1 · 有原生包装器且可用 1）:
+id            状态    版本                                     包装器（ORCH_AGENT_CMD）
+------------  ------  ---------------------------------------  ------------------------
+opencode      可用    opencode v2.6.7                          opencode-cli-agent.mjs
+claude        未安装  未安装或不在 PATH（--version 退出码 1）  claude-cli-agent.mjs
+codex         未安装  未安装或不在 PATH（--version 退出码 1）  codex-cli-agent.mjs
+gemini        未安装  未安装或不在 PATH（--version 退出码 1）  gemini-cli-agent.mjs
+cursor-agent  未安装  未安装或不在 PATH（--version 退出码 1）  —
+qwen          未安装  未安装或不在 PATH（--version 退出码 1）  —
+kimi          未安装  未安装或不在 PATH（--version 退出码 1）  —
+copilot       未安装  未安装或不在 PATH（--version 退出码 1）  —
+aider         未安装  未安装或不在 PATH（--version 退出码 1）  —
+goose         未安装  未安装或不在 PATH（--version 退出码 1）  —
+amp           未安装  未安装或不在 PATH（--version 退出码 1）  —
+crush         未安装  未安装或不在 PATH（--version 退出码 1）  —
+
+接入方式：ORCH_AGENT_CMD=node <仓库>/scripts/<id>-cli-agent.mjs（opencode / claude / codex / gemini 有包装器；其余可作交互终端使用）
+
+编排器当前执行引擎:
+  可用 · opencode-cli-agent 1.0.0 (native CLI agent thread · OpenCode CLI) · 模型 deepseek-v4.1-flash · 并发 3 · 超时 900s
+  命令: node D:\test\orchestrator-handoff-20261227\orchestrator\scripts\opencode-cli-agent.mjs

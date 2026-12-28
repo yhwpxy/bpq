@@ -1,0 +1,15 @@
+{
+  "name": "campus-second-hand-market",
+  "version": "1.0.0",
+  "description": "校园二手交易平台：发布商品、搜索浏览、下单支付、交付评价、运营治理全链路。",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/web/server.mjs",
+    "test": "node --test --test-force-exit --test-timeout=30000"
+  },
+  "dependencies": {}
+}

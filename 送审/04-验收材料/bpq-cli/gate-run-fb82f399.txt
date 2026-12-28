@@ -1,0 +1,46 @@
+门禁 · run-fb82f399（WF-006 · v1.0）· 运行状态 succeeded · 返工 0
+
+[CLI.GATE] gate_shell · succeeded · 尝试 1 · 摘要:
+  门禁通过（node --test --test-force-exit --test-timeout=30000 test/ui-smoke.test.mjs test/marketplace-v2.test.m
+  js test/search-related.test.mjs test/similar-products.test.mjs；独立浏览器验收通过): ✔ v2 卖家发布（含 base64 
+  图片）→ 待审核 → 运营通过 → 买家可见并可搜索 (312.9062ms)
+  ✔ v2 买家下单 → 沙箱支付（幂等）→ 卖家发货 → 确认收货 → 评价 → 商品详情展示评价 (76.8388ms)
+  ✔ v2 站内消息按订单隔离；投诉 → 运营处理；下架后不可购买；越权 403 并记审计 (52.7019ms)
+  ✔ 同分类已发布其它商品按价格升序返回，id/priceCents 为 Number (1.499ms)
+  ✔ 排除当前商品 (0.3584ms)
+  ✔ 排除非 published 状态商品 (0.2503ms)
+  ✔ limit 生效（默认 3、自定义 1 / 2 / 10） (0.435ms)
+  ✔ 无匹配返回空数组 (0.2642ms)
+  ✔ 重启后（重新打开同一 SQLite 文件）结果一致 (2.402ms)
+  ✔ 同分类有其它已发布商品时，详情页展示「相似商品推荐」并列出另一件商品 (195.6135ms)
+  ✔ 没有同分类其它已发布商品时，详情页不展示「相似商品推荐」区块 (2.3809ms)
+  ✔ FR-15 首页与商品列表可打开 (149.5085ms)
+  ✔ FR-15 商品列表页提供 name="keyword" 的可提交搜索表单 (3.0955ms)
+  ✔ FR-15 keyword 搜索真实过滤 SQLite 结果 (2.5414ms)
+  ✔ FR-15 商品详情页可打开 (2.8242ms)
+  ✔ FR-15 未登录访问购物车/订单引导登录 (4.391ms)
+  ✔ FR-15 个人中心提供学号/姓名登录表单与登录按钮 (1.8422ms)
+  ✔ FR-15 浏览器登录建立会话后加购成功 (23.6681ms)
+  ✔ FR-15 页面具备移动端 viewport 与响应式样式 (1.5295ms)
+  ℹ tests 19
+  ℹ suites 0
+  ℹ pass 19
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ℹ duration_ms 598.025
+  [browser-gate] PASS: / PASS; /products PASS; /cart PASS; /cart auth-guard PASS; /orders PASS; /orders auth-gua
+  rd PASS; /profile PASS; login-form PASS; login PASS; search PASS; add-to-cart PASS; order PASS
+  [evidence] P2.T1 deterministic PASS artifact=passed
+
+独立浏览器门禁: 通过（来自门禁摘要）
+产物快照: 116 个文件 · 584122 字节 · 生成于 2026-12-27 20:50:35Z
+AC 验收（3/3 通过）:
+  id           结果  验收标准                                  命令
+  -----------  ----  ----------------------------------------  --------------------------------------------
+  ac-1-63623e  通过  Given 前端相似商品推荐区块完成 When 执…   node --test --test-force-exit --test-timeou…
+  ac-2-c921e4  通过  Given 领域模块 findSimilarProducts 与其…  node --test --test-force-exit --test-timeou…
+  ac-3-943eb5  通过  Given 详情页复用 findSimilarProducts 且…  node --test --test-force-exit --test-timeou…
+
+门禁判定: 通过

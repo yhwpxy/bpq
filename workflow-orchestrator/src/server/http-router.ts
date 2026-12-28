@@ -10,7 +10,7 @@ import {
   type Server,
   type ServerResponse,
 } from 'node:http';
-import {existsSync, readFileSync} from 'node:fs';
+import {existsSync, readFileSync, statSync} from 'node:fs';
 import {extname, join, resolve} from 'node:path';
 import type {HamaService} from '../../../requirements-engineering/src/service.ts';
 import type {DesignService} from '../../../software-design/src/service.ts';
@@ -22,8 +22,27 @@ import type {CreateDesignInput} from '../../../software-design/src/contracts.ts'
 import type {ICapabilityHub} from '../adapters/contracts.ts';
 import {checkAgentEngineHealth} from '../adapters/agent-coder.ts';
 import {exportWorkflowPlan} from '../core/pm-planner.ts';
+import {BUILTIN_COMPLEX_SPEC_PRESETS} from '../core/complex-presets.ts';
+import {
+  canCloseReview,
+  computeDefectClosure,
+} from '../core/defect-ledger.ts';
 import {BUILTIN_DESIGN_SPEC_PRESETS} from '../core/presets.ts';
 import {CognitiveConsolidator} from '../engines/dreaming.ts';
+import {listApiPresetsPayload} from '../engines/api-presets.ts';
+import {
+  discoverExtensions,
+  makeExtensionRunContext,
+  resolvePluginsDir,
+  runExtensions,
+  summarizeExtensionRun,
+} from '../engines/extension-registry.ts';
+import {
+  asPlanFeedbackCategory,
+  asPlanFeedbackSeverity,
+  asPlanFeedbackStatus,
+} from '../engines/plan-feedback.ts';
+import type {PlanFeedbackEngine} from '../engines/plan-feedback.ts';
 import type {WorkflowOrchestratorEngine} from '../engines/orchestrator.ts';
 import type {WorkflowPlannerEngine} from '../engines/planner.ts';
 import type {
@@ -40,6 +59,10 @@ import type {
 } from '../shared/api.ts';
 import {OrchestratorError} from '../shared/errors.ts';
 import type {
+  ExtensionCategory,
+  ExtensionEntry,
+  ExtensionListPayload,
+  ExtensionRunPayload,
   SkillEntry,
   WorkflowCustomization,
   WorkflowTemplatePreset,
@@ -126,6 +149,7 @@ export class OrchestratorHttpServer {
   private readonly designGenerator?: DesignGenerator;
   private readonly designReviews?: DesignReviewService;
   private readonly designHandoffs?: DesignHandoffService;
+  private readonly planFeedback?: PlanFeedbackEngine;
   private readonly consolidator = new CognitiveConsolidator();
   private readonly token: string;
   private readonly startedAt = new Date().toISOString();
@@ -151,6 +175,7 @@ export class OrchestratorHttpServer {
     readonly designGenerator?: DesignGenerator;
     readonly designReviews?: DesignReviewService;
     readonly designHandoffs?: DesignHandoffService;
+    readonly planFeedback?: PlanFeedbackEngine;
     readonly token?: string;
     readonly staticDir?: string | null;
   }) {
@@ -166,7 +191,10 @@ export class OrchestratorHttpServer {
     this.designGenerator = input.designGenerator;
     this.designReviews = input.designReviews;
     this.designHandoffs = input.designHandoffs;
-    this.token = input.token ?? randomUUID().replace(/-/g, '');
+    this.planFeedback = input.planFeedback;
+    const configuredToken = process.env['ORCH_TOKEN']?.trim();
+    this.token =
+      input.token ?? (configuredToken || randomUUID().replace(/-/g, ''));
     this.staticDir = input.staticDir ?? null;
   }
 
@@ -287,10 +315,10 @@ export class OrchestratorHttpServer {
       mcpServers: this.store.listMcpServers(),
       constitution: this.store.getConstitutionRule(),
       rehydrationCapsules: this.consolidator.computeAllCapsules(this.store),
-      designSpecPresets: BUILTIN_DESIGN_SPEC_PRESETS,
+      designSpecPresets: [...BUILTIN_DESIGN_SPEC_PRESETS, ...BUILTIN_COMPLEX_SPEC_PRESETS],
       infraStatus: {
         opencodeGoConfigured: this.vault.getKeyStatus('opencode-go').hasApiKey,
-        defaultModel: nativeCap?.defaultModel || 'deepseek-flash',
+        defaultModel: nativeCap?.defaultModel || 'deepseek-v4.1-flash',
         proxyConfigured: isProxyConfigured(),
         gitReady: this.isGitReady(),
       },
@@ -324,6 +352,40 @@ export class OrchestratorHttpServer {
     } catch {
       throw new OrchestratorError('VALIDATION_ERROR', '请求正文不是有效的 JSON', 400);
     }
+  }
+
+  private buildExtensionListPayload(): ExtensionListPayload {
+    const discovery = discoverExtensions(resolvePluginsDir());
+    const states = new Map(
+      this.store.listExtensionStates().map(state => [state.id, state]),
+    );
+    const extensions: ExtensionEntry[] = discovery.extensions.map(record => {
+      const state = states.get(record.manifest.id);
+      return {
+        ...record.manifest,
+        enabled: state ? state.enabled : record.manifest.defaultEnabled,
+        path: `plugins/${record.manifest.id}`,
+        updatedAt: state ? state.updatedAt : null,
+      };
+    });
+    const categories: Record<ExtensionCategory, number> = {
+      verification: 0,
+      quality: 0,
+      documentation: 0,
+      workflow: 0,
+      integration: 0,
+    };
+    for (const ext of extensions) categories[ext.category] += 1;
+    return {
+      pluginsDir: discovery.dir,
+      extensions,
+      issues: discovery.issues,
+      summary: {
+        total: extensions.length,
+        enabled: extensions.filter(ext => ext.enabled).length,
+        categories,
+      },
+    };
   }
 
   private writeJson(res: ServerResponse, status: number, data: unknown): void {
@@ -458,6 +520,9 @@ export class OrchestratorHttpServer {
       const productMatch = path.match(/^\/api\/runs\/([^/]+)\/product\/(manifest|tree|file|zip)$/);
       if (method === 'GET' && productMatch) {
         const runId = decodeURIComponent(productMatch[1]!);
+        // 运行刚 succeeded 时产物快照可能仍在异步落盘：先等本次快照写完再读，
+        // 避免 manifest/tree/file/zip 偶发 404（agent-coder-bridge 门禁曾偶发命中）。
+        await this.orchestrator.waitForProductSnapshot(runId);
         const products = this.orchestrator.productManager;
         switch (productMatch[2]) {
           case 'manifest':
@@ -487,6 +552,22 @@ export class OrchestratorHttpServer {
       const previewMatch = /^\/api\/products\/([^/]+)\/preview$/.exec(path);
       if (method === 'GET' && previewMatch) {
         const runId = decodeURIComponent(previewMatch[1]!);
+        // 服务端渲染产物不能靠打包 src/index.ts 在浏览器里运行；
+        // 若产物提供标准 Web 入口，按需启动真实服务并直接打开。
+        let liveUrl: string | null = null;
+        try {
+          liveUrl = await this.orchestrator.productManager.ensureLivePreview(runId);
+        } catch {
+          liveUrl = null;
+        }
+        if (liveUrl) {
+          res.writeHead(302, {
+            Location: liveUrl,
+            'Cache-Control': 'no-store',
+          });
+          res.end();
+          return;
+        }
         const token = url.searchParams.get('token') ?? '';
         res.writeHead(302, {
           Location: `/api/products/${encodeURIComponent(runId)}/site/?token=${encodeURIComponent(token)}`,
@@ -628,11 +709,171 @@ export class OrchestratorHttpServer {
         return;
       }
 
+      const planFeedback = this.planFeedback;
+      if (planFeedback) {
+        const preview = /^\/api\/workflows\/([^/]+)\/plan-review$/.exec(path);
+        const snapshot = /^\/api\/workflows\/([^/]+)\/plan-review\/snapshot$/.exec(path);
+        const report = /^\/api\/workflows\/([^/]+)\/plan-review\/report$/.exec(path);
+        const onePager =
+          /^\/api\/workflows\/([^/]+)\/acceptance-onepager$/.exec(path);
+        const feedbackList = /^\/api\/workflows\/([^/]+)\/plan-feedback$/.exec(path);
+        const feedbackStatus =
+          /^\/api\/workflows\/([^/]+)\/plan-feedback\/([\w-]+)\/status$/.exec(path);
+        const feedbackApply =
+          /^\/api\/workflows\/([^/]+)\/plan-feedback\/apply$/.exec(path);
+        const runFeedback = /^\/api\/runs\/([^/]+)\/plan-feedback$/.exec(path);
+        const invalidation = /^\/api\/workflows\/([^/]+)\/invalidations$/.exec(path);
+        const invalidationScan =
+          /^\/api\/workflows\/([^/]+)\/invalidations\/scan$/.exec(path);
+
+        if (method === 'GET' && invalidation) {
+          this.writeJson(res, 200, planFeedback.scanInvalidation(invalidation[1]!));
+          return;
+        }
+        if (method === 'POST' && invalidationScan) {
+          const body = asRecord(await this.readJsonBody(req));
+          this.writeJson(
+            res,
+            200,
+            planFeedback.scanInvalidation(invalidationScan[1]!, {
+              persist: true,
+              actor: optString(body, 'actor', '变更失效扫描', 120),
+            }),
+          );
+          return;
+        }
+
+        if (method === 'GET' && preview) {
+          this.writeJson(res, 200, planFeedback.preview(preview[1]!));
+          return;
+        }
+        if (method === 'GET' && snapshot) {
+          this.writeJson(res, 200, planFeedback.snapshot(snapshot[1]!));
+          return;
+        }
+        if (method === 'GET' && report) {
+          const markdown = planFeedback.renderReport(report[1]!);
+          res.writeHead(200, {
+            'Content-Type': 'text/markdown; charset=utf-8',
+            'Cache-Control': 'no-store',
+          });
+          res.end(markdown);
+          return;
+        }
+        if (method === 'GET' && onePager) {
+          const markdown = planFeedback.renderOnePager(onePager[1]!);
+          res.writeHead(200, {
+            'Content-Type': 'text/markdown; charset=utf-8',
+            'Cache-Control': 'no-store',
+          });
+          res.end(markdown);
+          return;
+        }
+        if (method === 'POST' && snapshot) {
+          const body = asRecord(await this.readJsonBody(req));
+          const result = planFeedback.review(snapshot[1]!, {
+            reviewer: optString(body, 'reviewer', '本地方案评审员', 120),
+            note: optString(body, 'note', '', 6000),
+            adoptFindings: optBoolean(body, 'adoptFindings', true),
+          });
+          this.writeJson(res, 201, result);
+          return;
+        }
+        if (method === 'POST' && feedbackList) {
+          const body = asRecord(await this.readJsonBody(req));
+          const rawItems = body['items'];
+          if (!Array.isArray(rawItems) || rawItems.length === 0) {
+            throw new OrchestratorError(
+              'VALIDATION_ERROR',
+              'items 必须是非空数组',
+              422,
+            );
+          }
+          const items = rawItems.slice(0, 50).map(entry => {
+            const item = asRecord(entry);
+            return {
+              category: asPlanFeedbackCategory(item['category']),
+              severity: asPlanFeedbackSeverity(item['severity']),
+              target: optString(item, 'target', '', 120),
+              title: reqString(item, 'title', 300),
+              detail: optString(item, 'detail', '', 4000),
+              recommendation: optString(item, 'recommendation', '', 2000),
+              reviewId: optString(item, 'reviewId', '', 80) || null,
+            };
+          });
+          this.writeJson(
+            res,
+            201,
+            planFeedback.addFeedback(
+              feedbackList[1]!,
+              items,
+              optString(body, 'createdBy', '本地方案评审员', 120),
+            ),
+          );
+          return;
+        }
+        if (method === 'POST' && feedbackStatus) {
+          const body = asRecord(await this.readJsonBody(req));
+          this.writeJson(
+            res,
+            200,
+            planFeedback.setFeedbackStatus(
+              feedbackStatus[1]!,
+              feedbackStatus[2]!,
+              asPlanFeedbackStatus(reqString(body, 'status', 40)),
+              optString(body, 'resolution', '', 4000),
+            ),
+          );
+          return;
+        }
+        if (method === 'POST' && feedbackApply) {
+          const body = asRecord(await this.readJsonBody(req));
+          const ids = Array.isArray(body['feedbackIds'])
+            ? (body['feedbackIds'] as unknown[])
+                .filter((id): id is string => typeof id === 'string')
+                .slice(0, 200)
+            : undefined;
+          const result = planFeedback.applyFeedback(feedbackApply[1]!, {
+            ...(ids && ids.length > 0 ? {feedbackIds: ids} : {}),
+            actor: optString(body, 'actor', '本地方案评审员', 120),
+            autoReview: optBoolean(body, 'autoReview', true),
+          });
+          this.writeJson(res, 200, {
+            snapshot: {
+              workflowId: result.workflowId,
+              reviews: result.reviews,
+              feedback: result.feedback,
+              metrics: result.metrics,
+              latest: result.latest,
+            },
+            rework: result.rework,
+          });
+          return;
+        }
+        if (method === 'POST' && runFeedback) {
+          const body = asRecord(await this.readJsonBody(req));
+          const result = planFeedback.ingestRun(
+            runFeedback[1]!,
+            optString(body, 'actor', '执行结果回收', 120),
+          );
+          this.writeJson(res, 201, {
+            snapshot: {
+              workflowId: result.workflowId,
+              reviews: result.reviews,
+              feedback: result.feedback,
+              metrics: result.metrics,
+              latest: result.latest,
+            },
+            added: result.added,
+          });
+          return;
+        }
+      }
+
       const workflowMutation = /^\/api\/workflows\/([^/]+)\//.exec(path);
       if (method === 'POST' && workflowMutation && this.orchestrator.hasHandler(workflowMutation[1]!)) {
         throw new OrchestratorError('POLICY_DENIED', '请使用已注册的工作流控制操作。', 403);
       }
-
       if (method === 'GET' && path === '/api/bootstrap') {
         this.writeJson(res, 200, this.getBootstrapSnapshot());
         return;
@@ -680,6 +921,11 @@ export class OrchestratorHttpServer {
             includeQaAudit:
               typeof c['includeQaAudit'] === 'boolean'
                 ? c['includeQaAudit']
+                : undefined,
+            routerPolicy:
+              c['routerPolicy'] === 'risk_aware' ||
+              c['routerPolicy'] === 'baseline'
+                ? c['routerPolicy']
                 : undefined,
             maxParallelWorkers:
               typeof c['maxParallelWorkers'] === 'number'
@@ -841,6 +1087,61 @@ export class OrchestratorHttpServer {
             : undefined,
         });
         this.writeJson(res, 201, this.withRunLiveLogs(detail));
+        return;
+      }
+
+      const runDefectsMatch = /^\/api\/runs\/([^/]+)\/defects$/.exec(path);
+      if (method === 'GET' && runDefectsMatch) {
+        const runId = decodeURIComponent(runDefectsMatch[1]!);
+        const run = this.store.getRun(runId);
+        const defects = this.store.listReviewDefects(runId);
+        this.writeJson(res, 200, {
+          ...computeDefectClosure(runId, run.reworkCount + 1, defects),
+          gate: canCloseReview(defects),
+        });
+        return;
+      }
+
+      const defectWaiveMatch =
+        /^\/api\/runs\/([^/]+)\/defects\/([\w-]+)\/waive$/.exec(path);
+      if (method === 'POST' && defectWaiveMatch) {
+        const runId = decodeURIComponent(defectWaiveMatch[1]!);
+        const bugId = decodeURIComponent(defectWaiveMatch[2]!);
+        const body = asRecord(await this.readJsonBody(req));
+        const run = this.store.getRun(runId);
+        const waived = this.store.updateReviewDefect(runId, bugId, {
+          status: 'waived',
+          waivedBy: reqString(body, 'actor', 120),
+          waiverReason: reqString(body, 'reason', 2000),
+        });
+        if (!waived) {
+          throw new OrchestratorError(
+            'NOT_FOUND',
+            `缺陷 ${bugId} 不存在`,
+            404,
+          );
+        }
+        this.store.appendAudit({
+          workflowId: run.workflowId,
+          runId,
+          category: 'governance',
+          author: waived.waivedBy,
+          title: `人工豁免缺陷 ${bugId}`,
+          detail: `${waived.title}；理由：${waived.waiverReason}`.slice(0, 4000),
+        });
+        this.broadcast(
+          'plan.feedback',
+          {workflowId: run.workflowId, runId},
+          {action: 'defect_waived', bugId},
+        );
+        this.writeJson(res, 200, {
+          defect: waived,
+          report: computeDefectClosure(
+            runId,
+            run.reworkCount + 1,
+            this.store.listReviewDefects(runId),
+          ),
+        });
         return;
       }
 
@@ -1226,6 +1527,103 @@ export class OrchestratorHttpServer {
           detail: constitution.blockedCommands.join(', '),
         });
         this.writeJson(res, 200, {constitution});
+        return;
+      }
+
+      if (method === 'GET' && path === '/api/extensions') {
+        this.writeJson(res, 200, this.buildExtensionListPayload());
+        return;
+      }
+
+      const extToggleMatch = /^\/api\/extensions\/([^/]+)\/toggle$/.exec(path);
+      if (method === 'POST' && extToggleMatch) {
+        const id = decodeURIComponent(extToggleMatch[1]!);
+        const discovery = discoverExtensions(resolvePluginsDir());
+        const record = discovery.extensions.find(
+          ext => ext.manifest.id === id,
+        );
+        if (!record) {
+          throw new OrchestratorError('NOT_FOUND', `扩展 ${id} 不存在`, 404);
+        }
+        const rec = asRecord(await this.readJsonBody(req));
+        const current =
+          this.store
+            .listExtensionStates()
+            .find(state => state.id === id)?.enabled ??
+          record.manifest.defaultEnabled;
+        const enabled = optBoolean(rec, 'enabled', !current);
+        const state = this.store.setExtensionEnabled(id, enabled);
+        this.writeJson(res, 200, {
+          state,
+          ...this.buildExtensionListPayload(),
+        });
+        return;
+      }
+
+      if (method === 'POST' && path === '/api/extensions/run') {
+        const rec = asRecord(await this.readJsonBody(req));
+        const dirInput = optString(rec, 'dir', '', 1000).trim();
+        const targetDir = resolve(dirInput || process.cwd());
+        if (!existsSync(targetDir) || !statSync(targetDir).isDirectory()) {
+          throw new OrchestratorError(
+            'NOT_FOUND',
+            `待审计目录不存在：${targetDir}`,
+            404,
+          );
+        }
+        const discovery = discoverExtensions(resolvePluginsDir());
+        const states = new Map(
+          this.store.listExtensionStates().map(state => [state.id, state.enabled]),
+        );
+        const idsRaw = Array.isArray(rec['ids'])
+          ? rec['ids'].filter(
+              (value): value is string => typeof value === 'string',
+            )
+          : [];
+        let records = discovery.extensions.filter(
+          ext => states.get(ext.manifest.id) ?? ext.manifest.defaultEnabled,
+        );
+        if (idsRaw.length > 0) {
+          const ids = new Set(idsRaw);
+          const unknown = idsRaw.filter(
+            id => !discovery.extensions.some(ext => ext.manifest.id === id),
+          );
+          if (unknown.length > 0) {
+            throw new OrchestratorError(
+              'NOT_FOUND',
+              `未知扩展：${unknown.join(', ')}`,
+              404,
+            );
+          }
+          records = discovery.extensions.filter(ext =>
+            ids.has(ext.manifest.id),
+          );
+        }
+        const results = await runExtensions(
+          records,
+          makeExtensionRunContext({rootDir: targetDir}),
+        );
+        const summary = summarizeExtensionRun(results);
+        const payload: ExtensionRunPayload = {
+          dir: targetDir,
+          ranAt: new Date().toISOString(),
+          results,
+          summary,
+        };
+        this.store.appendAudit({
+          workflowId: null,
+          runId: null,
+          category: 'governance',
+          author: '扩展中心',
+          title: `执行扩展审计（${records.length} 个插件）`,
+          detail: `${targetDir} · 发现 ${summary.findings} 条（阻断 ${summary.blockers} / 严重 ${summary.majors} / 轻微 ${summary.minors} / 提示 ${summary.infos}）`,
+        });
+        this.writeJson(res, 200, payload);
+        return;
+      }
+
+      if (method === 'GET' && path === '/api/api-presets') {
+        this.writeJson(res, 200, listApiPresetsPayload());
         return;
       }
 

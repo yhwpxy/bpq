@@ -12,6 +12,7 @@ export const DEFAULT_WORKFLOW_CUSTOMIZATION: WorkflowCustomization = {
   dddStrictCheck: true,
   pmAgentMode: 'hybrid_llm',
   budgetUsdLimit: 2.5,
+  routerPolicy: 'baseline',
 };
 
 export const BUILTIN_DESIGN_SPEC_PRESETS: readonly BuiltinDesignSpecPreset[] = [

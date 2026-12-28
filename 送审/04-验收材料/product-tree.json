@@ -1,0 +1,848 @@
+{
+  "runId": "run-c8fb557e",
+  "workflowId": "wf-5e441ba5",
+  "totalFiles": 112,
+  "totalBytes": 492461,
+  "tree": [
+    {
+      "name": ".orchestrator-artifacts",
+      "path": ".orchestrator-artifacts",
+      "kind": "directory",
+      "size": 712,
+      "children": [
+        {
+          "name": "ghost.1.deliverable.md",
+          "path": ".orchestrator-artifacts/ghost.1.deliverable.md",
+          "kind": "file",
+          "size": 712
+        }
+      ]
+    },
+    {
+      "name": "docs",
+      "path": "docs",
+      "kind": "directory",
+      "size": 46116,
+      "children": [
+        {
+          "name": "blocks",
+          "path": "docs/blocks",
+          "kind": "directory",
+          "size": 46116,
+          "children": [
+            {
+              "name": "w1-contract.md",
+              "path": "docs/blocks/w1-contract.md",
+              "kind": "file",
+              "size": 11279
+            },
+            {
+              "name": "w2-contract.md",
+              "path": "docs/blocks/w2-contract.md",
+              "kind": "file",
+              "size": 4878
+            },
+            {
+              "name": "w3-contract.md",
+              "path": "docs/blocks/w3-contract.md",
+              "kind": "file",
+              "size": 7410
+            },
+            {
+              "name": "w4-contract.md",
+              "path": "docs/blocks/w4-contract.md",
+              "kind": "file",
+              "size": 7569
+            },
+            {
+              "name": "w5-contract.md",
+              "path": "docs/blocks/w5-contract.md",
+              "kind": "file",
+              "size": 7749
+            },
+            {
+              "name": "w6-contract.md",
+              "path": "docs/blocks/w6-contract.md",
+              "kind": "file",
+              "size": 7231
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "scripts",
+      "path": "scripts",
+      "kind": "directory",
+      "size": 177,
+      "children": [
+        {
+          "name": "start.sh",
+          "path": "scripts/start.sh",
+          "kind": "file",
+          "size": 177
+        }
+      ]
+    },
+    {
+      "name": "src",
+      "path": "src",
+      "kind": "directory",
+      "size": 389627,
+      "children": [
+        {
+          "name": "admin",
+          "path": "src/admin",
+          "kind": "directory",
+          "size": 17868,
+          "children": [
+            {
+              "name": ".probe",
+              "path": "src/admin/.probe",
+              "kind": "file",
+              "size": 37
+            },
+            {
+              "name": "p2-t9-impl.mjs",
+              "path": "src/admin/p2-t9-impl.mjs",
+              "kind": "file",
+              "size": 12154
+            },
+            {
+              "name": "p2-t9-selftest.mjs",
+              "path": "src/admin/p2-t9-selftest.mjs",
+              "kind": "file",
+              "size": 5677
+            }
+          ]
+        },
+        {
+          "name": "auth",
+          "path": "src/auth",
+          "kind": "directory",
+          "size": 14000,
+          "children": [
+            {
+              "name": "README.md",
+              "path": "src/auth/README.md",
+              "kind": "file",
+              "size": 161
+            },
+            {
+              "name": "__selfcheck.mjs",
+              "path": "src/auth/__selfcheck.mjs",
+              "kind": "file",
+              "size": 3454
+            },
+            {
+              "name": "p2-t1-impl.mjs",
+              "path": "src/auth/p2-t1-impl.mjs",
+              "kind": "file",
+              "size": 10385
+            }
+          ]
+        },
+        {
+          "name": "cart",
+          "path": "src/cart",
+          "kind": "directory",
+          "size": 20813,
+          "children": [
+            {
+              "name": ".placeholder-removed",
+              "path": "src/cart/.placeholder-removed",
+              "kind": "file",
+              "size": 6
+            },
+            {
+              "name": ".probe",
+              "path": "src/cart/.probe",
+              "kind": "file",
+              "size": 67
+            },
+            {
+              "name": "__selfcheck.mjs",
+              "path": "src/cart/__selfcheck.mjs",
+              "kind": "file",
+              "size": 5941
+            },
+            {
+              "name": "index.mjs",
+              "path": "src/cart/index.mjs",
+              "kind": "file",
+              "size": 739
+            },
+            {
+              "name": "p2-t4-impl.mjs",
+              "path": "src/cart/p2-t4-impl.mjs",
+              "kind": "file",
+              "size": 14060
+            }
+          ]
+        },
+        {
+          "name": "catalog",
+          "path": "src/catalog",
+          "kind": "directory",
+          "size": 16933,
+          "children": [
+            {
+              "name": ".probe",
+              "path": "src/catalog/.probe",
+              "kind": "file",
+              "size": 11
+            },
+            {
+              "name": "__selfcheck.mjs",
+              "path": "src/catalog/__selfcheck.mjs",
+              "kind": "file",
+              "size": 3929
+            },
+            {
+              "name": "p2-t2-impl.mjs",
+              "path": "src/catalog/p2-t2-impl.mjs",
+              "kind": "file",
+              "size": 12993
+            }
+          ]
+        },
+        {
+          "name": "data",
+          "path": "src/data",
+          "kind": "directory",
+          "size": 108434,
+          "children": [
+            {
+              "name": "repo",
+              "path": "src/data/repo",
+              "kind": "directory",
+              "size": 45575,
+              "children": [
+                {
+                  "name": "account.mjs",
+                  "path": "src/data/repo/account.mjs",
+                  "kind": "file",
+                  "size": 6230
+                },
+                {
+                  "name": "cart.mjs",
+                  "path": "src/data/repo/cart.mjs",
+                  "kind": "file",
+                  "size": 2965
+                },
+                {
+                  "name": "catalog.mjs",
+                  "path": "src/data/repo/catalog.mjs",
+                  "kind": "file",
+                  "size": 7476
+                },
+                {
+                  "name": "ops.mjs",
+                  "path": "src/data/repo/ops.mjs",
+                  "kind": "file",
+                  "size": 4163
+                },
+                {
+                  "name": "order.mjs",
+                  "path": "src/data/repo/order.mjs",
+                  "kind": "file",
+                  "size": 7938
+                },
+                {
+                  "name": "payment.mjs",
+                  "path": "src/data/repo/payment.mjs",
+                  "kind": "file",
+                  "size": 8591
+                },
+                {
+                  "name": "social.mjs",
+                  "path": "src/data/repo/social.mjs",
+                  "kind": "file",
+                  "size": 6666
+                },
+                {
+                  "name": "tx.mjs",
+                  "path": "src/data/repo/tx.mjs",
+                  "kind": "file",
+                  "size": 1546
+                }
+              ]
+            },
+            {
+              "name": ".probe",
+              "path": "src/data/.probe",
+              "kind": "file",
+              "size": 0
+            },
+            {
+              "name": "__selfcheck__.mjs",
+              "path": "src/data/__selfcheck__.mjs",
+              "kind": "file",
+              "size": 9737
+            },
+            {
+              "name": "_smoke.mjs",
+              "path": "src/data/_smoke.mjs",
+              "kind": "file",
+              "size": 2401
+            },
+            {
+              "name": "accounts.mjs",
+              "path": "src/data/accounts.mjs",
+              "kind": "file",
+              "size": 5447
+            },
+            {
+              "name": "admin.mjs",
+              "path": "src/data/admin.mjs",
+              "kind": "file",
+              "size": 4713
+            },
+            {
+              "name": "catalog.mjs",
+              "path": "src/data/catalog.mjs",
+              "kind": "file",
+              "size": 6744
+            },
+            {
+              "name": "index.mjs",
+              "path": "src/data/index.mjs",
+              "kind": "file",
+              "size": 3832
+            },
+            {
+              "name": "orders.mjs",
+              "path": "src/data/orders.mjs",
+              "kind": "file",
+              "size": 9724
+            },
+            {
+              "name": "p2-t10-impl.mjs",
+              "path": "src/data/p2-t10-impl.mjs",
+              "kind": "file",
+              "size": 6053
+            },
+            {
+              "name": "payments.mjs",
+              "path": "src/data/payments.mjs",
+              "kind": "file",
+              "size": 8192
+            },
+            {
+              "name": "reviews.mjs",
+              "path": "src/data/reviews.mjs",
+              "kind": "file",
+              "size": 6016
+            }
+          ]
+        },
+        {
+          "name": "notice",
+          "path": "src/notice",
+          "kind": "directory",
+          "size": 16932,
+          "children": [
+            {
+              "name": ".keep-probe",
+              "path": "src/notice/.keep-probe",
+              "kind": "file",
+              "size": 11
+            },
+            {
+              "name": ".probe",
+              "path": "src/notice/.probe",
+              "kind": "file",
+              "size": 11
+            },
+            {
+              "name": "index.mjs",
+              "path": "src/notice/index.mjs",
+              "kind": "file",
+              "size": 1596
+            },
+            {
+              "name": "p2-t7-impl.mjs",
+              "path": "src/notice/p2-t7-impl.mjs",
+              "kind": "file",
+              "size": 10551
+            },
+            {
+              "name": "p2-t7-selftest.mjs",
+              "path": "src/notice/p2-t7-selftest.mjs",
+              "kind": "file",
+              "size": 4763
+            }
+          ]
+        },
+        {
+          "name": "ops",
+          "path": "src/ops",
+          "kind": "directory",
+          "size": 17063,
+          "children": [
+            {
+              "name": "config.mjs",
+              "path": "src/ops/config.mjs",
+              "kind": "file",
+              "size": 2036
+            },
+            {
+              "name": "file-log.mjs",
+              "path": "src/ops/file-log.mjs",
+              "kind": "file",
+              "size": 1470
+            },
+            {
+              "name": "health.mjs",
+              "path": "src/ops/health.mjs",
+              "kind": "file",
+              "size": 1768
+            },
+            {
+              "name": "p2-t14-impl.mjs",
+              "path": "src/ops/p2-t14-impl.mjs",
+              "kind": "file",
+              "size": 4105
+            },
+            {
+              "name": "runtime.mjs",
+              "path": "src/ops/runtime.mjs",
+              "kind": "file",
+              "size": 1938
+            },
+            {
+              "name": "start.mjs",
+              "path": "src/ops/start.mjs",
+              "kind": "file",
+              "size": 2118
+            },
+            {
+              "name": "supervisor.mjs",
+              "path": "src/ops/supervisor.mjs",
+              "kind": "file",
+              "size": 3628
+            }
+          ]
+        },
+        {
+          "name": "order",
+          "path": "src/order",
+          "kind": "directory",
+          "size": 13144,
+          "children": [
+            {
+              "name": ".probe",
+              "path": "src/order/.probe",
+              "kind": "file",
+              "size": 0
+            },
+            {
+              "name": "__selfcheck.mjs",
+              "path": "src/order/__selfcheck.mjs",
+              "kind": "file",
+              "size": 6917
+            },
+            {
+              "name": "p2-t5-impl.mjs",
+              "path": "src/order/p2-t5-impl.mjs",
+              "kind": "file",
+              "size": 6227
+            }
+          ]
+        },
+        {
+          "name": "payment",
+          "path": "src/payment",
+          "kind": "directory",
+          "size": 26446,
+          "children": [
+            {
+              "name": ".probe",
+              "path": "src/payment/.probe",
+              "kind": "file",
+              "size": 11
+            },
+            {
+              "name": "__selfcheck.mjs",
+              "path": "src/payment/__selfcheck.mjs",
+              "kind": "file",
+              "size": 10404
+            },
+            {
+              "name": "index.mjs",
+              "path": "src/payment/index.mjs",
+              "kind": "file",
+              "size": 1518
+            },
+            {
+              "name": "p2-t6-impl.mjs",
+              "path": "src/payment/p2-t6-impl.mjs",
+              "kind": "file",
+              "size": 14513
+            }
+          ]
+        },
+        {
+          "name": "review",
+          "path": "src/review",
+          "kind": "directory",
+          "size": 23430,
+          "children": [
+            {
+              "name": ".probe",
+              "path": "src/review/.probe",
+              "kind": "file",
+              "size": 11
+            },
+            {
+              "name": ".probe.mjs",
+              "path": "src/review/.probe.mjs",
+              "kind": "file",
+              "size": 135
+            },
+            {
+              "name": "__selfcheck.mjs",
+              "path": "src/review/__selfcheck.mjs",
+              "kind": "file",
+              "size": 6877
+            },
+            {
+              "name": "index.mjs",
+              "path": "src/review/index.mjs",
+              "kind": "file",
+              "size": 1854
+            },
+            {
+              "name": "p2-t8-impl.mjs",
+              "path": "src/review/p2-t8-impl.mjs",
+              "kind": "file",
+              "size": 14553
+            }
+          ]
+        },
+        {
+          "name": "search",
+          "path": "src/search",
+          "kind": "directory",
+          "size": 13918,
+          "children": [
+            {
+              "name": "_probe.txt",
+              "path": "src/search/_probe.txt",
+              "kind": "file",
+              "size": 0
+            },
+            {
+              "name": "p2-t3-impl.mjs",
+              "path": "src/search/p2-t3-impl.mjs",
+              "kind": "file",
+              "size": 6620
+            },
+            {
+              "name": "p2-t3-selftest.mjs",
+              "path": "src/search/p2-t3-selftest.mjs",
+              "kind": "file",
+              "size": 7298
+            }
+          ]
+        },
+        {
+          "name": "security",
+          "path": "src/security",
+          "kind": "directory",
+          "size": 13007,
+          "children": [
+            {
+              "name": ".probe",
+              "path": "src/security/.probe",
+              "kind": "file",
+              "size": 0
+            },
+            {
+              "name": "p2-t11-impl.mjs",
+              "path": "src/security/p2-t11-impl.mjs",
+              "kind": "file",
+              "size": 10176
+            },
+            {
+              "name": "p2-t11-selftest.mjs",
+              "path": "src/security/p2-t11-selftest.mjs",
+              "kind": "file",
+              "size": 2831
+            }
+          ]
+        },
+        {
+          "name": "shared",
+          "path": "src/shared",
+          "kind": "directory",
+          "size": 44192,
+          "children": [
+            {
+              "name": "audit.mjs",
+              "path": "src/shared/audit.mjs",
+              "kind": "file",
+              "size": 1536
+            },
+            {
+              "name": "constants.mjs",
+              "path": "src/shared/constants.mjs",
+              "kind": "file",
+              "size": 3422
+            },
+            {
+              "name": "contracts.mjs",
+              "path": "src/shared/contracts.mjs",
+              "kind": "file",
+              "size": 4742
+            },
+            {
+              "name": "crypto.mjs",
+              "path": "src/shared/crypto.mjs",
+              "kind": "file",
+              "size": 3362
+            },
+            {
+              "name": "db.mjs",
+              "path": "src/shared/db.mjs",
+              "kind": "file",
+              "size": 1750
+            },
+            {
+              "name": "error-code.mjs",
+              "path": "src/shared/error-code.mjs",
+              "kind": "file",
+              "size": 4207
+            },
+            {
+              "name": "errors.mjs",
+              "path": "src/shared/errors.mjs",
+              "kind": "file",
+              "size": 1536
+            },
+            {
+              "name": "logging.mjs",
+              "path": "src/shared/logging.mjs",
+              "kind": "file",
+              "size": 4315
+            },
+            {
+              "name": "money.mjs",
+              "path": "src/shared/money.mjs",
+              "kind": "file",
+              "size": 2173
+            },
+            {
+              "name": "p1-t1-impl.mjs",
+              "path": "src/shared/p1-t1-impl.mjs",
+              "kind": "file",
+              "size": 792
+            },
+            {
+              "name": "p2-t13-impl.mjs",
+              "path": "src/shared/p2-t13-impl.mjs",
+              "kind": "file",
+              "size": 3597
+            },
+            {
+              "name": "response.mjs",
+              "path": "src/shared/response.mjs",
+              "kind": "file",
+              "size": 1875
+            },
+            {
+              "name": "schema.mjs",
+              "path": "src/shared/schema.mjs",
+              "kind": "file",
+              "size": 6418
+            },
+            {
+              "name": "validate.mjs",
+              "path": "src/shared/validate.mjs",
+              "kind": "file",
+              "size": 4467
+            }
+          ]
+        },
+        {
+          "name": "web",
+          "path": "src/web",
+          "kind": "directory",
+          "size": 35274,
+          "children": [
+            {
+              "name": ".probe.txt",
+              "path": "src/web/.probe.txt",
+              "kind": "file",
+              "size": 11
+            },
+            {
+              "name": "__smoke.mjs",
+              "path": "src/web/__smoke.mjs",
+              "kind": "file",
+              "size": 5749
+            },
+            {
+              "name": "db.mjs",
+              "path": "src/web/db.mjs",
+              "kind": "file",
+              "size": 2898
+            },
+            {
+              "name": "layout.mjs",
+              "path": "src/web/layout.mjs",
+              "kind": "file",
+              "size": 4688
+            },
+            {
+              "name": "pages.mjs",
+              "path": "src/web/pages.mjs",
+              "kind": "file",
+              "size": 10762
+            },
+            {
+              "name": "server.mjs",
+              "path": "src/web/server.mjs",
+              "kind": "file",
+              "size": 11166
+            }
+          ]
+        },
+        {
+          "name": "index.ts",
+          "path": "src/index.ts",
+          "kind": "file",
+          "size": 8173
+        }
+      ]
+    },
+    {
+      "name": "test",
+      "path": "test",
+      "kind": "directory",
+      "size": 52750,
+      "children": [
+        {
+          "name": ".gitkeep",
+          "path": "test/.gitkeep",
+          "kind": "file",
+          "size": 14
+        },
+        {
+          "name": ".placeholder",
+          "path": "test/.placeholder",
+          "kind": "file",
+          "size": 0
+        },
+        {
+          "name": "admin-audit.test.mjs",
+          "path": "test/admin-audit.test.mjs",
+          "kind": "file",
+          "size": 3952
+        },
+        {
+          "name": "auth.test.mjs",
+          "path": "test/auth.test.mjs",
+          "kind": "file",
+          "size": 2905
+        },
+        {
+          "name": "cart-order.test.mjs",
+          "path": "test/cart-order.test.mjs",
+          "kind": "file",
+          "size": 2914
+        },
+        {
+          "name": "catalog.test.mjs",
+          "path": "test/catalog.test.mjs",
+          "kind": "file",
+          "size": 3514
+        },
+        {
+          "name": "concurrency.test.mjs",
+          "path": "test/concurrency.test.mjs",
+          "kind": "file",
+          "size": 3653
+        },
+        {
+          "name": "health-restart.test.mjs",
+          "path": "test/health-restart.test.mjs",
+          "kind": "file",
+          "size": 4699
+        },
+        {
+          "name": "money-integer.test.mjs",
+          "path": "test/money-integer.test.mjs",
+          "kind": "file",
+          "size": 1291
+        },
+        {
+          "name": "order-state.test.mjs",
+          "path": "test/order-state.test.mjs",
+          "kind": "file",
+          "size": 3904
+        },
+        {
+          "name": "payment-idempotent.test.mjs",
+          "path": "test/payment-idempotent.test.mjs",
+          "kind": "file",
+          "size": 4424
+        },
+        {
+          "name": "permission-403.test.mjs",
+          "path": "test/permission-403.test.mjs",
+          "kind": "file",
+          "size": 2713
+        },
+        {
+          "name": "persistence.test.mjs",
+          "path": "test/persistence.test.mjs",
+          "kind": "file",
+          "size": 3503
+        },
+        {
+          "name": "review-complaint.test.mjs",
+          "path": "test/review-complaint.test.mjs",
+          "kind": "file",
+          "size": 4109
+        },
+        {
+          "name": "search-performance.test.mjs",
+          "path": "test/search-performance.test.mjs",
+          "kind": "file",
+          "size": 2518
+        },
+        {
+          "name": "search.test.mjs",
+          "path": "test/search.test.mjs",
+          "kind": "file",
+          "size": 3198
+        },
+        {
+          "name": "ui-smoke.test.mjs",
+          "path": "test/ui-smoke.test.mjs",
+          "kind": "file",
+          "size": 5439
+        }
+      ]
+    },
+    {
+      "name": ".gitkeep",
+      "path": ".gitkeep",
+      "kind": "file",
+      "size": 31
+    },
+    {
+      "name": "README.md",
+      "path": "README.md",
+      "kind": "file",
+      "size": 2627
+    },
+    {
+      "name": "package.json",
+      "path": "package.json",
+      "kind": "file",
+      "size": 421
+    }
+  ]
+}

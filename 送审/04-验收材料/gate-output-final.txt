@@ -1,0 +1,32 @@
+attempt=6 status=succeeded
+started=2026-12-27T16:26:12.988Z finished=2026-12-27T16:26:29.170Z
+
+门禁通过（AC 验收命令（15 条）；独立浏览器验收通过): [AC-01 test/auth.test.mjs node --test test/auth.test.mjs] ✔ FR-01 学号注册登录并签发会话令牌 (6.7857ms)
+[AC-01 test/auth.test.mjs node --test test/auth.test.mjs] ✔ FR-01 同一学号重复登录不重复绑定，返回同一账号 (7.4775ms)
+[AC-01 test/auth.test.mjs node --test test/auth.test.mjs] ✔ FR-01 会话令牌可通过持久化存储校验并撤销 (7.7276ms)
+[AC-01 test/auth.test.mjs node --test test/auth.test.mjs] ✔ FR-01 刷新令牌可签发新会话 (9.9399ms)
+[AC-01 test/auth.test.mjs node --test test/auth.test.mjs] ✔ FR-01 非法刷新令牌被拒绝 (0.4832ms)
+[AC-01 test/auth.test.mjs node --test test/auth.test.mjs] ✔ FR-01 会话状态跨连接持久化（重启恢复） (25.3758ms)
+[AC-01 test/auth.test.mjs node --test test/auth.test.mjs] ℹ tests 6
+[AC-01 test/auth.test.mjs node --test test/auth.test.mjs] ℹ suites 0
+[AC-01 test/auth.test.mjs node --test test/auth.test.mjs] ℹ pass 6
+[AC-01 test/auth.test.mjs node --test test/auth.test.mjs] ℹ fail 0
+[AC-01 test/auth.test.mjs node --test test/auth.test.mjs] ℹ cancelled 0
+[AC-01 test/auth.test.mjs node --test test/auth.test.mjs] ℹ skipped 0
+[AC-01 test/auth.test.mjs node --test test/auth.test.mjs] ℹ todo 0
+[AC-01 test/auth.test.mjs node --test test/auth.test.mjs] ℹ duration_ms 177.3024
+
+[AC-02 test/catalog.test.mjs node --test test/catalog.test.mjs] ✔ FR-02 图片压缩与解压往返一致 (4.9702ms)
+[AC-02 test/catalog.test.mjs node --test test/catalog.test.mjs] ✔ FR-02 图片大小与 MIME 白名单校验 (1.7987ms)
+[AC-02 test/catalog.test.mjs node --test test/catalog.test.mjs] ✔ FR-02 一次最多九张图片 (38.4208ms)
+[AC-02 test/catalog.test.mjs node --test test/catalog.test.mjs] ✔ FR-02 商品发布持久化到 SQLite 并包含图片关联 (12.5973ms)
+[AC-02 test/catalog.test.mjs node --test test/catalog.test.mjs] ✔ FR-02 媒体存储真实落库可重启恢复 (4.5722ms)
+[AC-02 test/catalog.test.mjs node --test test/catalog.test.mjs] ℹ tests 5
+[AC-02 test/catalog.test.mjs node --test test/catalog.test.mjs] ℹ suites 0
+[AC-02 test/catalog.test.mjs node --test t
+
+[error_message]
+
+
+[evidence]
+[{"nodeCode":"P3.GATE","kind":"gate","status":"passed","summary":"命令门禁通过"},{"nodeCode":"P3.GATE","kind":"tests","status":"passed","summary":"AC 测试 15 个文件通过"},{"nodeCode":"P3.GATE","kind":"browser","status":"passed","summary":"真实浏览器渲染与登录表单检查通过"}]

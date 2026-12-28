@@ -1,6 +1,6 @@
 # 编排角色与任务提示词资产
 
-这些文件供本地轻量 `/orchestration` 命令与 BPQ `agent-coder` 执行器复用。轻量命令生成的 PRD、设计规格和编排方案必须标注「智能体生成，非 live 基线」，不能替代 BPQ 已批准的需求基线与设计签收。
+这些文件供本地轻量 `/orchestration` 命令与 编排器 `agent-coder` 执行器复用。轻量命令生成的 PRD、设计规格和编排方案必须标注「智能体生成，非 live 基线」，不能替代 编排器已批准的需求基线与设计签收。
 
 ## 目录结构
 
@@ -49,18 +49,18 @@ node scripts/orchestration/render-dashboard.mjs <RUN_DIR>
 
 看板读取 `RUN_DIR/summary.json` 和 `RUN_DIR/logs.jsonl`，写入 `RUN_DIR/dashboard.html`。支持 `phases` 按 A–K 键存储或使用含 `phase`/`id`/`code` 的数组，展示 `tasks`、`testResults`、`selfcheck`、`review`、`gates` 以及按 `ts` 排序的事件。缺文件、缺字段、非法 JSON 或尚未写完的日志行会降级显示「未开始/无数据」。所有数据按文本转义，没有 CDN 或外部资源。轻量命令在阶段结束后生成看板，并复制到 `product/dashboard.html`。
 
-## 与 BPQ 执行器的关系
+## 与 编排器执行器的关系
 
-BPQ `agent-coder` 根据节点的 `assignedRole` 读取 `orchestration-{role}.md`，将角色全文与节点契约、批准需求、AC、上游摘要、文件范围、验收命令和 worktree 路径组成 stdin 提示词。角色目录由 `ORCH_AGENT_ROLES_DIR` 指定，默认是服务进程工作目录下的 `.claude/agents`；缺失角色文件必须报配置错误。
+编排器 `agent-coder` 根据节点的 `assignedRole` 读取 `orchestration-{role}.md`，将角色全文与节点契约、批准需求、AC、上游摘要、文件范围、验收命令和 worktree 路径组成 stdin 提示词。角色目录由 `ORCH_AGENT_ROLES_DIR` 指定，默认是服务进程工作目录下的 `.claude/agents`；缺失角色文件必须报配置错误。
 
-BPQ 的真实运行进度写入既有会话和 SQLite 审计，通过 SSE `session.chunk` 展示；产物从 BPQ「查看产物」面板访问。本地 `dashboard.html` 仅属于轻量命令资产，不作为 BPQ 面向用户的独立界面。
+编排器的真实运行进度写入既有会话和 SQLite 审计，通过 SSE `session.chunk` 展示；产物从 编排器「查看产物」面板访问。本地 `dashboard.html` 仅属于轻量命令资产，不作为 编排器面向用户的独立界面。
 
 ## 确定性执行夹具
 
 `scripts/agent-fixture.mjs` 只用于自动化测试，不是生产缺失模型时的回退。执行器在 worktree 启动进程，配置时应使用夹具的绝对路径，避免相对路径随子进程工作目录变化：
 
 ```sh
-export ORCH_AGENT_CMD="node /绝对路径/BPQ/scripts/agent-fixture.mjs"
+export ORCH_AGENT_CMD="node /绝对路径/编排器/scripts/agent-fixture.mjs"
 node scripts/agent-fixture.mjs --version
 ```
 

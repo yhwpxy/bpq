@@ -116,6 +116,7 @@ export function WorkflowsView(props: WorkflowsViewProps): ReactElement {
   const [includeHumanGate, setIncludeHumanGate] = useState(true);
   const [includeSecurityPass, setIncludeSecurityPass] = useState(false);
   const [includeQaAudit, setIncludeQaAudit] = useState(true);
+  const [riskAwareRouting, setRiskAwareRouting] = useState(false);
   const [dddStrictCheck, setDddStrictCheck] = useState(true);
   const [pmAgentMode, setPmAgentMode] = useState<'hybrid_llm' | 'structural'>(
     'hybrid_llm',
@@ -248,6 +249,7 @@ export function WorkflowsView(props: WorkflowsViewProps): ReactElement {
           includeHumanGate,
           includeSecurityPass,
           includeQaAudit,
+          routerPolicy: riskAwareRouting ? 'risk_aware' : 'baseline',
           dddStrictCheck,
           pmAgentMode,
           maxParallelWorkers,
@@ -499,6 +501,11 @@ export function WorkflowsView(props: WorkflowsViewProps): ReactElement {
                     lang,
                     detail.workflow.customization.templatePreset,
                   )}
+                </span>
+              )}
+              {detail.workflow.customization?.routerPolicy === 'risk_aware' && (
+                <span className="tag tag-indigo">
+                  {tr(lang, '风险感知路由', 'Risk-aware Routing')}
                 </span>
               )}
               {detail.validation.errorCount > 0 && (
@@ -1645,6 +1652,27 @@ export function WorkflowsView(props: WorkflowsViewProps): ReactElement {
                     onChange={e => setIncludeSecurityPass(e.target.checked)}
                   />
                   {tr(lang, '安全加固', 'Security Hardening Pass')}
+                </label>
+                <label
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    whiteSpace: 'nowrap',
+                    cursor: 'pointer',
+                  }}
+                  title={tr(
+                    lang,
+                    '风险感知路由会在高风险实施节点存在时追加扩展验证分支，同时保留标准集成路径；会增加一个扩展检查节点。',
+                    'Risk-aware routing adds the extended verification branch for high-risk implementation nodes while keeping standard integration. It adds one extra verification node.',
+                  )}
+                >
+                  <input
+                    type="checkbox"
+                    checked={riskAwareRouting}
+                    onChange={e => setRiskAwareRouting(e.target.checked)}
+                  />
+                  {tr(lang, '风险感知路由', 'Risk-aware Routing')}
                 </label>
                 <label
                   style={{

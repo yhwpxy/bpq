@@ -107,7 +107,7 @@
 ```sh
 ORCH_DATA_DIR=$(mktemp -d /tmp/bpq-w9-data.XXXXXX) \
 ORCH_PORT=4196 \
-ORCH_AGENT_CMD="node /Users/Zhuanz/orca/projects/BPQ/scripts/agent-fixture.mjs" \
+ORCH_AGENT_CMD="node /Users/Zhuanz/orca/projects/编排器/scripts/agent-fixture.mjs" \
 ORCH_AGENT_PREFLIGHT=0 \
 node workflow-orchestrator/scripts/serve-web.mjs
 ```
@@ -138,7 +138,7 @@ node workflow-orchestrator/scripts/serve-web.mjs
 
 ## 六、限制与风险
 
-1. 默认 CLI 为 `claude -p --dangerously-skip-permissions`。Git worktree 隔离的是代码目录与版本，不是操作系统容器或文件系统强制沙箱；提示词文件范围和 BPQ 权限/门禁不能阻止有宿主权限的 CLI 任意访问系统。本次未证明恶意 CLI 的安全隔离，只应运行可信 CLI 和角色资产。
+1. 默认 CLI 为 `claude -p --dangerously-skip-permissions`。Git worktree 隔离的是代码目录与版本，不是操作系统容器或文件系统强制沙箱；提示词文件范围和 编排器权限/门禁不能阻止有宿主权限的 CLI 任意访问系统。本次未证明恶意 CLI 的安全隔离，只应运行可信 CLI 和角色资产。
 2. 默认单 run 并发 1，默认每任务 1,800,000 ms，失败最多自动执行三轮后交人工；并发限制不是跨进程全局配额。CLI 可能按自己的服务商规则收费，健康检查不验证余额或编码质量，当前 CLI 输出没有可靠计费用量时，控制台零费用也不能解读为真实免费。
 3. 预算预检只用于确认任务数、命令、并发及超时，不是精确费用报价。生产请保留预检，按任务规模设置超时；本次零额度验收没有测量真实模型成本。
 4. POSIX 通过独立进程组 SIGTERM、约 1.5 秒后 SIGKILL 清理；Windows 分支使用 `taskkill /T /F /PID`。本次在 macOS 实测超时后夹具进程退出，未在 Windows/Linux 或 Electron 桌面独立实测。

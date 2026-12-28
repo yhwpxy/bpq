@@ -16,7 +16,62 @@ import {executeAgentCoder, getAgentCoderConfig, RunConcurrencyLimiter} from '../
 import {buildAgentTaskPrompt} from './agent-prompt.ts';
 import {ProductManager} from './product-manager.ts';
 import {buildRehydrationCapsule} from '../core/cognitive.ts';
+/**
+ * 从门禁输出里抽取可核销的缺陷条目：测试运行器会把失败用例名与出错文件行号
+ * 打在输出里，抽出来就能派单到对应文件范围的责任节点。
+ */
+function extractGateFindings(output: string): string[] {
+  const lines = output.split(/\r?\n/);
+  const findings: string[] = [];
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index]!;
+    // 被测代码的 JSON 运行日志经常自带 "error":"Error: ..."，它不是测试失败，
+    // 但会被下面的 Error 关键字误抓成无路径缺陷并触发整包回退。日志行不建档。
+    if (
+      /\{\s*"(?:ts|timestamp|level)"\s*:/u.test(line) &&
+      /"(?:level|error|message)"\s*:/u.test(line)
+    ) {
+      continue;
+    }
+    if (!/[✖✗×]|FAIL|AssertionError|Error:|not ok/u.test(line)) {
+      continue;
+    }
+    // 向下最多看 20 行，找同一个失败用例的定位信息（file://...:line:col）。
+    // Node 的测试输出会把断言差异（actual/expected/diff）放在测试名与堆栈之间，
+    // 6 行窗口看不到定位信息，会让缺陷因「无路径」而无法派单并退回整包回退。
+    const context: string[] = [line.trim()];
+    for (let look = index + 1; look < Math.min(lines.length, index + 20); look += 1) {
+      const next = lines[look]!;
+      if (/file:\/\/|[A-Za-z]:\\|\.(?:mjs|js|ts|cjs):\d+/u.test(next)) {
+        context.push(next.trim());
+        break;
+      }
+      if (/[✖✗×]|FAIL|not ok/u.test(next)) {
+        break;
+      }
+    }
+    const text = context.join(' ').replace(/\s+/g, ' ').trim();
+    if (text.length > 8 && !findings.some(existing => existing.includes(text.slice(0, 40)))) {
+      findings.push(`测试失败：${text}`.slice(0, 900));
+    }
+    if (findings.length >= 12) {
+      break;
+    }
+  }
+  return findings;
+}
+import {
+  carryForwardDefects,
+  computeTargetedRewind,
+  normalizeDefects,
+  renderOwnerBrief,
+} from '../core/defect-ledger.ts';
 import {renderUbiquitousLanguageSection} from '../core/ddd.ts';
+import {
+  resolveRouterPolicy,
+  routeDecisionNode,
+} from '../core/router.ts';
+import {planRequiresPersistentSqlite} from '../core/verification.ts';
 import {
   computeNextFrontier,
   computeRewindSet,
@@ -74,6 +129,9 @@ export class WorkflowOrchestratorEngine {
 
   private readonly activeAbortByRun = new Map<string, AbortController>();
   private readonly activeTaskCountByRun = new Map<string, number>();
+  // 运行成功时产物快照是异步写入的；记录进行中的快照 Promise，
+  // 让产物 HTTP 路由先等它落盘，避免刚 succeeded 就取 manifest 偶发 404。
+  private readonly pendingProductSnapshots = new Map<string, Promise<void>>();
   private readonly handlers: WorkflowHandler[] = [];
   private stopping = false;
   private readonly tasks = new Set<Promise<void>>();
@@ -717,7 +775,13 @@ export class WorkflowOrchestratorEngine {
             status: 'succeeded',
             finishedAt: new Date().toISOString(),
           });
-          void this.snapshotProduct(runId);
+          const snapshot: Promise<void> = this.snapshotProduct(runId);
+          this.pendingProductSnapshots.set(runId, snapshot);
+          void snapshot.finally(() => {
+            if (this.pendingProductSnapshots.get(runId) === snapshot) {
+              this.pendingProductSnapshots.delete(runId);
+            }
+          });
           this.broadcast(
             'run.status',
             {workflowId: run.workflowId, runId},
@@ -849,11 +913,28 @@ export class WorkflowOrchestratorEngine {
       }
 
       if (node.kind === 'decision') {
-        const summary =
-          node.outputSummary.trim() ||
-          JSON.stringify({
-            selectedBranch: node.branchCondition || 'standard',
-          });
+        const workflow = this.store.getWorkflow(run.workflowId);
+        const routes = this.store
+          .listGraphEdges(runId)
+          .filter(edge => edge.sourceNodeId === node.id && edge.conditionExpr)
+          .map(edge => edge.conditionExpr!.trim())
+          .filter(Boolean);
+        const route = routeDecisionNode({
+          decisionNode: node,
+          nodes: this.store.listGraphNodes(runId),
+          availableBranches: routes,
+          policy: resolveRouterPolicy(workflow.customization?.routerPolicy),
+        });
+        const summary = JSON.stringify({
+          selectedBranch: route.selectedBranch,
+          selectedBranches: route.selectedBranches,
+          router: {
+            policy: route.policy,
+            addedBranches: route.addedBranches,
+            highRiskImplementationCodes: route.highRiskImplementationCodes,
+            reason: route.reason,
+          },
+        });
         this.finishNodeSuccess(
           runId,
           run.workflowId,
@@ -863,6 +944,14 @@ export class WorkflowOrchestratorEngine {
           summary,
           null,
         );
+        this.store.appendAudit({
+          workflowId: run.workflowId,
+          runId,
+          category: 'execution',
+          author: 'Router',
+          title: `Router 路由 ${node.code}：${route.selectedBranches.join(' + ')}`,
+          detail: `${route.reason}（策略：${route.policy}）`,
+        });
         return;
       }
 
@@ -968,11 +1057,63 @@ export class WorkflowOrchestratorEngine {
         );
         const targetNodeId =
           node.restoreTargetCheckpointId ?? loopEdge?.targetNodeId ?? node.id;
-        const resetSet = computeRewindSet(
-          this.store.listGraphNodes(runId),
-          edges,
-          targetNodeId,
+        const allNodes = this.store.listGraphNodes(runId);
+        // 逐条核销：能派单的缺陷只回退责任节点及其下游，其余已通过节点保留成果。
+        const openDefects = this.store
+          .listReviewDefects(runId)
+          .filter(d => d.status === 'open' || d.status === 'dispatched');
+        const owners = Array.from(
+          new Set(
+            openDefects
+              .map(d => d.ownerNodeCode)
+              .filter((code): code is string => typeof code === 'string'),
+          ),
         );
+        const unassignedBugIds = openDefects
+          .filter(d => !d.ownerNodeCode)
+          .map(d => d.bugId);
+        const boundary =
+          allNodes.find(n => n.kind === 'qa_audit') ??
+          allNodes.find(n => n.id === node.id);
+        const rewindPlan = computeTargetedRewind({
+          owners,
+          unassignedBugIds,
+          nodes: allNodes,
+          edges,
+          boundaryNodeId: boundary?.id ?? node.id,
+          fullRewindTargetNodeId: targetNodeId,
+        });
+        const resetSet = rewindPlan.applicable
+          ? new Set(rewindPlan.targetedNodeIds)
+          : computeRewindSet(allNodes, edges, targetNodeId);
+
+        // 关键修正：如果回退集合里没有任何实现任务，返工就不可能改变代码，
+        // 门禁/审校会在同一份产物上反复失败（实测中 4 轮返工 1.5 秒跑完）。
+        // 这种情况必须上移到阶段 1 检查点，让阶段 2 的实现任务真正重跑。
+        const byId = new Map(allNodes.map(n => [n.id, n]));
+        const includesTask = Array.from(resetSet).some(
+          id => byId.get(id)?.kind === 'task',
+        );
+        if (!includesTask) {
+          const earliestCheckpoint =
+            allNodes.find(n => n.code === 'P1.CKPT') ??
+            allNodes.find(n => n.kind === 'checkpoint');
+          if (earliestCheckpoint) {
+            const widened = computeRewindSet(allNodes, edges, earliestCheckpoint.id);
+            this.store.appendAudit({
+              workflowId: run.workflowId,
+              runId,
+              category: 'checkpoint',
+              author: 'RecoveryController',
+              title: `返工上移到 ${earliestCheckpoint.code}`,
+              detail: `原回退集合不含实现任务（${resetSet.size} 个节点），无法改变产物；改为从 ${earliestCheckpoint.code} 回退 ${widened.size} 个节点。`,
+            });
+            resetSet.clear();
+            for (const id of widened) {
+              resetSet.add(id);
+            }
+          }
+        }
 
         this.store.savepoint(() => {
           for (const id of resetSet) {
@@ -984,12 +1125,15 @@ export class WorkflowOrchestratorEngine {
             runId,
             category: 'checkpoint',
             author: 'RecoveryController',
+            // 标题保持既有格式（审计检索契约），回退范围写进 detail。
             title: `有界返工 #${run.reworkCount + 1} 已通过以下引用回退：${rewound.rescueRef}`,
-            detail: `已重置 ${resetSet.size} 个节点，起点为 ${node.code}`,
+            detail: `${rewindPlan.reason} 已重置 ${resetSet.size} 个节点（整包回退需 ${rewindPlan.fullNodeIds.length} 个），起点为 ${node.code}`,
           });
         });
 
-        const summary = `已回退 ${resetSet.size} 个节点，使用恢复引用 ${rewound.rescueRef}`;
+        const summary = `${rewindPlan.applicable ? '局部' : '整包'}回退 ${resetSet.size} 个节点`
+          + `（整包需 ${rewindPlan.fullNodeIds.length} 个，节省 ${rewindPlan.savedNodeCount} 个），`
+          + `使用恢复引用 ${rewound.rescueRef}`;
         this.finishNodeSuccess(
           runId,
           run.workflowId,
@@ -1022,6 +1166,40 @@ export class WorkflowOrchestratorEngine {
             res.sessionId,
           );
         } else {
+          // 门禁失败同样进入缺陷台账：从测试输出里抽取失败用例与文件，
+          // 让返工变成「逐条核销 + 局部回退」而不是整包重来。
+          const findings = extractGateFindings(res.output ?? res.summary);
+          if (findings.length > 0) {
+            const round = run.reworkCount + 1;
+            const fresh = normalizeDefects({
+              runId,
+              workflowId: run.workflowId,
+              sourceNodeCode: node.code,
+              round,
+              findings,
+              nodes: this.store.listGraphNodes(runId),
+              goalSpec,
+            });
+            const carried = carryForwardDefects({
+              previous: this.store.listReviewDefects(runId),
+              fresh,
+              round,
+            });
+            this.store.savepoint(() => {
+              this.store.saveReviewDefects(carried);
+              this.store.appendAudit({
+                workflowId: run.workflowId,
+                runId,
+                category: 'validation',
+                author: '缺陷核销台账',
+                title: `第 ${round} 轮门禁失败：从输出抽取 ${fresh.length} 条缺陷`,
+                detail: carried
+                  .map(d => `${d.bugId} [${d.severity}] ${d.ownerNodeCode ?? '未派单'} ← ${d.title.slice(0, 80)}`)
+                  .join('；')
+                  .slice(0, 3000),
+              });
+            });
+          }
           this.finishNodeFailure(
             runId,
             run.workflowId,
@@ -1065,6 +1243,28 @@ export class WorkflowOrchestratorEngine {
           },
         );
         if (res.passed) {
+          // 审校通过：把本轮未再出现的缺陷标记为已核销（verified）。
+          const previous = this.store.listReviewDefects(runId);
+          if (previous.length > 0) {
+            const closure = carryForwardDefects({
+              previous,
+              fresh: [],
+              round: run.reworkCount + 1,
+            });
+            this.store.savepoint(() => {
+              this.store.saveReviewDefects(closure);
+              this.store.appendAudit({
+                workflowId: run.workflowId,
+                runId,
+                category: 'validation',
+                author: '缺陷核销台账',
+                title: `审校通过：核销 ${closure.filter(d => d.status === 'verified').length} 条缺陷`,
+                detail: `累计 ${closure.length} 条缺陷：核销 ${closure.filter(d => d.status === 'verified').length}，`
+                  + `豁免 ${closure.filter(d => d.status === 'waived').length}，`
+                  + `未核销 ${closure.filter(d => d.status === 'open' || d.status === 'dispatched').length}。`,
+              });
+            });
+          }
           this.finishNodeSuccess(
             runId,
             run.workflowId,
@@ -1080,6 +1280,42 @@ export class WorkflowOrchestratorEngine {
             },
           );
         } else {
+          // 审校失败：把混合缺陷逐条建档、派单，作为局部回退与逐条核销的依据。
+          const round = run.reworkCount + 1;
+          const findings = res.findings.length > 0
+            ? res.findings
+            : [res.errorMessage || res.summary || '质量审校未通过'];
+          const fresh = normalizeDefects({
+            runId,
+            workflowId: run.workflowId,
+            sourceNodeCode: node.code,
+            round,
+            findings,
+            nodes: this.store.listGraphNodes(runId),
+            goalSpec,
+          });
+          const carried = carryForwardDefects({
+            previous: this.store.listReviewDefects(runId),
+            fresh,
+            round,
+          });
+          this.store.savepoint(() => {
+            this.store.saveReviewDefects(carried);
+            const blocking = carried.filter(
+              d => d.severity === 'blocking' && d.status !== 'verified' && d.status !== 'waived',
+            );
+            this.store.appendAudit({
+              workflowId: run.workflowId,
+              runId,
+              category: 'validation',
+              author: '缺陷核销台账',
+              title: `第 ${round} 轮审校失败：建档 ${carried.length} 条缺陷（阻塞 ${blocking.length}）`,
+              detail: carried
+                .map(d => `${d.bugId} [${d.severity}/${d.category}] ${d.ownerNodeCode ?? '未派单'} ← ${d.title.slice(0, 80)}`)
+                .join('；')
+                .slice(0, 4000),
+            });
+          });
           this.finishNodeFailure(
             runId,
             run.workflowId,
@@ -1133,6 +1369,16 @@ export class WorkflowOrchestratorEngine {
         .join('\n\n');
 
       const upstreamLines = this.buildUpstreamSummaryLines(runId, node.id);
+      // 逐条核销：本次返工只把「属于本节点」的缺陷清单塞进提示词，
+      // 而不是把整份审校报告灌进来（避免上下文爆炸与报告洪水）。
+      // 传入 fileScope：缺陷目标落在本节点文件范围内的（如 test/** 的验收切片）
+      // 也会收到共担简报，测试自身的缺陷才有机会由能改该文件的节点修复。
+      const defectBrief = renderOwnerBrief(
+        this.store.listReviewDefects(runId),
+        node.code,
+        undefined,
+        node.fileScope,
+      );
       const userPrompt = [
         `工作流目标：${goalSpec.goal}`,
         `节点：${node.code} — ${node.title}`,
@@ -1145,6 +1391,13 @@ export class WorkflowOrchestratorEngine {
 
         `输入契约：${node.inputContract}`,
         `输出契约：${node.outputContract}`,
+        `节点证据要求：${
+          (node.evidenceRequirements ?? [])
+            .filter(item => item.required)
+            .map(item => `${item.kind}（${item.description}）`)
+            .join('；') || '无'
+        }`,
+        ...(defectBrief ? [defectBrief] : []),
         ...(upstreamLines.length > 0
           ? ['上游已完成输出：', ...upstreamLines]
           : []),
@@ -1170,7 +1423,24 @@ export class WorkflowOrchestratorEngine {
         userPrompt,
         gateCommand: node.gateCommand,
         fileScope: node.fileScope,
+        evidenceRequirements: node.evidenceRequirements,
         readOnly: false,
+        // 自动化验收切片要写十余个测试文件和打包文件；带 run_node 自检后实现切片
+        // 也需要更长的本地修错窗口。浏览器页面/服务入口切片还要额外写路由与交互。
+        ...((() => {
+          if (node.fileScope.some(scope => /^test(?:\/|$)/iu.test(scope))) {
+            return {timeoutMs: 900_000};
+          }
+          // 2026-12-27：SQLite 非玩具实现切片在返工排查中单次 600s 仍会被截断
+          // （P2.T4 并发缺陷排查），与测试切片对齐为 900s。
+          if (planRequiresPersistentSqlite(goalSpec)) {
+            return {timeoutMs: 900_000};
+          }
+          if (node.fileScope.some(scope => /^src\/web(?:\/|$)/iu.test(scope))) {
+            return {timeoutMs: 600_000};
+          }
+          return {timeoutMs: 300_000};
+        })()),
         signal,
         onChunk: (role, content, toolName) => {
           this.store.appendSessionMessage({
@@ -1422,6 +1692,15 @@ export class WorkflowOrchestratorEngine {
         return;
       }
     }
+  }
+
+  /**
+   * 等待该运行进行中的产物快照落盘（如果没有进行中的快照则立即返回）。
+   * 供产物 HTTP 路由在读取 manifest / tree / file / zip 前调用，消除
+   * 「运行刚 succeeded 就取 manifest 偶发 404」的时序竞争。
+   */
+  async waitForProductSnapshot(runId: string): Promise<void> {
+    await this.pendingProductSnapshots.get(runId);
   }
 
   private async snapshotProduct(runId: string): Promise<void> {

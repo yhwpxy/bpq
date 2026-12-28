@@ -1,0 +1,41 @@
+{
+  "wfId": "wf-0a3b0f41",
+  "versionId": "ver-2c3c6f23",
+  "runId": "run-25ae996f",
+  "status": "succeeded",
+  "spentUsd": 0,
+  "attempts": [
+    {
+      "nodeCode": "DONE",
+      "n": 1,
+      "status": "succeeded",
+      "executorKind": "control",
+      "exitCode": 0,
+      "dur": 0.01,
+      "err": "",
+      "summaryTail": "所有上游门禁和检查点均已认证，运行完成。"
+    },
+    {
+      "nodeCode": "P2.T1",
+      "n": 1,
+      "status": "succeeded",
+      "executorKind": "agent-coder",
+      "exitCode": 0,
+      "gatePassed": true,
+      "dur": 31.504,
+      "err": "",
+      "summaryTail": "760b6001Xk4SA0bNQqqpJV\",\"sessionID\":\"ses_d46d9145fffeywuG2lujvLf0VP\",\"messageID\":\"msg_2b927548d001gQlN3l3rKfKvxm\",\"type\":\"step-finish\",\"reason\":\"stop\",\"snapshot\":\"aa3050b0f1b0c59b3b756b28ce2aebd9133c6693\",\"cost\":0,\"tokens\":{\"input\":142,\"output\":235,\"reasoning\":1,\"cache\":{\"read\":25600,\"write\":0}}}}\r\n"
+    },
+    {
+      "nodeCode": "START",
+      "n": 1,
+      "status": "succeeded",
+      "executorKind": "control",
+      "exitCode": 0,
+      "dur": 0.01,
+      "err": "",
+      "summaryTail": "START 控制同步完成。"
+    }
+  ],
+  "worktreePath": "D:\\test\\orchestrator-handoff-20261227\\orchestrator\\workflow-orchestrator\\.orchestrator\\worktrees\\ws-098afc12-run-25ae996f"
+}

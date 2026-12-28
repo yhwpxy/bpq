@@ -1,0 +1,1 @@
+[browser-gate] PASS: / PASS; /products PASS; /cart PASS; /cart auth-guard PASS; /orders PASS; /orders auth-guard PASS; /profile PASS; sqlite-baseline PASS(12 tables/35 rows); login-form PASS; login PASS; search PASS; add-to-cart PASS; order PASS; sqlite PASS(12 tables/40 rows); restart-session PASS; restart-order PASS

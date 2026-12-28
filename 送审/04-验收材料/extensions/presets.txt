@@ -1,0 +1,46 @@
+$ bpq presets
+API 预设目录 · 36 个预设 · 模型 89 · 本地 3
+协议: openai-compatible 33 · anthropic-messages 1 · gemini 1 · ollama 1
+id                     名称                      协议                区域  默认模型                    密钥环境变量
+---------------------  ------------------------  ------------------  ----  --------------------------  ------------------------------------------
+opencode-go            OpenCode Go（订阅直连）   openai-compatible   国际  deepseek-v4.1-flash         OPENCODE_GO_API_KEY
+deepseek               DeepSeek 官方             openai-compatible   国内  deepseek-v4.1-flash         DEEPSEEK_API_KEY
+openai                 OpenAI                    openai-compatible   国际  gpt-5                       OPENAI_API_KEY
+anthropic              Anthropic Claude          anthropic-messages  国际  claude-sonnet-4-5           ANTHROPIC_API_KEY
+gemini                 Google Gemini             gemini              国际  gemini-2.5-pro              GEMINI_API_KEY,GOOGLE_API_KEY
+azure-openai           Azure OpenAI              openai-compatible   国际  gpt-5                       AZURE_OPENAI_API_KEY,AZURE_OPENAI_ENDPOINT
+openrouter             OpenRouter 聚合网关       openai-compatible   国际  openai/gpt-5                OPENROUTER_API_KEY
+groq                   Groq 高速推理             openai-compatible   国际  llama-3.3-70b-versatile     GROQ_API_KEY
+mistral                Mistral AI                openai-compatible   国际  mistral-large-latest        MISTRAL_API_KEY
+xai                    xAI Grok                  openai-compatible   国际  grok-4                      XAI_API_KEY
+together               Together AI               openai-compatible   国际  deepseek-ai/DeepSeek-V3     TOGETHER_API_KEY
+fireworks              Fireworks AI              openai-compatible   国际  accounts/fireworks/models…  FIREWORKS_API_KEY
+perplexity             Perplexity                openai-compatible   国际  sonar-pro                   PERPLEXITY_API_KEY
+cohere                 Cohere                    openai-compatible   国际  command-a-03-2025           COHERE_API_KEY
+cerebras               Cerebras                  openai-compatible   国际  gpt-oss-120b                CEREBRAS_API_KEY
+deepinfra              DeepInfra                 openai-compatible   国际  deepseek-ai/DeepSeek-V3     DEEPINFRA_API_KEY
+github-models          GitHub Models             openai-compatible   国际  openai/gpt-4.1              GITHUB_TOKEN
+moonshot               Moonshot Kimi             openai-compatible   国内  kimi-k2-0905-preview        MOONSHOT_API_KEY,KIMI_API_KEY
+zhipu                  智谱 GLM                  openai-compatible   国内  glm-4.6                     ZHIPU_API_KEY
+dashscope              阿里云百炼 Qwen           openai-compatible   国内  qwen3-coder-plus            DASHSCOPE_API_KEY
+siliconflow            硅基流动 SiliconFlow      openai-compatible   国内  deepseek-ai/DeepSeek-V3     SILICONFLOW_API_KEY
+ark                    火山方舟 Ark              openai-compatible   国内  doubao-seed-1.6             ARK_API_KEY
+qianfan                百度千帆                  openai-compatible   国内  ernie-4.5-turbo-128k        QIANFAN_API_KEY
+hunyuan                腾讯混元                  openai-compatible   国内  hunyuan-turbos-latest       HUNYUAN_API_KEY
+minimax                MiniMax                   openai-compatible   国内  MiniMax-M2                  MINIMAX_API_KEY
+stepfun                阶跃星辰 StepFun          openai-compatible   国内  step-3                      STEPFUN_API_KEY
+ollama                 Ollama 本地推理           ollama              本地  qwen3:32b                   OLLAMA_API_KEY
+vllm                   vLLM 自托管               openai-compatible   本地  local-model                 VLLM_API_KEY
+lmstudio               LM Studio 本地服务        openai-compatible   本地  local-model                 LMSTUDIO_API_KEY
+nvidia-nim             NVIDIA NIM                openai-compatible   国际  meta/llama-3.3-70b-instru…  NVIDIA_API_KEY
+huggingface            Hugging Face Inference …  openai-compatible   国际  meta-llama/Llama-3.3-70B-…  HF_TOKEN
+cloudflare-workers-ai  Cloudflare Workers AI     openai-compatible   国际  @cf/meta/llama-3.3-70b-in…  CLOUDFLARE_API_TOKEN,CLOUDFLARE_ACCOUNT_ID
+sambanova              SambaNova Cloud           openai-compatible   国际  Meta-Llama-3.3-70B-Instru…  SAMBANOVA_API_KEY
+nebius                 Nebius AI Studio          openai-compatible   国际  deepseek-ai/DeepSeek-V3     NEBIUS_API_KEY
+spark                  讯飞星火 Spark            openai-compatible   国内  4.0Ultra                    SPARK_API_KEY
+baichuan               百川智能 Baichuan         openai-compatible   国内  Baichuan4-Turbo             BAICHUAN_API_KEY
+
+查看单个预设详情: bpq presets <id>
+
+
+[exit 0]

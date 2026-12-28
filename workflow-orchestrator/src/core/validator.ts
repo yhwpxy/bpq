@@ -24,7 +24,7 @@ import type {
   ValidationReport,
 } from '../shared/types.ts';
 import {detectTerminologyDrift} from './ddd.ts';
-import {computeDownstreamBlastRadius, hasForwardCycle} from './twin-graph.ts';
+import {computeDownstreamBlastRadius, hasForwardCycle, isRequirementOwner} from './twin-graph.ts';
 
 function issue(
   level: ValidationIssue['level'],
@@ -167,8 +167,28 @@ export function validateWorkflowSpec(input: {
     }
   }
 
-  if (input.maxReworkIterations < 1 || input.maxReworkIterations > 20) {
-    issues.push(
+  // 多层编排：每个并行波次都必须有区块级统一入口（区块主 DEV），
+  // 否则跨区块衔接只能靠「知道对方内部结构」，编排自由度受限。
+  const waveJoins = execNodes.filter(n => /^P2\.W(\d+)\.JOIN$/u.test(n.code));
+  for (const join of waveJoins) {
+    const wave = /^P2\.W(\d+)\.JOIN$/u.exec(join.code)?.[1];
+    if (!wave) {
+      continue;
+    }
+    if (!execNodes.some(n => n.code === `P2.W${wave}.LEAD`)) {
+      issues.push(
+        issue(
+          'warning',
+          'structure',
+          `第 ${wave} 波缺少区块主 DEV 统一入口节点（P2.W${wave}.LEAD）。`,
+          '为每个并行波次补充统一入口节点，让区块对外只暴露一个契约，降低跨区块耦合。',
+          join.code,
+        ),
+      );
+    }
+  }
+
+  if (input.maxReworkIterations < 1 || input.maxReworkIterations > 20) {    issues.push(
       issue(
         'error',
         'structure',
@@ -192,8 +212,12 @@ export function validateWorkflowSpec(input: {
 
   const coveredReqs = new Set<string>();
   for (const node of execNodes) {
-    for (const ref of node.requirementRefs) {
-      coveredReqs.add(ref.toUpperCase());
+    // 覆盖只认「实施责任节点」：契约/安全/汇聚节点虽引用全部需求，但只是上下文引用，
+    // 若把它们算作覆盖，缺失实施责任的需求永远不会被发现。
+    if (isRequirementOwner(node)) {
+      for (const ref of node.requirementRefs) {
+        coveredReqs.add(ref.toUpperCase());
+      }
     }
     if (
       (node.kind === 'task' || node.kind === 'qa_audit') &&

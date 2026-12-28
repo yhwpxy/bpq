@@ -1,0 +1,5 @@
+PASSED: true
+SUMMARY: 独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过
+--- OUTPUT ---
+[browser-gate] PASS: / PASS; /products PASS; /cart PASS; /cart auth-guard PASS; /orders PASS; /orders auth-guard PASS; /profile PASS; sqlite-baseline PASS(25 tables/31 rows); login-form PASS; login PASS; search PASS; add-to-cart PASS; order PASS; sqlite PASS(25 tables/39 rows); restart-session PASS; restart-order PASS
+

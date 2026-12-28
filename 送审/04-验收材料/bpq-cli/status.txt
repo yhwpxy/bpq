@@ -1,0 +1,14 @@
+编排器 v0.2.0 · http://127.0.0.1:4190
+健康检查: ok · 已运行 2s（启动于 2026-12-28 13:23:02Z）
+执行引擎: 可用 · opencode-cli-agent 1.0.0 (native CLI agent thread · OpenCode CLI) · 模型 deepseek-v4.1-flash · 并发 1 · 超时 1800s
+执行命令: node D:\test\orchestrator-handoff-20261227\orchestrator\scripts\opencode-cli-agent.mjs
+基础设施: opencode-go 未配置 · 默认模型 deepseek-v4.1-flash · git 就绪 · 代理 关
+资源: 工作区 8 · 工作流 9 · 版本 6 · 运行 6 · 待处理人工门禁 0 · 模板/案例 6
+并发槽: 0/4 活动 · 排队 0
+运行中: 无
+最近运行:
+  run-e445001c  WF-009  succeeded  2026-12-28 01:39:01Z
+  run-1a9e8c24  WF-007  cancelled  2026-12-27 21:36:50Z
+  run-fb82f399  WF-006  succeeded  2026-12-27 20:48:48Z
+  run-25ae996f  WF-004  succeeded  2026-12-27 20:17:44Z
+  run-c8ce12dc  WF-003  succeeded  2026-12-27 20:17:08Z

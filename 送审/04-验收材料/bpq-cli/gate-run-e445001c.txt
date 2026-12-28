@@ -1,0 +1,225 @@
+门禁 · run-e445001c（WF-009 · v1.0）· 运行状态 succeeded · 返工 0
+
+[P3.GATE] gate_shell · succeeded · 尝试 1 · 摘要:
+  门禁通过（AC 验收命令（15 条）；独立浏览器验收通过): [AC-01 test/auth.test.mjs node --test test/auth.test.mjs]
+  ✔ AC-01 form login issues cookies, masks student id, encrypts PII at rest (251.5098ms)
+  [AC-01 test/auth.test.mjs node --test test/auth.test.mjs] ✔ AC-01 same studentId reuses one binding; different
+  name is rejected with 409 (154.706ms)
+  [AC-01 test/auth.test.mjs node --test test/auth.test.mjs] ✔ AC-01 strict campus SSO mode requires a valid sign
+  ed ticket (150.7303ms)
+  [AC-01 test/auth.test.mjs node --test test/auth.test.mjs] ✔ AC-01 refresh rotates tokens, logout revokes the s
+  ession; anonymous me is 401 (159.3755ms)
+  [AC-01 test/auth.test.mjs node --test test/auth.test.mjs] {"ts":"2026-12-28T03:15:30.408Z","level":"info","eve
+  nt":"http.request","requestId":"98404810-171f-497f-8059-7c2226bbfc92","method":"GET","path":"/api/auth/me","st
+  atus":200,"durationMs":2.086,"actorId":2,"actorRole":"student"}
+  [AC-01 test/auth.test.mjs node --test test/auth.test.mjs] ✔ AC-01 sessions survive an abrupt process restart (
+  SQLite-backed) (314.5469ms)
+  [AC-01 test/auth.test.mjs node --test test/auth.test.mjs] ℹ tests 5
+  [AC-01 test/auth.test.mjs node --test test/auth.test.mjs] ℹ suites 0
+  [AC-01 test/auth.test.mjs node --test test/auth.test.mjs] ℹ pass 5
+  [AC-01 test/auth.test.mjs node --test test/auth.test.mjs] ℹ fail 0
+  [AC-01 test/auth.test.mjs node --test test/auth.test.mjs] ℹ cancelled 0
+  [AC-01 test/auth.test.mjs node --test test/auth.test.mjs] ℹ skipped 0
+  [AC-01 test/auth.test.mjs node --test test/auth.test.mjs] ℹ todo 0
+  [AC-01 test/auth.test.mjs node --test test/auth.test.mjs] ℹ duration_ms 1170.4174
+
+  [AC-02 test/catalog.test.mjs node --test test/catalog.test.mjs] ✔ product publishing validates all FR-02 field
+  s and runs through the real HTTP server (234.4ms)
+  [AC-02 test/catalog.test.mjs node --test test/catalog.test.mjs] ✔ catalog ser
+
+[P3.SC] selfcheck · succeeded · 尝试 1 · 摘要:
+  自检已核验 171 个改动文件，覆盖 15 项验收标准。README.md                              | 145 ++++++++++++++++
+   docs/blocks/w1-contract.md             | 162 ++++++++++++++++++
+   docs/blocks/w2-contract.md             | 200 ++++++++++++++++++++++
+   docs/blocks/w3-contract.md             | 122 ++++++++++++++
+   docs/blocks/w4-contract.md             | 119 +++++++++++++
+   docs/blocks/w5-contract.md             | 115 +++++++++++++
+   docs/blocks/w6-contract.md             | 154 +++++++++++++++++
+   package.json                           |  14 ++
+   scripts/acceptance.mjs                 |  63 +++++++
+   src/admin/README.md                    |  30 ++++
+   src/admin/audit.mjs                    |  90 ++++++++++
+   src/admin/dashboard.mjs                | 160 ++++++++++++++++++
+   src/admin/index.mjs                    |  44 +++++
+   src/admin/moderation.mjs               | 191 +++++++++++++++++++++
+   src/auth/README.md                     |  40 +++++
+   src/auth/access-control.mjs            | 122 ++++++++++++++
+   src/auth/account-repository.mjs        | 123 ++++++++++++++
+   src/auth/auth-service.mjs              | 247 +++++++++++++++++++++++++++
+   src/auth/campus-identity.mjs           |  90 ++++++++++
+   src/auth/index.mjs                     |  65 +++++++
+   src/auth/session-repository.mjs        | 174 +++++++++++++++++++
+   src/cart/cart-repository.mjs           | 171 +++++++++++++++++++
+   src/cart/checkout.mjs                  | 213 +++++++++++++++++++++++
+   src/cart/index.mjs                     |  20 +++
+   src/catalog/README.md                  |  31 ++++
+   src/catalog/index.mjs                  |  33 ++++
+   src/catalog/media.mjs                  | 278 ++++++++++++++++++++++++++++++
+   src/catalog/publish.mjs                | 257 ++++++++++++++++++++++++++++
+   src/data/README.md                     |  66 ++++++++
+   src/data/database.mjs                  | 278 ++++++++++++++++++++++++++++++
+   src/data/index.mjs                     |  22 +++
+   src/data/layer.mjs                     |  48 ++++++
+   src/data/model.mjs                     | 198 ++++++++++++++++++++++
+   src/data/money.mjs                     | 145 ++++++++++++++++
+   src/data/repositories/catalog.mjs      | 286 +++++++++++++++++++++++++++++++
+   src/data/repositories/governance.mjs   | 245 +++++++++++++++++++++++++++
+   src/data/repositories/identity.mjs     | 156 +++++++++++++++++
+   src/data/repositories/orders.mjs       | 286 +++++++++++++++++++++++++++++++
+   src/data/repositories/payments.mjs     | 293 ++++++++++++++++++++++++++++++++
+   src/data/transaction.mjs               |  90 ++++++++++
+   src/index.ts                           | 228 +++++++++++++++++++++++++
+   src/notice/README.md                   |  83 +++++++++
+   src/notice/access.mjs                  | 145 ++++++++++++++++
+   src/notice/constants.mjs               |  48 ++++++
+   src/notice/helpers.mjs                 |  43 +++++
+   src/notice/index.mjs                   |  63 +++++++
+   src/notice/message-repository.mjs      | 140 ++++++++++++++++
+   src/notice/notice-flow.test.mjs        | 255 ++++++++++++++++++++++++++++
+   src/notice/notice-persistence.test.mjs | 282 +++++++++++++++++++++++++++++++
+   src/notice/notice-service.mjs          | 208 +++++++++++++++++++++++
+   src/notice/notice.test.mjs             | 273 ++++++++++++++++++++++++++++++
+   src/notice/notification-repository.mjs | 109 ++++++++++++
+   src/notice/notification-service.mjs    | 213 +++++++++++++++++++++++
+   src/notice/routes.mjs                  | 138 +++++++++++++++
+   src/notice/schema.mjs                  | 106 ++++++++++++
+   src/notice/serializers.mjs             |  52 ++++++
+   src/ops/README.md                      |  61 +++++++
+   src/ops/backup.mjs                     | 132 +++++++++++++++
+   src/ops/deploy/campus-market.service   |  37 ++++
+   src/ops/deploy/start.cmd               |  11 ++
+   src/ops/deploy/start.sh                |  12 ++
+   src/ops/events.mjs                     |  64 +++++++
+   src/ops/health.mjs                     | 142 ++++++++++++++++
+   src/ops/index.mjs                      |  48 ++++++
+   src/ops/preflight.mjs                  | 106 ++++++++++++
+   src/ops/probe.mjs                      | 133 +++++++++++++++
+   src/ops/start.mjs                      | 206 +++++++++++++++++++++++
+   src/ops/supervisor.mjs                 | 270 +++++++++++++++++++++++++++++
+   src/order/README.md                    |  22 +++
+   src/order/index.mjs                    |  59 +++++++
+   src/order/order-repository.mjs         | 138 +++++++++++++++
+   src/order/order-service.mjs            | 168 +++++++++++++++++++
+   src/order/state-machine.mjs            | 197 ++++++++++++++++++++++
+   src/payment/README.md                  |  33 ++++
+   src/payment/callback.mjs               | 207 +++++++++++++++++++++++
+   src/payment/compensation.mjs           | 231 +++++++++++++++++++++++++
+   src/payment/index.mjs                  |  26 +++
+   src/payment/order-lookup.mjs           |  44 +++++
+   src/payment/refund.mjs                 | 171 +++++++++++++++++++
+   src/payment/signature.mjs              |  60 +++++++
+   src/review/README.md                   |  71 ++++++++
+   src/review/complaint-repository.mjs    | 123 ++++++++++++++
+   src/review/complaint-service.mjs       | 296 ++++++++++++++++++++++++++++++++
+   src/review/index.mjs                   |  14 ++
+   src/review/pages.mjs                   | 149 +++++++++++++++++
+   src/review/policy.mjs                  |  85 ++++++++++
+   src/review/review-repository.mjs       | 106 ++++++++++++
+   src/review/review-service.mjs          | 174 +++++++++++++++++++
+   src/review/routes-api.mjs              |  90 ++++++++++
+   src/review/routes-pages.mjs            | 161 ++++++++++++++++++
+   src/review/routes.mjs                  |  21 +++
+   src/search/README.md                   |  37 ++++
+   src/search/engine.mjs                  | 135 +++++++++++++++
+   src/search/filters.mjs                 |  90 ++++++++++
+   src/search/index.mjs                   |  40 +++++
+   src/search/query.mjs                   | 130 ++++++++++++++
+   src/security/audit.mjs                 | 211 +++++++++++++++++++++++
+   src/security/authorization.mjs         | 168 +++++++++++++++++++
+   src/security/guard.mjs                 | 142 ++++++++++++++++
+   src/security/index.mjs                 |  11 ++
+   src/security/pii.mjs                   | 175 +++++++++++++++++++
+   src/services/admin-service.mjs         | 118 +++++++++++++
+   src/services/auth-service.mjs          | 203 ++++++++++++++++++++++
+   src/services/cart-service.mjs          | 121 +++++++++++++
+   src/services/catalog-service.mjs       | 190 +++++++++++++++++++++
+   src/services/image-store.mjs           |  86 ++++++++++
+   src/services/interaction-service.mjs   | 215 ++++++++++++++++++++++++
+   src/services/logger.mjs                |  20 +++
+   src/services/order-service.mjs         | 277 ++++++++++++++++++++++++++++++
+   src/services/payment-service.mjs       | 195 +++++++++++++++++++++
+   src/services/refund-service.mjs        | 215 ++++++++++++++++++++++++
+   src/shared/README.md                   | 201 ++++++++++++++++++++++
+   src/shared/access.mjs                  |  89 ++++++++++
+   src/shared/accounts.mjs                |  62 +++++++
+   src/shared/api.mjs                     |  99 +++++++++++
+   src/shared/audit.mjs                   | 103 ++++++++++++
+   src/shared/auth.mjs                    | 199 ++++++++++++++++++++++
+   src/shared/bootstrap.mjs               |  41 +++++
+   src/shared/complaints.mjs              |  28 ++++
+   src/shared/config.mjs                  | 121 +++++++++++++
+   src/shared/constants.mjs               | 220 ++++++++++++++++++++++++
+   src/shared/credit.mjs                  |  31 ++++
+   src/shared/crypto.mjs                  | 179 ++++++++++++++++++++
+   src/shared/errors.mjs                  | 159 ++++++++++++++++++
+   src/shared/index.mjs                   |  32 ++++
+   src/shared/logging.mjs                 | 252 ++++++++++++++++++++++++++++
+   src/shared/migrate.mjs                 | 105 ++++++++++++
+   src/shared/money.mjs                   | 125 ++++++++++++++
+   src/shared/order-state.mjs             | 148 ++++++++++++++++
+   src/shared/parsers.mjs                 | 232 +++++++++++++++++++++++++
+   src/shared/payment.mjs                 | 155 +++++++++++++++++
+   src/shared/refunds.mjs                 |  98 +++++++++++
+   src/shared/replay.mjs                  | 139 +++++++++++++++
+   src/shared/reports.mjs                 | 158 +++++++++++++++++
+   src/shared/schema/001-foundation.mjs   | 112 +++++++++++++
+   src/shared/schema/002-commerce.mjs     | 130 ++++++++++++++
+   src/shared/schema/003-governance.mjs   | 108 ++++++++++++
+   src/shared/schema/index.mjs            |   7 +
+   src/shared/search.mjs                  | 119 +++++++++++++
+   src/shared/seed.mjs                    | 127 ++++++++++++++
+   src/shared/serializers.mjs             | 208 +++++++++++++++++++++++
+   src/shared/sessions.mjs                | 128 ++++++++++++++
+   src/shared/transaction.mjs             |  81 +++++++++
+   src/shared/validation.mjs              | 108 ++++++++++++
+   src/web/pages.mjs                      | 150 +++++++++++++++++
+   src/web/router.mjs                     |  78 +++++++++
+   src/web/routes-admin.mjs               |  99 +++++++++++
+   src/web/routes-auth.mjs                | 153 +++++++++++++++++
+   src/web/routes-catalog.mjs             |  96 +++++++++++
+   src/web/routes-interaction.mjs         |  70 ++++++++
+   src/web/routes-orders.mjs              | 247 +++++++++++++++++++++++++++
+   src/web/server.mjs                     | 272 ++++++++++++++++++++++++++++++
+   src/web/session-guard.mjs              |  44 +++++
+   src/web/shop-pages.mjs                 | 210 +++++++++++++++++++++++
+   test/admin-audit.test.mjs              | 281 +++++++++++++++++++++++++++++++
+   test/auth.test.mjs                     | 298 +++++++++++++++++++++++++++++++++
+   test/cart-order.test.mjs               | 232 +++++++++++++++++++++++++
+   test/catalog-images.test.mjs           | 204 ++++++++++++++++++++++
+   test/catalog.test.mjs                  | 288 +++++++++++++++++++++++++++++++
+   test/concurrency.test.mjs              | 265 +++++++++++++++++++++++++++++
+   test/health-restart.test.mjs           | 198 ++++++++++++++++++++++
+   test/money-integer.test.mjs            | 221 ++++++++++++++++++++++++
+   test/order-state.test.mjs              | 230 +++++++++++++++++++++++++
+   test/payment-idempotent.test.mjs       | 209 +++++++++++++++++++++++
+   test/permission-403.test.mjs           | 269 +++++++++++++++++++++++++++++
+   test/persistence.test.mjs              | 276 ++++++++++++++++++++++++++++++
+   test/review-complaint.test.mjs         | 297 ++++++++++++++++++++++++++++++++
+   test/search-performance.test.mjs       | 149 +++++++++++++++++
+   test/search.test.mjs                   | 215 ++++++++++++++++++++++++
+   test/structured-log.test.mjs           | 198 ++++++++++++++++++++++
+   test/ui-smoke.test.mjs                 | 267 +++++++++++++++++++++++++++++
+   171 files changed, 24239 insertions(+) | 领域术语检查通过
+
+独立浏览器门禁: 通过（来自门禁摘要）
+产物快照: 172 个文件 · 1196870 字节 · 生成于 2026-12-28 03:15:53Z
+AC 验收（15/15 通过）:
+  id            结果  验收标准                                  命令
+  ------------  ----  ----------------------------------------  --------------------------------------------
+  ac-1-a1874b   通过  FR-01 学号绑定与令牌签发 `node --test t…  node --test test/auth.test.mjs
+  ac-2-74d20b   通过  FR-02 商品发布与图片上传 `node --test t…  node --test test/catalog.test.mjs
+  ac-3-0f17f4   通过  FR-03 SQLite 索引组合筛选与排序 `node -…  node --test test/search.test.mjs
+  ac-4-6c5184   通过  FR-04 SQLite 事务原子预占库存与超卖拒绝…  node --test test/cart-order.test.mjs
+  ac-5-f810e5   通过  FR-05 六态订单状态机与非法迁移 `node --…  node --test test/order-state.test.mjs
+  ac-6-1d1883   通过  FR-06 支付回调签名与持久化幂等去重 `nod…  node --test test/payment-idempotent.test.mjs
+  ac-7-cc7988   通过  FR-09 双向评价与投诉工单升级 `node --te…  node --test test/review-complaint.test.mjs
+  ac-8-3bf1a7   通过  FR-11 商品审核、下架与运营看板 `node --…  node --test test/admin-audit.test.mjs
+  ac-9-c2e515   通过  FR-13 越权访问返回 403 并记审计 `node -…  node --test test/permission-403.test.mjs
+  ac-10-9ee4d4  通过  NFR-02 金额整数分存储与运算 `node --tes…  node --test test/money-integer.test.mjs
+  ac-11-351c6b  通过  FR-15 五个浏览器可操作页面、浏览器登录…   node --test test/ui-smoke.test.mjs
+  ac-12-4a0d7f  通过  FR-16 健康检查与异常重启恢复 `node --te…  node --test test/health-restart.test.mjs
+  ac-13-7dfc3d  通过  NFR-07 / FR-01 / FR-06 / FR-16 SQLite …   node --test test/persistence.test.mjs
+  ac-14-43e711  通过  NFR-03 / NFR-05 / FR-04 并发下单 SQLite…  node --test test/concurrency.test.mjs
+  ac-15-487221  通过  NFR-01 万级 SQLite 商品索引搜索 p95 与…   node --test test/search-performance.test.mjs
+
+门禁判定: 通过

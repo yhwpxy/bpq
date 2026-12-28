@@ -1,0 +1,16 @@
+{
+  "snapshotCommit": "ab4451c4a59f96c1000caf39815fa01598cbeeaa",
+  "files": 172,
+  "bytes": 1221109,
+  "tests": {
+    "exitCode": 0,
+    "tests": 43,
+    "pass": 43,
+    "fail": 0,
+    "failed": []
+  },
+  "browserGate": {
+    "exitCode": 0,
+    "passed": true
+  }
+}

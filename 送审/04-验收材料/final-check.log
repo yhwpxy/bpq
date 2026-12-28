@@ -1,0 +1,259 @@
+PASS: 137 reference files checked against 472cd7a5891a1a1bd22247a53197c78dc637d452, with 75 documented local fixes; 56 explicitly hashed additions; no unregistered subsystem source files.
+
+> workflow-orchestrator@0.2.0 typecheck
+> tsc -p tsconfig.json --noEmit && tsc -p tsconfig.renderer.json --noEmit
+
+npm notice
+npm notice New major version of npm available! 11.19.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+> workflow-orchestrator@0.2.0 build
+> node scripts/build.mjs
+
+▲ [WARNING] "esbuild" should be marked as external for use with "require.resolve" [require-resolve-not-external]
+
+    node_modules/esbuild/lib/main.js:1946:36:
+      1946 │   const libMainJS = require.resolve("esbuild");
+           ╵                                     ~~~~~~~~~
+
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 54 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/renderer/index.html                   0.66 kB │ gzip:   0.44 kB
+dist/renderer/assets/index-BYPgbSNK.css   25.82 kB │ gzip:   5.21 kB
+dist/renderer/assets/index-0vwT6GVH.js   676.90 kB │ gzip: 203.01 kB │ map: 2,674.56 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.26s
+
+> workflow-orchestrator@0.2.0 verify:gates
+> node scripts/run-verify.mjs
+
+
+>>> Running verification gate: agent-coder-bridge.verify.ts
+[PASS] agent-coder-bridge: 提示词全文、契约、FR/AC、重试反馈与缺失角色
+[PASS] agent-coder-bridge: HTTP 鉴权、路径穿越、ZIP/CRC/排除项、PRD→Trial→锁版→预检→执行→AC 全绿
+[PASS] agent-coder-bridge: FIXTURE_FAIL 三轮反馈后等待人工门禁
+[PASS] agent-coder-bridge: FIXTURE_AC_FAIL 三轮反馈后等待人工门禁
+[PASS] agent-coder-bridge: 第二轮恢复、超时杀进程/失败 attempt、并发 1、缺失 CLI、生产路径不合成
+[PASS] agent-coder-bridge: 覆盖检查 exit 0/1、独立 HTML 看板、缺字段容错
+[PASS] agent-coder-bridge: 全部五组断言通过；本地服务、子进程和临时目录已清理
+
+>>> Running verification gate: api-presets.verify.ts
+[PASS] api-presets: 36 个预设 / 89 个候选模型 / 协议 openai-compatible·anthropic-messages·gemini·ollama（本地 3）· 字段约束 · 查询 · 搜索 · payload 一致
+
+>>> Running verification gate: bpq-cli.verify.ts
+[PASS] bpq-cli: 14 组用例（帮助/用法、status、engines、templates、workflow(s)、run(s)、gate 通过/失败/无快照、report、401/断连、令牌文件自动发现、bench 三评估轴结果/漏检退出码/缺文件报错、extensions 列表/审计退出码/别名/404/未知子命令、presets 列表/详情/未知 id、skills）
+
+>>> Running verification gate: browser-gate-persistence.verify.ts
+[PASS] browser-gate-persistence: SQLite 落库、会话/订单跨重启持久化与搜索流程通过
+
+>>> Running verification gate: browser-gate.verify.ts
+[PASS] browser-gate: 真实浏览器页面渲染、搜索/登录/加购/下单与登录表单缺失拦截通过
+
+>>> Running verification gate: case-library.verify.ts
+[PASS] case-library: 元数据校验（7 类非法拒绝）· 目录发现（1 有效 / 4 问题）· 仓库案例库 29 个案例 / 24 个领域 · 需求与验收标准逐条可被 parseRequirementsMarkdown 解析且计数一致 · 目录解析顺序
+
+>>> Running verification gate: change-invalidation.verify.ts
+[PASS] 变更差分：需求 +1/-1/改 1、验收 +1/重验 1、节点 +0/-1 均被准确识别
+[PASS] 失效判定：none/patch/partial/full 四档策略与复用率计算正确
+[PASS] 局部重跑：改 1 条需求只重跑 3 个节点，复用 2/3 任务（复用率 67%）
+[PASS] HTTP + SQLite：改规格 → 扫描 → 登记 → 审计链路可用
+[PASS] change-invalidation：变更失效传播全部断言通过
+
+>>> Running verification gate: cli-contract.verify.ts
+[PASS] cli-contract: CLI 线程提示词包含交付形态 / package.json / 验收测试导入 / 空库种子商品 / 浏览器 / SQLite 契约
+[PASS] cli-contract: 黑盒 HTTP 测试 / helper 封装浏览器测试被接受，假集成测试 / 无登录表单断言 / stub / test-helper 仍被拒绝
+
+>>> Running verification gate: defect-brief-shared.verify.ts
+[PASS] defect-brief-shared: 测试切片共担简报、主责保留、范围外不串扰、已核销不下发、向后兼容
+
+>>> Running verification gate: defect-ledger.verify.ts
+[PASS] 缺陷台账：5 条混合缺陷建档、4 类分类、派单 2 条
+[PASS] 局部回退：责任节点 P2.T1 只重置 3 个节点，整包需 6 个，节省 3 个（兄弟分支不重跑）
+[PASS] 逐条核销：复发沿用 BUG-R1-01 且 attempts=2，未再出现 3 条判定核销，核销率 0.6
+[PASS] 上下文控制：单节点派单简报只含本节点缺陷且长度受限
+[PASS] HTTP + SQLite：缺陷查询、人工豁免、404 与审计均按预期
+[PASS] defect-ledger：执行期混合缺陷的逐条核销与局部回退全部断言通过
+
+>>> Running verification gate: extension-registry.verify.ts
+[PASS] extension-registry: 清单校验 · 目录发现（2 有效 / 4 问题）· finding 归一化与异常隔离 · 89 个内置插件（5 分类）· 缺陷夹具 89/89 命中（94 条：阻断 1 / 严重 40 / 轻微 53 / 提示 0）· 干净夹具 0 发现 · SQLite 状态持久化 · HTTP 端到端（列表/toggle/run/404/API 预设/审计台账）
+
+>>> Running verification gate: fullstack-smoke.verify.ts
+[PASS] fullstack-smoke: HTTP Bearer Auth + SSE + PRD->Trial->Version->Run + Static Bundle
+
+>>> Running verification gate: live-preview.verify.ts
+[PASS] live-preview: 服务端渲染产物可按需启动真实浏览器预览 (http://127.0.0.1:64316/)
+
+>>> Running verification gate: live-selection-ui.verify.ts
+[PASS] UI rendering: memory/persistent key choices and formal DeepSeek/structural PM choices
+
+>>> Running verification gate: multi-cli-agent.verify.ts
+[PASS] claude-cli-agent: --version / stdin 提示词 / --model 与 env 模型 / 额外参数 / 退出码 / 缺失 127 / 空提示词 2
+[PASS] codex-cli-agent: --version / stdin 提示词（codex exec -） / -m 模型 / 额外参数 / 退出码 / 缺失 127 / 空提示词 2
+[PASS] gemini-cli-agent: --version / -p 提示词 / --yolo / -m 模型 / 额外参数 / 退出码 / 缺失 127 / 空提示词 2
+[PASS] multi-cli-agent: 三个原生 CLI 线程包装器全部断言通过
+
+>>> Running verification gate: native-api-deliverable.verify.ts
+[PASS] 独立第二部分 text: run-379613b6 succeeded
+[PASS] 独立第二部分 retry: run-d8cb95c1 succeeded
+[PASS] 独立第二部分 empty: run-1ddf1ee2 failed
+[PASS] native-api-deliverable: 纯文本保底、reasoning、工具纠错、范围、只读、离线、整图和有界重试
+
+>>> Running verification gate: opencode-cli-agent.verify.ts
+[PASS] opencode-cli-agent: --version 可用于 agent-coder 健康检查
+[PASS] opencode-cli-agent: stdin 提示词 → opencode run --format json --auto -m … <prompt>，stdout 透传
+[PASS] opencode-cli-agent: --model 转发、退出码透传、缺失 CLI 明确报错
+[PASS] opencode-cli-agent: 原生 CLI Agent 线程包装器全部断言通过
+
+>>> Running verification gate: orchestrator-and-sandbox.verify.ts
+[PASS] orchestrator-and-sandbox: Worktree + HumanGate + GhostNode + Rework + Constitution + Cleanup
+
+>>> Running verification gate: plan-feedback.verify.ts
+[PASS] 复杂方案制作：23 需求 / 15 切片 / 6 波次 / 45 节点，综合分 89（epic）
+[PASS] 方案反馈闭环：反馈 9 条，落地 5 条，采纳率 100%，综合分 62 → 85，已覆盖需求 3 → 4
+[PASS] 方案反馈报告导出：六个章节齐备，含采纳率与前后对比
+[PASS] plan-feedback：复杂方案制作与方案反馈闭环全部断言通过
+
+>>> Running verification gate: plan-review-ui.verify.ts
+[PASS] UI rendering: 方案反馈视图展示五维评分、复杂度、覆盖矩阵、反馈清单与采纳率度量
+[PASS] UI rendering: 执行期缺陷核销展示缺陷编号、派单节点、核销率、复发标记与人工豁免
+
+>>> Running verification gate: planner-and-validator.verify.ts
+[PASS] planner-and-validator: DesignSpec Modules + Customization + DDD Guard + Export + Capsule
+
+>>> Running verification gate: plugins-contract.verify.ts
+[PASS] plugins-contract: 89 个插件包（各含 plugin.json / index.mjs / index.test.mjs）· 清单全部通过 validateExtensionManifest · 一次性运行 89 个测试文件 / 178 个用例全部通过 · 分类 quality 35 · documentation 8 · verification 31 · workflow 14 · integration 1
+
+>>> Running verification gate: project-integrity.verify.ts
+[PASS] project-integrity: 本地导入/依赖声明/package.json/静态 HTML 预检与零误报夹具全部通过
+
+>>> Running verification gate: quality-guards.verify.ts
+[PASS] 门禁集成：命令 exit 0 但 P2.T6 缺实现时 → passed=false，交付物检查失败：1 个实施切片只交付了说明性文件（P2.T6）
+[PASS] 发布包检查：package.json / README / 入口缺失均在 P3.GATE 失败
+[PASS] AC 测试完整性：缺失测试文件会阻断，真实 test() 文件可通过
+[PASS] 审校 JSON 容错：不规范的 score_note 可恢复；缺 passed / findings 损坏仍 fail-closed
+[PASS] 交付物完整性：只写说明文件的实施切片在门禁阶段失败并被标记为可派单路径
+[PASS] quality-guards：审校 JSON 容错与交付物完整性门禁全部断言通过
+
+>>> Running verification gate: requirement-ownership.verify.ts
+[PASS] 需求归属：2 个实施切片为 implements，P1.T1 为 supports，门禁为 verifies
+[PASS] 覆盖判定：仅支撑节点引用全部需求时，缺失实施者的需求全部报错
+[PASS] 缺陷派单：路径缺陷 → P2.T1，需求缺陷 → P2.T2（均非 P1.T1）
+[PASS] 返工目标：P3.RST 回退到 P1.CKPT，重置集合含全部 2 个实施任务
+[PASS] requirement-ownership：需求归属与返工回退目标修复全部断言通过
+
+>>> Running verification gate: router-integration.verify.ts
+[router-integration] started run-35856225
+[PASS] router-integration: 真实编排中 standard + extended 双分支执行并记录审计
+
+>>> Running verification gate: router.verify.ts
+[PASS] router: 基线保持、风险感知追加分支、twin-graph 多分支调度断言通过
+
+>>> Running verification gate: scaffolds.verify.ts
+[PASS] scaffolds: 元数据校验（7 类非法拒绝）· 目录发现（1 有效 / 4 问题）· 仓库脚手架 15 个模板 / 6 个分类 · 逐个复制到临时目录运行 node --test 全部通过（auth-session:1 · cache-lru:1 · config-loader:1 · csv-tools:2 · esm-library:3 · events-bus:1 · http-api:1 · markdown-report:1 · node-cli:2 · plugin-starter:1 · skill-starter:1 · sqlite-service:1 · static-site:2 · web-form:2 · worker-poller:1）
+
+>>> Running verification gate: skill-library.verify.ts
+[PASS] skill-library: 解析校验（7 类非法拒绝）· 目录发现（2 有效 / 2 问题）· 仓库技能库 200 张卡（pm_plan 40 · backend 40 · frontend 40 · qa 40 · governance 40）· SQLite 幂等写入 4+200=204 · HTTP /api/skills 204 条
+
+>>> Running verification gate: transport-retry.verify.ts
+[PASS] transport-retry: 429 指数退避、fetch failed cause 重试、401 不重试、持续 429 耗尽尝试
+
+>>> Running verification gate: verification.verify.ts
+[PASS] verification: 节点验证分级、证据要求与宿主机证据判定全部断言通过
+
+>>> Running verification gate: web-seed-guidance.verify.ts
+[PASS] web-seed-guidance: 校园规格声明空库种子商品约束
+[PASS] web-seed-guidance: Web 节点提示词包含空库种子商品要求
+
+ALL VERIFICATION GATES PASSED.
+(node:146092) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ demo requires human gates, resumes after restart, and publishes immutable versions (650.4931ms)
+▶ agent output failures expose validation details and corrected retries can continue
+  ✔ agenda (224.3762ms)
+  ✔ critique (191.5758ms)
+  ✔ schema (208.6222ms)
+  ✔ source (198.6297ms)
+  ✔ json (195.0221ms)
+  ✔ recovery (278.4289ms)
+  ✔ integration-recovery (296.8234ms)
+  ✔ integration-invalid (254.5972ms)
+✔ agent output failures expose validation details and corrected retries can continue (1850.6285ms)
+✔ HTTP model adapter, selective A/B/C rework, technical retry, and structured baseline handoff (1446.5086ms)
+▶ persistent blocking reviews exhaust the shared budget and route integration defects locally
+  ✔ issue-blocking (296.3143ms)
+  ✔ coverage (264.1465ms)
+  ✔ integration-technical (255.4384ms)
+  ✔ human-resolution (314.5659ms)
+  ✔ review-contract (242.9881ms)
+  ✔ zero-budget (262.4427ms)
+✔ persistent blocking reviews exhaust the shared budget and route integration defects locally (1637.3767ms)
+✔ answered issue blockers are not asked again after selective rework; new blockers still require a decision (377.6465ms)
+✔ queued model calls can time out without leaking resource slots (0.735ms)
+✔ a hanging real HTTP transport is aborted and releases the model slot (184.8999ms)
+✔ native workers can inspect six turns then write; text without tool writes is saved explicitly (124.3729ms)
+(node:145308) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it
+✔ published PRD → generated design → confirmed revision → real PM receipt across projects and baseline revisions (3511.77ms)
+(node:146088) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ reference validation locates AC gaps, NFR coverage, unsafe paths, overlapping writes, assumptions and dependency failures (13.6111ms)
+✔ HAMA outer retries own the network budget; unrelated JSON text calls retain transport retry (1309.1784ms)
+warning: in the working copy of 'src/service.ts', LF will be replaced by CRLF the next time Git touches it
+✔ real no-tool model adapter and HTTP generation: new CLI, existing service, failed attempts and feedback retry (861.8696ms)
+(node:137012) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+warning: in the working copy of 'src/cli.ts', LF will be replaced by CRLF the next time Git touches it
+✔ baseline digest, approval references and AC provenance reject corrupt input (4.1949ms)
+✔ committed inventory, conceptual drafts, failures, immutable source facts and recovery (1010.2185ms)
+(node:67660) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+warning: in the working copy of 'src/service.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/service.ts', LF will be replaced by CRLF the next time Git touches it
+✔ canonical hash, durable review, technical rework, rollback, immutable history and cross-baseline lineage (800.2979ms)
+✔ HTTP revisions: adoption, concurrent stale decisions, blockers, concept commit binding and reopening after host restart (1117.2688ms)
+(node:145740) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+warning: in the working copy of 'src/service.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/service.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/service.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/service.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/service.ts', LF will be replaced by CRLF the next time Git touches it
+✔ atomic HTTP handoff: failed ledger write rolls back all PM artifacts; concurrent retries commit once, broadcast after commit, and recover after source drift/restart (2857.1264ms)
+warning: in the working copy of 'src/service.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/service.ts', LF will be replaced by CRLF the next time Git touches it
+✔ missing reports and input mismatches keep a pending ledger; queries recover the original workflow without another import (1344.969ms)
+warning: in the working copy of 'src/service.ts', LF will be replaced by CRLF the next time Git touches it
+✔ formal DeepSeek PM protocol fixture: strict retry feedback, atomic concurrent receipt, original FR/AC and no fallback (4060.6343ms)
+(node:141532) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+warning: in the working copy of 'src/service.ts', LF will be replaced by CRLF the next time Git touches it
+✔ legacy confirmed snapshots project without changing frozen body, digest or confirmation Markdown (4.2394ms)
+✔ design checks validate their source and ownership; changes require a new confirmed digest (3.1443ms)
+✔ HTTP PM input preserves original IDs, priority projection, cross-module NFR, contracts and check provenance without creating workflows (960.8705ms)
+(node:144448) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ memory keys never enter persistence, mask old values, clear for this run and disappear on restart (35.8798ms)
+✔ provider HTTP endpoint accepts memory mode without leaking keys into database or responses (210.2104ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8846.2389
+(node:138912) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)

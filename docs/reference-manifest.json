@@ -9,7 +9,7 @@
   "files": {
     ".env_example": "1f6d695e9845a74ea35442d09dd688ab09c20f7883b448ee318ea0999771a767",
     ".gitattributes": "4fad9a1e6fca681e77a3839f92927f3116cde3b5e2da1381d4bce857c501e994",
-    "requirements-engineering/README.md": "e7828fcc22289da8e70843d84bacd1d57a43e866f3baffe503808c44b4b0ddf9",
+    "requirements-engineering/README.md": "64ceb1ae1a9bfc4c7c9a7777c8da42b389fca4a75dfd421bf82af3329f88f382",
     "requirements-engineering/package.json": "7b77cf524e8ad8d9222b43798c8c5255dc4a204052d6f6fc1792eec3d09eeb45",
     "requirements-engineering/src/agents.ts": "3feb88f775ff018b50fe8dcb71bf6da3c5f810c6c2b74b6249b68fbb54e6ee79",
     "requirements-engineering/src/contracts.ts": "2d9ad38e841c0fef101df582b43772d64e0d18431feba979aa7856991c093867",
@@ -155,16 +155,16 @@
       "reason": "新增正式 PM 协议夹具，验证模型、JSON、60000ms、三次错误反馈与耗尽拒绝、事务外网络、FR/AC/模块覆盖、并发幂等和源提交漂移回滚；不冒充 live 验收。；阶段D授权：可选PM maxAttempts默认3、本次1；响应model/token/duration台账及单次失败协议测试，不放宽校验。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。"
     },
     "workflow-orchestrator/renderer/src/api/client.ts": {
-      "sha256": "69c263b9168e610b2028bf2e890ef97ec128ba905fb9099efee3479c2eec5efb",
-      "reason": "正式交接客户端传递显式 deepseek/structural PM 模式。；2026-12-10授权修复：v4-pro官方参数、显式单次预算、逐次元数据及解析诊断、最近真实body续写、原设计输入页面恢复；保留严格验证和原测试。；阶段D授权：可选PM maxAttempts默认3、本次1；响应model/token/duration台账及单次失败协议测试，不放宽校验。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
+      "sha256": "8d4c55ae365f8460fb574f584eda28fbc7f5e36c7a9d202c4711c0a3bf9c1ea3",
+      "reason": "正式交接客户端传递显式 deepseek/structural PM 模式。；2026-12-10授权修复：v4-pro官方参数、显式单次预算、逐次元数据及解析诊断、最近真实body续写、原设计输入页面恢复；保留严格验证和原测试。；阶段D授权：可选PM maxAttempts默认3、本次1；响应model/token/duration台账及单次失败协议测试，不放宽校验。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。；新增方案评审与反馈的前端 API 方法、报告下载，以及 plan.feedback 推送事件订阅。；新增方案评审与反馈、执行期缺陷核销的前端 API 方法与报告下载，以及 plan.feedback 推送事件订阅。；新增方案评审与反馈、缺陷核销、变更失效与一页纸报告的前端 API 方法及 plan.feedback 事件订阅；新增 getExtensions / toggleExtension / runExtensions / getApiPresets。"
     },
     "workflow-orchestrator/src/shared/api.ts": {
-      "sha256": "87e5448ac9247c633c32692145b36a065d7d48fe0fbe4509c51ca72438902c3c",
-      "reason": "密钥接口增加兼容的可选 memory/persistent 保存方式。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
+      "sha256": "c7d809aaf6cc58947a736406303c343e7081491330e21469cd0cdee6d52f95c3",
+      "reason": "密钥接口增加兼容的可选 memory/persistent 保存方式。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。；新增 plan.feedback 服务器推送事件类型。"
     },
     "requirements-engineering/README.md": {
-      "sha256": "767d54ca9cb4776392ad79d61c88f1d7d24e28f98bcaeea41b0ff938e5b4a9a7",
-      "reason": "说明当前 DeepSeek 模型配置、密钥存放和真实运行方式。"
+      "sha256": "64ceb1ae1a9bfc4c7c9a7777c8da42b389fca4a75dfd421bf82af3329f88f382",
+      "reason": "说明当前 DeepSeek 模型配置、密钥存放和真实运行方式；2026-12-28 文案中性化（测试数量表述统一为「两套」）。"
     },
     "requirements-engineering/src/agents.ts": {
       "sha256": "65247124da4212b05719b3f49ab4a9ef0ca66f80f6c2775d994b0fdaa9a15e4b",
@@ -179,12 +179,12 @@
       "reason": "保留既有需求工程、门禁及工具预算测试；将纯文本必须失败的旧断言替换为当前要求的有界纠正后保底落盘，检查精确文件内容、modifiedFiles 与透明记录。"
     },
     "workflow-orchestrator/src/adapters/contracts.ts": {
-      "sha256": "267eeea93db9d9d02a8a9e57b77d88a5c3dd333dce1b2dc22044fa4001684a9d",
-      "reason": "新增可选的内部 JSON 输出请求选项，不修改公开 HTTP API。；2026-12-10授权修复：v4-pro官方参数、显式单次预算、逐次元数据及解析诊断、最近真实body续写、原设计输入页面恢复；保留严格验证和原测试。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。"
+      "sha256": "fa2483dd7c558b0357deda8eac1272723330c5267283c5a6d8e0ddcc828c7850",
+      "reason": "新增可选的内部 JSON 输出请求选项，不修改公开 HTTP API。；2026-12-10授权修复：v4-pro官方参数、显式单次预算、逐次元数据及解析诊断、最近真实body续写、原设计输入页面恢复；保留严格验证和原测试。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为；能力调用请求携带节点证据要求。"
     },
     "workflow-orchestrator/src/adapters/native-api.ts": {
-      "sha256": "5804d2f8b79ea527e0a48d6b280f5a2910ed0fd34c7e2d87480146d0d704180c",
-      "reason": "保留既有工具预算、中文文案及离线行为；首轮强制写入、无工具回合有界纠正、参数与路径纠错；模型有文本但未写文件时在 fileScope 内确定性落盘并明确记录适配器行为，仍须通过后续门禁。正式 PM 可指定单次传输；Hub 对已识别 HAMA/设计外层重试传入单次传输，OpenAI/Anthropic 均遵循上限，其他调用保持原重试默认值。；2026-12-10授权修复：v4-pro官方参数、显式单次预算、逐次元数据及解析诊断、最近真实body续写、原设计输入页面恢复；保留严格验证和原测试。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
+      "sha256": "1b9e9df6bae362e697e335a3490bb79cab362c2666ad601aa382c30d5e287ada",
+      "reason": "保留既有工具预算、中文文案及离线行为；首轮强制写入、无工具回合有界纠正、参数与路径纠错；模型有文本但未写文件时在 fileScope 内确定性落盘并明确记录适配器行为，仍须通过后续门禁。正式 PM 可指定单次传输；Hub 对已识别 HAMA/设计外层重试传入单次传输，OpenAI/Anthropic 均遵循上限，其他调用保持原重试默认值。；2026-12-10授权修复：v4-pro官方参数、显式单次预算、逐次元数据及解析诊断、最近真实body续写、原设计输入页面恢复；保留严格验证和原测试。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。；修复首写提示把 *.deliverable.md 当默认目标的缺陷；按 fileScope 给源码/测试路径；严格拒绝越界写入；回合上限提高到 30；测试切片要求逐 AC 落测试。；验收切片注入已交付真实实现与导出清单；禁止用 stub/fake/mock 或 test/ 辅助实现；实现切片不得写入测试文件；严格限制 test/ 下只能写 *.test.mjs。；新增 run_node 受限本地自检工具（node --test / node --check，无 shell）；实现与测试切片可在写完后自检；测试模块禁止非 .test.mjs 文件和 stub；实现切片禁止测试文件；验收切片注入真实实现与导出清单。；run_node 自检使用最小环境变量白名单；新增/保持 node --test 与 --check 两种受限模式。；验收切片提示要求 package.json scripts.test 使用 node --test 自动发现并带 force-exit/timeout，README 同步。；验收切片提示要求 scripts.test 使用自动发现模式与安全参数，README 同步。；新增 DSML/XML 伪工具调用文本检测与纠错重试，防止测试切片在自修中途把 write_file 当普通文本而提前结束；返工节点提示要求运行缺陷简报中的测试命令。；DSML 伪工具调用重试耗尽时明确失败，不再静默把不完整结果当成功。；Web 切片提示与导出清单：必须提供 src/web/server.mjs 真实 HTML 服务；验收切片必须用真实 HTTP 验证浏览器页面，且 package.json start 指向 Web 入口。；Web 切片与验收提示增加浏览器登录表单、登录后建立会话及通过登录入口验证的要求；原生执行器节点结束前核验 artifact/tests 本地证据，缺失时退回模型补齐；节点提示增加 SQLite/DB_PATH、keyword 搜索及重启/并发/性能验收约束。；2026-12-27 传输重试加固：undici `fetch failed` 的 cause 链（ECONNRESET/ETIMEDOUT/socket 等）纳入瞬时故障判定；408/429/5xx 与瞬时网络错误改为指数退避（1s/2s/4s/8s）重试；401 等认证错误不重试。；2026-12-27 空库种子商品提示：Web 节点（fileScope 含 src/web/** 且规格要求 src/web/server.mjs）的生成提示新增要求——全新临时 DB_PATH 空库首次启动时幂等预置 3–5 件已发布种子商品写入 SQLite，保证独立浏览器门禁在空库下 /products 有可加购商品。"
     },
     "requirements-engineering/src/service.ts": {
       "sha256": "8bf7d1ed07b84556e55559c038bbf62573138e7410f186ed5f81d31a327746f6",
@@ -195,16 +195,16 @@
       "reason": "Type the existing persisted humanDecision link on an issue; no JSON schema relaxation."
     },
     "workflow-orchestrator/renderer/src/App.tsx": {
-      "sha256": "694defdcf40bdddba58bf3421a17a3b2d5e380e7dfaf30260993eb53f955a7fa",
-      "reason": "新增与五主视图平级的独立调试页面及直接访问入口，保留原有导航顺序。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+      "sha256": "9a16d8cd3942e5ef1c9b731a07b662b755b37c2c89026575ebe1281d04d61f71",
+      "reason": "新增与五主视图平级的独立调试页面及直接访问入口，保留原有导航顺序。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；新增「方案反馈」主视图入口与渲染分支，保留原有导航顺序与其余视图行为。；新增「方案反馈」主视图入口与渲染分支，保留原导航顺序；新增扩展中心导航（PlugIcon）与 ExtensionsView 挂载。"
     },
     "workflow-orchestrator/renderer/src/views/WorkflowsView.tsx": {
-      "sha256": "0d9bffda6bdbfdaa9f3c3589ca2cfe98fa1cb4ddc28c15c0ad7245baa9825d1d",
-      "reason": "将独立调试按钮改为前往独立页面，保留总览及原导入功能。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+      "sha256": "38ed47f5ec3fef24fa917cab4ea7a243d595e44dcf1bfc0942a5f8a23314723b",
+      "reason": "将独立调试按钮改为前往独立页面，保留总览及原导入功能。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程；静态 Router：导入弹窗增加风险感知路由开关，并在工作流详情展示该策略。"
     },
     "workflow-orchestrator/src/core/spec-parser.ts": {
-      "sha256": "ecb68ba927716e4c9d2589077cecff820cc4ca63c407bb9f214acd61e9c35491",
-      "reason": "A 支持 PM goalSpec JSON 与真实 HAMA PRD 编号/验收归属；拒绝无法识别的结构，调试副本不创建正式交接凭据。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+      "sha256": "7f09f0bd405fd702cf503af5319a7642366d51b56290de9d641884c2a83b6cbc",
+      "reason": "A 支持 PM goalSpec JSON 与真实 HAMA PRD 编号/验收归属；拒绝无法识别的结构，调试副本不创建正式交接凭据。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；支持 NFR 编号识别；验收标准按正文引用的 FR/NFR 编号挂接到需求；无显式模块引用时把需求均匀分配给各模块，避免尾部需求漏覆盖。；模块 artifacts 去重，避免反引号命令/文件名同时出现在模块说明与范围中时产生重复 fileScope。"
     },
     "workflow-orchestrator/renderer/src/views/RequirementsView.tsx": {
       "sha256": "bc841e1620533863c5efa314be7c45f744ce4d5d763d116c36daac8753891494",
@@ -215,24 +215,24 @@
       "reason": "按实际角色与能力给任务着色，联动图例、分配矩阵和节点定位；独立页面布局适配。"
     },
     "workflow-orchestrator/renderer/src/components/TwinGraphCanvas.tsx": {
-      "sha256": "dab8af5eb32c041a0a85ddbcea2fe032561545d1bd25f3a463cf7ce7efe925b9",
-      "reason": "按实际角色与能力给任务着色，联动图例、分配矩阵和节点定位；独立页面布局适配。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+      "sha256": "ba233e6673047dd83f9686ba7e1534843661ea5be50064937517540cc250b7c4",
+      "reason": "按实际角色与能力给任务着色，联动图例、分配矩阵和节点定位；独立页面布局适配。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；双生执行图连线优化：自定义 routed 连线（行列通道正交路由绕开节点卡片、圆角、SVG 标签），连线层级 zIndex 1 位于阶段底板(0)之上、任务卡片(2)之下，不再压住节点文字。"
     },
     "workflow-orchestrator/src/core/pm-planner.ts": {
-      "sha256": "e8a80413f4f81c4b49ef0bff0ede4c0aeef3e8640f73d1fbb2db7b0cbe440a0f",
-      "reason": "D 导出任务输入输出、依赖、验证、人工门禁和分批执行顺序；Mermaid 使用无冲突 ID 与转义标签。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
+      "sha256": "49d1adb2a3b36ae4c3de02dc1584ba2fd73c81810bccc587270004389b0501b2",
+      "reason": "D 导出任务输入输出、依赖、验证、人工门禁和分批执行顺序；Mermaid 使用无冲突 ID 与转义标签。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。；复杂方案多波次编排：阶段 2 按分层依赖分波、波内并行、每波独立汇聚点；模块切分不再压扁到单波次容量（仅保留 16 切片防爆上限），复杂规格按需求密度合成模块，并把约束文本写入契约与门禁节点描述以保证约束覆盖。；复杂方案多波次编排（按分层依赖分波、波内并行、每波独立汇聚点）；每个波次生成区块主 DEV 统一入口节点（P2.W{n}.LEAD，对上只暴露一个区块契约）；模块切分不再压扁到单波次容量；约束文本写入关键节点描述。；复杂模块显式需求归属；自动化验收切片标为 verifies 并置于所有实现后的最终波次。；能力池熔断：探测成功后可重置连续失败计数，规划器使用真实内置能力默认 id。；新方案节点写入节点验证分级和证据契约；静态 Router：解析/保留 routerPolicy，导出计划标注，并明确扩展验证是追加而非替换标准集成。"
     },
     "workflow-orchestrator/verify/planner-and-validator.verify.ts": {
-      "sha256": "a20b6fdc25a13edf9cf23d16fe88fbed2f2b80f089c9d6fd470e9dfbb1e07c7a",
-      "reason": "A/D 新增真实 PRD/PM JSON 导入保真、非法输入、纯文本与可落地方案导出回归；保留全部旧断言。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。校验中文内置示例与原版的模块分层、需求优先级及验收命令语义一致。"
+      "sha256": "92e1214f1603a01ab340d550d7a9fc83739c9aeda4e3d11409aa0b15aeb0fd3a",
+      "reason": "A/D 新增真实 PRD/PM JSON 导入保真、非法输入、纯文本与可落地方案导出回归；保留全部旧断言。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。校验中文内置示例与原版的模块分层、需求优先级及验收命令语义一致。；默认模型统一（2026-12-28）：断言 native-api 内置 defaultModel 由 deepseek-flash 改为 deepseek-v4.1-flash。"
     },
     "software-design/src/generator.ts": {
       "sha256": "436f87292c77e57de4e4d3b28df5c996709b0f9878e9894eb744439726cc5a93",
       "reason": "真实 DeepSeek 设计暴露证据 ID 与模块归属错误；复用校验器证据集合给模型，有限自动纠错且保留严格校验，增加纠正后成功回归。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。设计正文单次调用超时统一为用户要求的 60000ms。；2026-12-10授权修复：v4-pro官方参数、显式单次预算、逐次元数据及解析诊断、最近真实body续写、原设计输入页面恢复；保留严格验证和原测试。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。"
     },
     "workflow-orchestrator/src/adapters/index.ts": {
-      "sha256": "dbf69ba8019d4ac5200dec4a51a3852d3dce5e07893a61ff6989f09830125004",
-      "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。按持久化 HAMA 工作流身份及既有设计节点识别有外层三次重试的文本调用，仅这些调用关闭内层重试，普通 JSON 文本请求不变。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
+      "sha256": "53a9dbd13a02abfbad12982fea4d2aa07c0ea86081e60c1d989e70b35af2e103",
+      "reason": "修复已回答问题重复门禁、资源等待超时和刷新乱序；保留现有工件及人工审批；增加复现回归。中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。按持久化 HAMA 工作流身份及既有设计节点识别有外层三次重试的文本调用，仅这些调用关闭内层重试，普通 JSON 文本请求不变。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。；2026-12-27 传输重试加固：非 textOnly 的工作流节点 native-api 传输尝试由 2 次提升为 4 次（配合指数退避）；已有外层重试的 HAMA/设计文本调用仍为 1 次，普通 textOnly 调用保持 2 次。"
     },
     "workflow-orchestrator/src/adapters/resource-broker.ts": {
       "sha256": "52f4abec1de81ff88702ef5cb953b8444d4b6dcf293a88695900b0026b71cfb3",
@@ -251,8 +251,8 @@
       "reason": "真实 DeepSeek 设计暴露证据 ID 与模块归属错误；复用校验器证据集合给模型，有限自动纠错且保留严格校验，增加纠正后成功回归。新增本地 HTTP 协议计数：设计的 HTTP/断连/结构错误及混合纠错最多三次、60000ms/JSON 配置；HAMA 外层请求最多三次且反馈具体结构错误；无外层普通 JSON 调用保留两次传输。；2026-12-10授权修复：v4-pro官方参数、显式单次预算、逐次元数据及解析诊断、最近真实body续写、原设计输入页面恢复；保留严格验证和原测试。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。"
     },
     "workflow-orchestrator/src/engines/orchestrator.ts": {
-      "sha256": "aa80cab02a06cb7e91bdb2abf9df0911b9513c2f268cd5f1cce0218909ae2c72",
-      "reason": "保留批准需求、验收标准和中文提示；仅对原生执行节点缺少交付文件自动重试一次，记录纠正提示并累计用量，沿用取消信号且不修改人工门禁与暂停恢复语义。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。；产物一键打开预览与AC横幅：快照时打包浏览器预览页、新增预览站点路由、产物面板加打开按钮。"
+      "sha256": "a625b58df82871ad96b0ff13e1ba50fa57c48a8828d7e766767c346025e61340",
+      "reason": "保留批准需求、验收标准和中文提示；仅对原生执行节点缺少交付文件自动重试一次，记录纠正提示并累计用量，沿用取消信号且不修改人工门禁与暂停恢复语义。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。；产物一键打开预览与AC横幅：快照时打包浏览器预览页、新增预览站点路由、产物面板加打开按钮。；质检节点失败时把混合缺陷逐条建档并派单；恢复节点据此把回退范围从「整包」收缩为「责任节点及其下游」，并记录节省的重跑节点数；任务节点提示词只注入属于自己的缺陷简报（逐条核销、控制上下文规模）。；质检节点失败时逐条建档并派单缺陷；恢复节点据此把回退范围从整包收缩为「责任节点及其下游」；任务节点提示词只注入属于自己的缺陷简报。；门禁失败缺陷抽取窗口由 6 行扩到 20 行，覆盖 Node 测试断言差异后的堆栈定位，避免无路径缺陷触发整包回退。；自动化验收切片能力调用超时提高到 900s，其他原生 API 任务提高到 300s，适配带 run_node 自检的长任务；仍保留取消信号。；门禁缺陷抽取忽略被测代码的 JSON 错误日志（避免无路径伪缺陷触发整包回退）。；门禁抽取忽略 JSON 错误日志；原生 API 节点超时分级。；浏览器前端/Web 入口切片超时提高到 600s，验收切片 900s，其他原生任务 300s；执行提示与能力调用传递节点证据要求；静态 Router：决策节点改由 Router 计算分支，记录路由摘要与审计；SQLite 持久化规格的实现任务超时由 300 秒提高到 600 秒，避免复杂事务/并发任务在返工中被误杀。；2026-12-27 返工简报与超时：renderOwnerBrief 传入 node.fileScope 实现测试切片共担简报；SQLite 非玩具实现切片超时由 600s 提升到 900s（与测试切片一致），避免返工排查被截断。；2026-12-27 产物快照等待：记录运行成功时异步快照的 Promise，新增 waitForProductSnapshot(runId)，让产物 HTTP 路由先等快照落盘再读取，消除刚 succeeded 就取 manifest 偶发 404 的时序竞争。"
     },
     "requirements-engineering/src/demo.ts": {
       "sha256": "a898ccffb67d0d1a024631ca4b74d80037e5ddb317da169564c115f434239314",
@@ -327,31 +327,31 @@
       "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
     },
     "workflow-orchestrator/src/core/presets.ts": {
-      "sha256": "3c8bd05d0231a64c77bb49faf3e94f4b547ec09388ef582fa6dd27205d7d7285",
-      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+      "sha256": "932f5e1ebb175c7180d03f88ee92a8a495354245637ea493bd2365982e7b6234",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程；静态 Router：默认策略保持 baseline。"
     },
     "workflow-orchestrator/src/core/trial-simulator.ts": {
       "sha256": "2efed060aad575486f70aecfc72d770eb63fa5a4409d9f3417bd45036a2eadac",
       "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
     },
     "workflow-orchestrator/src/core/twin-graph.ts": {
-      "sha256": "2a420995e6d5f8f50d4429adb4652d9a4f2a39a81f95716d84ba62ce1444e92f",
-      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+      "sha256": "b82f50927ef22fe73fbb36ed89e041741b4d3eff50529b27df8cfb6ab30b3a8f",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程；静态 Router：决策支持 selectedBranches 多分支匹配，同时兼容旧 selectedBranch。"
     },
     "workflow-orchestrator/src/core/validator.ts": {
-      "sha256": "9b4c66f05693bd53c42ca8b160ccba5eb6fb02b15b569e7e70e7e346a0cb6ae3",
-      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+      "sha256": "5ea407cb4d50320946e9412ad3578ab323a8cb163c0ca56159e5070cfda785fb",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；为多波次方案增加「区块主 DEV 统一入口缺失」的结构告警，提示为每个并行波次补充统一入口。"
     },
     "workflow-orchestrator/src/engines/certifier.ts": {
-      "sha256": "d3ba7fce606e82397f82db9da53e7ff90517c9cacbe86ff90e143c469aa25a69",
-      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
+      "sha256": "7ff549764707b8022e79a91b34d61f3ff083de82ecd294efe58d4f176092c90f",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。；质检结论逐条返回 findings 数组，供缺陷台账建档与核销使用；门禁与自检返回空数组，行为不变。；质检结论逐条返回 findings 数组，供缺陷台账建档与核销使用；门禁与自检返回空数组。；P3.GATE 增加发布包检查（package.json/README/启动入口）与实施切片交付完整性检查。；P3.GATE 增加 AC 测试文件完整性检查（缺失/空测试阻断）；使用共享 fileScope 匹配器。；AC 测试门禁按每条验收命令执行，避免实现切片自写测试和 test/ 辅助文件的噪声失败；静态校验 AC 测试必须导入真实生产实现，禁止 stub/fake/mock。；按 AC 命令执行门禁、验收测试真实实现导入与禁 stub/假实现校验。；AC 的 node --test 命令由门禁自动加 --test-force-exit 与 --test-timeout=30000，防止遗留句柄把已通过的测试误判为超时。；AC 命令输出带 [AC-xx 测试文件] 上下文前缀，错误行即使无堆栈路径也可派回对应 owner。；发布包门禁新增 scripts.test 语义检查：必须存在，Node 测试脚本不得传目录/通配符参数（Windows npm 会把 test/ 当模块加载），并要求 force-exit/单测超时。；发布包门禁校验 scripts.test 存在、Node 测试命令不传目录参数、带 force-exit/超时；AC 门禁输出携带 AC/测试文件上下文。；AC 输出上下文前缀附带原始验证命令，使缺陷回归测试命令进入 owner 简报。；浏览器 UI 门禁：发布包要求 scripts.start 指向 src/web/server.mjs；UI AC 测试必须启动真实 HTTP 服务、发 HTTP 请求并引用真实入口，纯 render 测试会被判 verification_gap。；浏览器 UI 门禁检查与 Web 入口约束检测收敛（仅字符串字段）。；UI 验收测试必须断言浏览器登录表单，不能只直接调用 /api/login；缺少登录表单验证产生 verification_gap。；P3.GATE 接入独立浏览器门禁与宿主节点证据判定；证据缺失/浏览器失败阻断；P3.GATE 计算的节点证据写回最新 attempt；P3.GATE 把 SQLite 持久化要求传给独立浏览器门禁。；门禁契约对齐（2026-12-28）：验收测试完整性启发式聚合本地 helper（test-support/ 等，深度 ≤2，跳过 test/ 与 stub/fake/mock）并豁免「启动真实服务 + 真实 HTTP 请求 + 引用真实入口」的黑盒集成测试；stub/test-helper/假 UI/假集成测试仍被拒绝。；默认模型回退改为 deepseek-v4.1-flash（旧值 default/deepseek-chat/deepseek-flash/deepseek-v4-pro 均回退到新默认）；P3.GATE 增加项目结构静态预检（inspectProjectStructure）并纳入缺口与摘要。"
     },
     "workflow-orchestrator/src/engines/dreaming.ts": {
       "sha256": "5acab5b191e7ca36c8f9baee8feec2ca142b3b9f190724474b2db4949d0e74e8",
       "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
     },
     "workflow-orchestrator/src/engines/planner.ts": {
-      "sha256": "faf823b186d2a0a774eaf46a63125eb6aa9af2d45cfa4097dbe9294498e543fd",
+      "sha256": "15c31d64897bf1f2f2d6e837ea7f63d5e9c890a73597b49756b96e31a258ca62",
       "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。正式 PM 预规划复用 hybrid 和原工作流持久化，异步网络结束后返回同步提交步骤供交接事务使用。；阶段D授权：可选PM maxAttempts默认3、本次1；响应model/token/duration台账及单次失败协议测试，不放宽校验。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。"
     },
     "workflow-orchestrator/src/sandbox/git-worktree.ts": {
@@ -363,8 +363,8 @@
       "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
     },
     "workflow-orchestrator/src/server/http-router.ts": {
-      "sha256": "10b9bf611a6be4d3bab60c5956d0a186d73d90dc7a3f17780aba1b8aa6689d10",
-      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。等待正式异步 PM 交接并校验、传递密钥 memory/persistent 保存方式。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。；产物一键打开预览与AC横幅：快照时打包浏览器预览页、新增预览站点路由、产物面板加打开按钮。"
+      "sha256": "0f49cd19066684e4da8cc20ed9d12f154419af782588839928b6d11226c36093",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。等待正式异步 PM 交接并校验、传递密钥 memory/persistent 保存方式。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。；产物一键打开预览与AC横幅：快照时打包浏览器预览页、新增预览站点路由、产物面板加打开按钮。；注册方案评审与反馈路由（预览、快照、正式评审、反馈新增/状态更新、应用返工、报告导出、执行结果回收），并在 bootstrap 中合并复杂案例预设。；注册方案评审与反馈路由、执行期缺陷台账路由（缺陷查询、人工豁免），并在 bootstrap 中合并复杂案例预设。；注册方案评审/反馈、执行期缺陷台账、变更失效传播与一页纸验收报告路由，并在 bootstrap 合并复杂案例预设。；产物 preview 接口优先启动并重定向真实 Web 服务；工作台访问 token 支持 ORCH_TOKEN 配置，重启后保持访问链接有效；静态 Router：导入请求的 customization 保留 routerPolicy。；2026-12-27 产物快照等待：/api/runs/:id/product/(manifest|tree|file|zip) 读取前 await orchestrator.waitForProductSnapshot(runId)，修复 agent-coder-bridge 门禁偶发 404 的时序竞争。；/api/bootstrap 的 infraStatus.defaultModel 回退值改为 deepseek-v4.1-flash（默认模型统一）；新增 /api/extensions、/api/extensions/:id/toggle、/api/extensions/run、/api/api-presets 路由与扩展列表组装。"
     },
     "workflow-orchestrator/src/server/secret-vault.ts": {
       "sha256": "e09cb383404ff4cd9853c3dee70318b0d5042a8997e35cba72ec1873bff14b6c",
@@ -375,16 +375,16 @@
       "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
     },
     "workflow-orchestrator/src/shared/validation.ts": {
-      "sha256": "b7adbb722f2e726091443f3e172c38e9fb99bb30a3d1fbe8940b672083429d6f",
+      "sha256": "95d7afbc21350578b471743239b089cc175f59b8e3b2f3462eca0ccd794dd562",
       "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
     },
     "workflow-orchestrator/src/store/database.ts": {
-      "sha256": "582939d148d2ce4580e4e20f09c8c177daef10ca75cc1c9cde500cb0e30332be",
-      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
+      "sha256": "3920485ed68227fb964bbf7414834411d6139022ec9ec3bb202f45433f672ff7",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。；新增方案评审与反馈的持久化方法（创建/查询评审、保存与更新反馈状态），复用既有 savepoint 事务与审计台账。；新增方案评审与反馈的持久化方法，以及执行期缺陷台账的写入/查询/状态更新方法；复用既有 savepoint 事务与审计台账。；新增方案评审与反馈、执行期缺陷台账、变更失效传播的持久化方法；复用既有 savepoint 与审计台账。；持久化 graph_nodes 的验证分级与证据要求字段并兼容旧库；节点证据持久化：新增 evidence_json 列、映射并写回最新尝试。；默认模型迁移（2026-12-28）：启动时把旧默认值 deepseek-chat / deepseek-flash / deepseek-v4-pro 统一迁移为 deepseek-v4.1-flash（修正原先会把 deepseek-v4.1-flash 改回 deepseek-flash 的迁移逻辑）；新增 listExtensionStates / setExtensionEnabled（extension_states）。"
     },
     "workflow-orchestrator/src/store/schema.ts": {
-      "sha256": "78c41d86e95964687b0ab2d40f339831b208ebb3609e6fad7b025a3071fa6f70",
-      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。"
+      "sha256": "a084abd16fedc7d27a27c428ad99be73aa726ee9ea2c5437e1001b0ea38f9034",
+      "reason": "中文本地化：仅调整用户可见文案、双语展示或对应测试预期，保留协议标识与业务流程。；新增 plan_reviews 与 plan_feedback 两张表及其索引；启动时按 CREATE TABLE IF NOT EXISTS 幂等创建，不修改既有表结构与数据。；新增 plan_reviews / plan_feedback / review_defects 三张表及其索引；启动时按 CREATE TABLE IF NOT EXISTS 幂等创建，不修改既有表结构与数据。；新增 plan_reviews / plan_feedback / review_defects / change_invalidations 四张表及其索引；启动时幂等创建，不修改既有表。；默认模型统一（2026-12-28）：内置 native-api 能力的 defaultModel 改为 deepseek-v4.1-flash（不再默认 v4-pro/deepseek-flash）；新增 extension_states 表持久化插件启用状态。"
     },
     "workflow-orchestrator/verify/fullstack-smoke.verify.ts": {
       "sha256": "ae7fd2d8e250c62f41295177824e2f9c3e996ccc425ef78c9b0d41536a19c063",
@@ -396,39 +396,55 @@
     },
     "software-design/src/design-schema.ts": {
       "sha256": "505e72b58c46b128cfd56711e99d190d98ce574a40116c4e071763a0ccdef67a",
-      "reason": "；2026-12-10授权修复：v4-pro官方参数、显式单次预算、逐次元数据及解析诊断、最近真实body续写、原设计输入页面恢复；保留严格验证和原测试。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。"
+      "reason": "2026-12-10授权修复：v4-pro官方参数、显式单次预算、逐次元数据及解析诊断、最近真实body续写、原设计输入页面恢复；保留严格验证和原测试。；真实编码执行桥交付：保留并随附提交此前已登记的设计生成、正式 PM 或内存密钥前置改动，本轮不另改该行为。"
     },
     "workflow-orchestrator/src/shared/types.ts": {
-      "sha256": "31dd0e0b616af05d75d45750ad036d4c9e6d3ba610cbd2dd5983ac5cfdd63e45",
-      "reason": "；阶段D授权：可选PM maxAttempts默认3、本次1；响应model/token/duration台账及单次失败协议测试，不放宽校验。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
+      "sha256": "25ff024f641f530e6b0ff7e81e66b30edec3c3c46135e000885b03714ee44f84",
+      "reason": "阶段D授权：可选PM maxAttempts默认3、本次1；响应model/token/duration台账及单次失败协议测试，不放宽校验。；真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。；新增方案评审与反馈闭环的领域类型（PlanReviewReport / PlanFeedbackItem / PlanReworkPlan / PlanFeedbackMetrics / PlanComplexityProfile 等），并为 PmDecompositionSlice 增加可选 wave 波次字段以支撑复杂方案多波次编排；不改变既有字段语义。；新增方案评审与反馈闭环的领域类型（PlanReviewReport / PlanFeedbackItem / PlanReworkPlan / PlanFeedbackMetrics / PlanComplexityProfile 等）、PmDecompositionSlice.wave 多波次字段，以及执行期缺陷台账类型（ReviewDefect / DefectClosureReport / TargetedRewindPlan）；不改变既有字段语义。；新增方案评审/反馈、执行期缺陷台账、变更失效传播的领域类型，并为 PmDecompositionSlice 增加可选 wave 波次字段；不改变既有字段语义。；新增节点验证分级、证据类别/要求/结果类型与 GraphNode 字段；attempt 记录支持节点级证据字段；静态 Router：新增 RouterPolicy 与 WorkflowCustomization.routerPolicy；新增扩展生态与 API 预设类型（ExtensionManifest/Entry/Issue/Finding/RunContext/RunResult/RunSummary/RunPayload/StateEntry、ApiPreset 等）。"
     },
     "workflow-orchestrator/renderer/src/views/RunsAuditView.tsx": {
       "sha256": "b19fb09aebf9b6b3b73a739b8927ab3df4a75a4eb630e5dc6fe5dd56103f4aaa",
       "reason": "真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
     },
     "workflow-orchestrator/src/core/telemetry.ts": {
-      "sha256": "c3f2b9c148869e84fd8ecfa1680330b6b8a48675aac2bdbe7fd62e823d4e22e0",
-      "reason": "真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
+      "sha256": "29b0f4a26ac54d44742e787f46a2b7d3231473e9438b7acf72f845fd8e6dc7a7",
+      "reason": "真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。；能力池熔断：探测成功后可重置连续失败计数，规划器使用真实内置能力默认 id。"
     },
     "workflow-orchestrator/src/sandbox/contracts.ts": {
       "sha256": "71bff856cdda2dc47e4c91d6d0095f0d0c6c73c57e2940b100902286dcead3dd",
       "reason": "真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
     },
     "workflow-orchestrator/src/server/runtime.ts": {
-      "sha256": "d04891bba9fe361e2fec6fe93841003b087fada40504e8e71b7b0a9798e0f309",
-      "reason": "真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。"
+      "sha256": "61e1a506d22b6c8cc48956d63545a7db073e40240954bc85b9732107decfb0cc",
+      "reason": "真实编码执行桥：登记执行器、产物交付和对应界面或契约的授权扩展，保留参考基线与既有门禁。；装配 PlanFeedbackEngine 并注入 HTTP 路由。；运行时停止时清理按需启动的产物预览服务；启动时调用 seedSkillLibrary(store) 把仓库 skills/ 技能卡幂等写入技能库（失败不阻断启动）。"
     },
     "workflow-orchestrator/scripts/build.mjs": {
-      "sha256": "442c6367b44961d426ba284ae0cd0bd5f3e711e96a5fcf6455d93cd354efa605",
-      "reason": "产物预览：esbuild 标记为服务端打包 external，由产物管理器运行时动态加载生成预览页；不改依赖声明。"
+      "sha256": "42afcb184563b937f65149cbe4114d2ad9e96fe2be43116fcefb5c748064706f",
+      "reason": "产物预览：esbuild 标记为服务端打包 external，由产物管理器运行时动态加载生成预览页；不改依赖声明。；新增 bpq 命令行打包入口（src/cli/bpq.ts → dist/cli/bpq.cjs，CJS 单文件、保留 shebang），供 package.json bin.bpq 使用；不改变既有 electron/server/renderer 构建。"
     },
     "workflow-orchestrator/package.json": {
-      "sha256": "34d9a971d494f6541146a691a7197edc8a05c84c6fc21f4d69909ff5c12d0b1a",
-      "reason": "electron 依赖升级 ^44.5.1→^44.12.2（2026-12-10 19:23 本机 npm 安装时修改，先于本次会话）；其余内容与参考一致。"
+      "sha256": "7b882ff730418d784a77f2674267b02c00b663ac6933d375e0da2b2d814e5d08",
+      "reason": "electron 依赖升级 ^44.5.1→^44.12.2（2026-12-10 19:23 本机 npm 安装时修改，先于本次会话）；其余内容与参考一致。；新增 demo:plan-feedback 脚本（一键演示复杂方案制作与方案反馈闭环）。；新增 bin.bpq（dist/cli/bpq.cjs）与 bpq 脚本，提供编排器命令行入口（status/templates/workflows/workflow/runs/run/gate/report）。"
     },
     "workflow-orchestrator/package-lock.json": {
       "sha256": "a7ae2c04a553bae84e7d1f070b4c0a90478ef6ee47a808db0ca0788a3080b839",
       "reason": "随 electron 升级 ^44.5.1→^44.12.2 重写的锁文件（2026-12-10 19:23 本机 npm 安装时修改，先于本次会话）。"
+    },
+    "workflow-orchestrator/src/core/index.ts": {
+      "sha256": "e7ecbc3a440d3ff1e67514b651aacf00758dee6fe431fb549c6ae04a5d428915",
+      "reason": "导出 proposal 无关的新模块 plan-review 与 complex-presets。；导出 plan-review、complex-presets 与 defect-ledger 新模块。；导出 plan-review、complex-presets、defect-ledger 与 change-invalidation 模块。"
+    },
+    "workflow-orchestrator/scripts/serve-web.mjs": {
+      "sha256": "d2d6a0503848c51936042c0d902c2271820362af3aed1cad474f9d714255b4b7",
+      "reason": "工作台访问 token 持久化到 .orchestrator/web-access-token，重启后沿用，避免旧链接失效。；工作台访问 token 持久化到 .orchestrator/web-access-token，重启后沿用，避免旧链接失效。"
+    },
+    "workflow-orchestrator/scripts/package-release.mjs": {
+      "sha256": "4c11da75f1f367c79ac2642e6b3a3ae4ca0654e18e76ba83586b45b1c9cdcae6",
+      "reason": "便携发布包内置 bpq CLI（dist/cli/bpq.cjs）与 4 个原生 CLI 线程包装器（opencode/claude/codex/gemini），package.json 声明 bin.bpq，并更新 README-DEMO（6 个内置规格、CLI 用法、ORCH_AGENT_CMD）；Electron 桌面分支保持不变；2026-12-28 品牌展示统一：文档/帮助/输出中的产品名由原缩写改为「编排器」（CLI 命令名 bpq、仓库名与 BPQ_* 环境变量保留）；发布包补充携带扩展中心资产（plugins / skills / scaffolds / cases），README-DEMO 增加 extensions / presets / skills / bench 用法。"
+    },
+    "workflow-orchestrator/renderer/src/components/Icons.tsx": {
+      "sha256": "d6000a56f570ce11ba0cc3461176b6c01423e01709753b2dc6695ae27823f7c7",
+      "reason": "本地扩展改动新增 PlugIcon / SlidersIcon 图标用于扩展中心。"
     }
   },
   "localAdditions": {
@@ -445,8 +461,8 @@
       "reason": "由现有 verify:gates 自动发现，使用 renderer JSX 配置运行真实页面组件渲染回归。"
     },
     "workflow-orchestrator/verify/native-api-deliverable.verify.ts": {
-      "sha256": "4f61bd367f9a597483b57a317d57c767b107dbe0333fd6d99791180f0676a576",
-      "reason": "通过真实本地 HTTP 工具循环验证纯文本保底、reasoning、JSON/路径纠错、取消与范围约束、离线和只读行为，以及独立第二部分整图完成和有界自动重试；由现有 verify:gates 自动发现并纳入 check。"
+      "sha256": "acb1d398c76c0df085c5378f33eccc63d5747dbffe3c2ac4fb3bfe6c55893e68",
+      "reason": "符号链接创建失败（Windows 未开启开发者模式时 EPERM）时跳过「符号链接不入产物快照」这一项断言，而不是让整条门禁失败；其余断言保持不变。；新增源码/测试建议写入路径、越界 fileScope 拒绝与验收切片逐 AC 提示的回归断言。；新增 run_node check/test 工具回路回归，验证本地自检输出能回传模型。；新增 DSML 伪工具调用纠错与返工提示回归。；新增 Web 切片与浏览器验收提示、首写入口回归。；新增登录表单提示回归；新增证据缺失时退回补齐的回归。"
     },
     "workflow-orchestrator/renderer/src/views/IndependentDebugView.tsx": {
       "sha256": "2e7d57c09927a95750d10d2e98273c84454ef25104ab09a5664b140d2fbd5b65",
@@ -461,16 +477,200 @@
       "reason": "真实编码执行桥：新增 headless 编码执行器、并发限制、超时取消和健康探测。"
     },
     "workflow-orchestrator/src/engines/agent-prompt.ts": {
-      "sha256": "f484b490059f4a58fb8b4b94859f735996a7f925555df46a8cfd5b2a19006fa5",
-      "reason": "真实编码执行桥：新增内嵌完整角色定义、任务契约、需求与失败反馈的自包含提示词。"
+      "sha256": "c9deb36e63036163ae89395cf4cb1cc32cd5347860d530e051ae4322adf34223",
+      "reason": "门禁契约对齐（2026-12-28）：新增 formatVerificationContract 并在 buildAgentTaskPrompt 追加「宿主门禁契约」（交付形态 / package.json test 标志 / 验收测试直接 import 生产模块 / 空库种子商品 / 浏览器 Web 契约 / SQLite 契约），让 CLI 线程（agent-coder）与原生执行器同一口径；非可运行规格不追加。"
     },
     "workflow-orchestrator/src/engines/product-manager.ts": {
-      "sha256": "4a0b77631feb9ca49003deddd20cb21be40f945d7c0656a8bff0e6322cb4be82",
-      "reason": "产物一键打开预览与AC横幅：快照生成浏览器预览入口（esbuild打包或HTML直用）、预览站点读取与横幅注入。"
+      "sha256": "0e0f082bd535a13ce9c6d4e27b5690c926d174f1544d7301ac5599e997a9d7a9",
+      "reason": "产物一键打开预览与AC横幅：快照生成浏览器预览入口（esbuild打包或HTML直用）、预览站点读取与横幅注入。；产物 AC 状态改由 gate_shell 判定；原生 API 执行节点无 gatePassed 时不再误标 unverified。；产物预览增加真实 Web 服务按需启动：识别 package.json start 的 node src/web/server.mjs，启动后返回真实页面 URL；支持停止/复用，防止 server-rendered 产物只显示 AC 横幅。"
     },
     "workflow-orchestrator/verify/agent-coder-bridge.verify.ts": {
-      "sha256": "cabcaaa09ae177ff2029b8d53b720dcba16172b0e0625ea88e63451d4f7a0811",
-      "reason": "真实编码执行桥：新增提示词、执行重试、超时并发、HTTP 产物、端到端与编排脚本回归。"
+      "sha256": "a94a25c513924eb848bd9c525fae9ae03721aa129e6b0a2ce82fd8e2bf2a5dc7",
+      "reason": "真实编码执行桥：新增提示词、执行重试、超时并发、HTTP 产物、端到端与编排脚本回归。；需求归属修复后，覆盖只认 implements 节点，夹具改为优先保留实施责任任务。"
+    },
+    "workflow-orchestrator/src/core/plan-review.ts": {
+      "sha256": "c99fbf346a4e30300bc9bec9307f5f68103c7e0a8a97d997f4584f6d7e44311d",
+      "reason": "确定性的方案评审与反馈闭环核心引擎：五维独立评分、复杂度画像、需求覆盖矩阵、评审发现、返工补丁编译与反馈度量；零模型依赖，可重复复现。"
+    },
+    "workflow-orchestrator/src/core/complex-presets.ts": {
+      "sha256": "4133e972afa65657390490a77d61c8ccdf4059940bdae47d25321884c627e9e5",
+      "reason": "三份复杂方案设计规格预设（校园二手交易、智能工单、在线课程，各 14 模块 / 22 需求 / 12 验收），用于复杂方案制作的多波次编排与评审演示；单独成文件以不改变既有预设门禁的逐项断言。；三份复杂规格各新增 test/** 自动化验收模块与可运行实现/测试约束，避免只写 Markdown 交付说明导致审校反复判否并返工。；三份复杂规格增加可一键运行交付包约束与 package.json/README/scripts 打包归属。；三份复杂规格逐模块声明需求归属；自动化验收模块引用全部 AC 需求，避免均匀分页把测试切片绑到 NFR-05/06。；复杂案例一 FR-15/约束/AC-11 增加真实浏览器可操作页面要求：npm start 启动 src/web/server.mjs，提供五个页面及基础交互。；复杂案例一 FR-15/约束/模块与 AC-11 增加个人中心浏览器登录表单（studentId/name 输入与登录按钮）、未登录引导登录要求；校园案例非玩具化规格：新增 node:sqlite 持久化 NFR-07、AC-13~15、重启/并发/搜索约束与浏览器 keyword 契约。；2026-12-27 校园案例规格补充「空库种子商品」约束：独立浏览器门禁用全新临时 DB_PATH 启动服务，服务首次启动遇到空库时须幂等预置 3–5 件已发布种子商品并写入 SQLite，使空库 /products 直接有可加购商品；不改变需求/验收/模块计数。"
+    },
+    "workflow-orchestrator/src/engines/plan-feedback.ts": {
+      "sha256": "baa628b93d862a3db40678d5fea870d49c391e1fecdb7b297558fb502d9937a2",
+      "reason": "方案反馈闭环服务：评审落库、反馈条目增删改、返工应用（先规格重编译再打图补丁，避免重编译冲掉补丁）与自动复评、执行结果回收、Markdown 报告导出。；方案反馈闭环服务：评审落库、反馈增删改、返工应用与自动复评、执行结果回收、变更失效扫描、一页纸验收报告与方案反馈报告导出。"
+    },
+    "workflow-orchestrator/renderer/src/views/PlanReviewView.tsx": {
+      "sha256": "30bf2be9136770b1eb386f183785bdf04b7e651fb2ffb45c24bd7c5226b0b9b2",
+      "reason": "方案反馈主视图：复杂度画像、五维评分、需求覆盖矩阵、评审发现、反馈清单与采纳率/闭环率/得分趋势、执行期缺陷核销（逐条豁免）与报告导出。；方案反馈主视图：复杂度画像、五维评分、需求覆盖矩阵、评审发现、反馈清单与度量、执行期缺陷核销、变更失效传播、一页纸与报告导出。"
+    },
+    "workflow-orchestrator/verify/plan-feedback.verify.ts": {
+      "sha256": "3c411867c51a598c642d826f3bd3a169fef85178be1ffd830104b319b0f2ebf5",
+      "reason": "复杂方案制作与方案反馈闭环的端到端门禁：真实 HTTP + 真实 SQLite 验证多波次编排、五维评审、反馈返工与复评提分、报告导出。；扩展为覆盖复杂方案多波次、区块统一入口、五维评审、反馈返工复评、报告与一页纸报告导出。；新增断言：三份复杂规格必须含 test/** 自动化验收模块与可运行实现约束，规划结果必须有 implements 的 test/** 切片。；新增复杂规格显式需求映射、验收切片 verifies/最终波次与 AC 需求覆盖断言。；断言复杂案例一规格、GoalSpec 与波次保留浏览器 Web 入口要求。；断言复杂案例一与解析后 GoalSpec 保留浏览器登录表单要求。；回归断言复杂方案节点持久化验证分级与证据要求；复杂案例非玩具规格断言：NFR-07、AC-13~15、node:sqlite/DB_PATH 与持久化门禁识别。"
+    },
+    "workflow-orchestrator/verify/plan-review-ui.verify.ts": {
+      "sha256": "ab38255824045dcc5d91c7de90f7dda36c67e1218c7bc0d983c18bf8ceb091a0",
+      "reason": "由现有 verify:gates 自动发现的「方案反馈」页面渲染门禁。"
+    },
+    "workflow-orchestrator/verify/plan-review-ui.fixture.tsx": {
+      "sha256": "e9918d8a3200906ce03ce88acd9d7df38d4e4f90735110ef97c226bca37cb7fb",
+      "reason": "使用真实 React 组件离线渲染「方案反馈」视图，断言五维评分、复杂度画像、覆盖矩阵、反馈清单、采纳率/闭环率与执行期缺陷核销均真实呈现（中英双语）。"
+    },
+    "workflow-orchestrator/src/core/defect-ledger.ts": {
+      "sha256": "5ebc356b3d5c8b9af6a43b1d27e975507523321627f3707e9b6658d9aaba1e0a",
+      "reason": "执行期缺陷台账核心：把审校返回的混合缺陷规范化为分类/严重度/指向/证据/回归测试结构，派单到唯一责任节点，计算「责任节点及其下游」的局部回退范围，跨轮次结转核销（复发沿用编号并升级、未再出现判为已核销），并生成单节点长度受限的返工简报以控制上下文规模。；Windows 反斜杠路径规范化，使 test\\*.test.mjs 等门禁输出也能派单到 test/** 责任节点并触发局部回退。；打包/一键运行类缺陷不再被归类为文档细节。；AC 测试文件断言失败按需求映射派给实现 owner；缺测试文件派给 verifies 验收切片；交付包/测试路径允许非实现 owner 回退；修复路径正则截断 package.json。；测试文件遗漏 test/it 导入等 harness 级 ReferenceError 改派验收/测试切片。；测试 harness ReferenceError 派给验收切片。；context_gap 规则改为整词匹配，避免 TestContext 堆栈把断言失败误判为上下文缺口。；2026-12-27 缺陷简报文件范围共担：renderOwnerBrief 新增可选 fileScope 参数，目标文件落在本节点范围内的缺陷（如 test/** 的验收切片）也会收到简报并标明原主责；不传时保持仅按 ownerNodeCode 的旧行为，归属规则不变。"
+    },
+    "workflow-orchestrator/verify/defect-ledger.verify.ts": {
+      "sha256": "bd5515f8f1d81208c240e71e3f5d7d19d3ca48c9ddae378eed3a1d0adbfde67b",
+      "reason": "逐条核销与局部回退门禁：混合缺陷建档/分类/派单、局部回退严格小于整包回退且兄弟分支不重跑、跨轮次核销与复发升级、简报长度受限、关闭门槛与人工豁免、真实 HTTP + SQLite 往返。；新增 verifies 测试切片的缺陷派单回归：断言失败到实现 owner、缺测试到验收切片、package.json 到验收切片。；新增测试 harness ReferenceError 派单回归。；新增测试 harness 缺陷派单回归。；新增 TestContext 不得误判为 context_gap 的回归断言。"
+    },
+    "workflow-orchestrator/src/core/change-invalidation.ts": {
+      "sha256": "94b5ed238249609333ca1a14d97d2729ad219ff95fb0fe0ca5d39730de79cef8",
+      "reason": "变更失效传播核心：把当前方案与某次运行锁定的方案逐项对齐（需求/验收/节点增删改），判定 none/patch/partial/full 四档策略，给出必须重跑的节点、可复用节点、作废验收与复用率，并提供下游闭包重跑集合。"
+    },
+    "workflow-orchestrator/verify/change-invalidation.verify.ts": {
+      "sha256": "5cc8a33468d5f8cedd19363ae09fad24a5d9c6ec91f33599e908c6c0fab6978e",
+      "reason": "变更失效传播门禁：需求/验收/节点差分、四档策略与复用率、下游闭包重跑集合，以及真实 HTTP + SQLite 的「改规格 → 扫描 → 登记 → 审计」链路。"
+    },
+    "workflow-orchestrator/verify/requirement-ownership.verify.ts": {
+      "sha256": "a82968e85bf95d4f7a92197b44152524d28ae328c2cd8ec236cb85fbfe1942bb",
+      "reason": "回归门禁：验证需求归属显式标注（P1.T1=supports、实施切片=implements）、覆盖判定只认实现者、缺陷派单不再命中共享契约节点、P3.RST 返工回退集合包含全部实施任务。"
+    },
+    "workflow-orchestrator/verify/quality-guards.verify.ts": {
+      "sha256": "8f9895afdcb7950aa71c73b208710f5817c35a2826401e55d66ece4ad53352bb",
+      "reason": "回归门禁：审校 JSON 后追加未加引号字段的恢复、缺 passed / findings 损坏的 fail-closed，以及只写说明文件的实施切片在门禁阶段的拦截与派单路径。；新增发布包检查断言：package.json、start 脚本、README 启动命令、入口文件与门禁集成。；新增 AC 测试完整性检查的纯函数与门禁集成断言。；新增 AC 命令模式、stub 测试阻断、真实实现导入与探测复位熔断回归断言。；新增 AC 命令模式、stub 阻断、真实导入与探测复位熔断断言。；同步断言 AC 命令的安全退出参数。；断言 AC 输出上下文前缀与命令安全参数。；新增 scripts.test 缺失、目录参数与规范命令的发布包检查回归。；新增产物 AC 状态（无 gatePassed 的原生执行节点）与 scripts.test 发布包检查回归。；更新 AC 上下文前缀断言（含验证命令）。；新增浏览器发布包入口与 UI 测试真实性门禁回归。；新增登录表单门禁通过与缺失拦截回归。；回归覆盖节点证据缺失在 shell gate 中失败；断言门禁证据写回节点尝试。"
+    },
+    "workflow-orchestrator/src/shared/file-scope.ts": {
+      "sha256": "a63f29d7b8be363e93dbfedaf76d0f019b868021f5501d694fcd2606b8f42192",
+      "reason": "新增共享 fileScope 匹配器：目录前缀、**、*、? 统一语义，供门禁、缺陷派单与 native-api 写入范围校验使用。"
+    },
+    "workflow-orchestrator/verify/live-preview.verify.ts": {
+      "sha256": "dfe1b51eaa31a174118bdeeed574e3f736053dd7823b70f9646aa0891a907c24",
+      "reason": "新增真实浏览器预览回归：识别服务端渲染产物并按需启动 src/web/server.mjs，验证真实页面响应；已有静态入口不被占用。"
+    },
+    "workflow-orchestrator/src/core/verification.ts": {
+      "sha256": "8fec24b2a8114944ec76bcc103828bb5c4c56926b5f143bd9a852d822a25017e",
+      "reason": "新增节点验证契约模块：验证分级、证据要求、宿主证据判定；非玩具化门禁：从 GoalSpec 识别 node:sqlite + DB_PATH 持久化要求。"
+    },
+    "workflow-orchestrator/src/engines/browser-gate.ts": {
+      "sha256": "c9403ea7189e7db16e1319952f55f583d2bf0b12334c6db7791aaa2b3338e3ff",
+      "reason": "新增独立 Edge/Chrome 浏览器验收门禁：真实渲染五个页面并检查登录表单；浏览器门禁扩展：keyword 搜索、未登录访问登录引导、DB_PATH SQLite 数据库/行数检查与换端口重启持久化。"
+    },
+    "workflow-orchestrator/verify/verification.verify.ts": {
+      "sha256": "cbc4abe15999948b7fa007ed808015ba3d3321e7a79d55321ebe6b49dff0b8fa",
+      "reason": "新增节点契约/证据判定回归；新增节点证据持久化回归。"
+    },
+    "workflow-orchestrator/verify/browser-gate.verify.ts": {
+      "sha256": "e1a0065e1bc230326034b481b86eabcd41af2734b95ff227ee32c5cb80230d64",
+      "reason": "新增独立浏览器门禁通过/缺失登录表单拦截回归；浏览器门禁回归适配搜索检查，并验证要求 SQLite 时拒绝内存 Map 夹具。"
+    },
+    "workflow-orchestrator/src/core/router.ts": {
+      "sha256": "321ae8cfbe92663d0c539a880ce5edafdfeecbbf37e974651b6504c4bddf16d6",
+      "reason": "新增静态 Router 壳：基线路由不变；风险感知策略仅在高风险实施任务存在时追加 extended 验证分支。"
+    },
+    "workflow-orchestrator/verify/router.verify.ts": {
+      "sha256": "5301c7f5820c8500da4107ca4b3cf98f0c77639a3755c6bd324cf639c5fa84aa",
+      "reason": "新增 Router 路由策略、路由解析与 twin-graph 多分支调度回归。"
+    },
+    "workflow-orchestrator/verify/router-integration.verify.ts": {
+      "sha256": "8e4e7622f5374217639c9bda2e141fedcf23abc5a79a67e495d088e5c70e26f6",
+      "reason": "新增 Router 与真实编排引擎的离线集成回归：双分支执行、决策摘要与审计。"
+    },
+    "workflow-orchestrator/verify/browser-gate-persistence.verify.ts": {
+      "sha256": "b5a69a496b727731ff5c1736668509ba0e634f4eeff9de751586498cd0b532d3",
+      "reason": "新增真实 SQLite 夹具回归：keyword 搜索、数据库落库、重启后会话/订单持久化。"
+    },
+    "workflow-orchestrator/verify/transport-retry.verify.ts": {
+      "sha256": "3601dd8a74d80a28d4c0961caf1782ba967e2dc305235e5114fd921398078d1a",
+      "reason": "新增传输层重试回归门禁：本机回环夹具验证 429 指数退避后恢复、fetch failed（socket 关闭）重试、401 不重试、持续 429 耗尽 4 次尝试；不访问外网、不消耗模型额度。"
+    },
+    "workflow-orchestrator/verify/defect-brief-shared.verify.ts": {
+      "sha256": "128528c9a9778ac993725cccf62afb0b2584f5a20de07782a478a4528ef1b3ca",
+      "reason": "新增缺陷简报共担回归：验证 test/** 目标缺陷会告知验收切片并标明主责、主责节点保持原归属、范围外不串扰、已核销不下发、不传 fileScope 时向后兼容。"
+    },
+    "workflow-orchestrator/verify/web-seed-guidance.verify.ts": {
+      "sha256": "d001484b1646374b4e33368134c1f54d649562405d62b5cb6a3ba7744710ab7e",
+      "reason": "新增空库种子商品提示回归：断言校园规格预设声明空库种子商品约束，且 Web 节点原生执行提示包含该要求（本机回环夹具，不访问外网）。"
+    },
+    "workflow-orchestrator/verify/opencode-cli-agent.verify.ts": {
+      "sha256": "6eb3c1cf02b017cf2474fd19b970628db0cc2997a147b179f7c8dc78b68ee0cc",
+      "reason": "新增原生 CLI Agent 线程包装器回归（2026-12-28）：scripts/opencode-cli-agent.mjs --version 健康检查契约、stdin 提示词转 opencode run --format json --auto -m <model> <prompt>、执行桥 cwd 透传、--model 转发与默认模型前缀、退出码透传、缺失 CLI 以 127 明确报错；用临时假 CLI 离线夹具，不调用真实模型。"
+    },
+    "workflow-orchestrator/src/cli/bpq.ts": {
+      "sha256": "53c2f54e4b56b3363cdb82fe5499027f16b2dbf5952cffe1b063d79594491ee5",
+      "reason": "新增编排器命令行 bpq（只读 API 客户端）：status / engines / templates / workflows / workflow / runs / run / gate / report；使用 node:http(s) 规避 Node fetch 对 4190 端口的禁用，支持 --base-url/--token/--json 与自动读取 .orchestrator/web-access-token；engines 命令探测本机编码 CLI 并展示编排器当前执行引擎。；bpq CLI 第 10 个命令 `bench [--dir DIR]`（2026-12-28）：读取 V-Bench v2.1 三评估轴结果（vbench-v2.json，本地文件无需工作台），输出总览/各套件/两产物分层/三配置消融；全检出退出 0，有漏检或误报退出 1；新增 `--dir` 选项与 BPQ_BENCH_DIR 环境变量；新增 extensions|plugins（插件列表 + run 审计，POST JSON 支持）、presets（API 预设目录与详情）、skills（技能库），共 13 个命令，VERSION 0.2.0；2026-12-28 品牌展示统一：文档/帮助/输出中的产品名由原缩写改为「编排器」（CLI 命令名 bpq、仓库名与 BPQ_* 环境变量保留）。"
+    },
+    "workflow-orchestrator/verify/bpq-cli.verify.ts": {
+      "sha256": "963c227c47c053e57708b944c323a93ee71e1777262c100e7ad22d9a04f60b1e",
+      "reason": "新增 bpq CLI 离线回归：回环 HTTP 桩模拟编排器 API，覆盖帮助/用法退出码、status、engines（本机探测夹具 + 编排器不可达降级）、templates、workflows/workflow(按 code)、runs/run、gate 通过/失败/无快照、report --out、401/断连错误与 web-access-token 自动发现（10 组用例）。（2026-12-28 夹具 infraStatus 默认模型同步为 deepseek-v4.1-flash）；bpq-cli 回归扩为 11 组：新增 bench（夹具结果文件：正常输出/`--json`/有漏检退出 1/缺文件报错/帮助列出 bench 命令）；用例夹具同步默认模型与 V-Bench v2.1 结构；扩为 14 组用例（extensions 列表/审计退出码/别名/404/未知子命令、presets 列表/详情/未知 id、skills）；2026-12-28 品牌展示统一：文档/帮助/输出中的产品名由原缩写改为「编排器」（CLI 命令名 bpq、仓库名与 BPQ_* 环境变量保留）。"
+    },
+    "workflow-orchestrator/src/cli/detect-agents.ts": {
+      "sha256": "e6f6321ee093269a43b117a3063c7f1fde3598a7dc4e7d96a5a145aac08170a2",
+      "reason": "新增本机编码 CLI 探测模块（bpq engines）：12 个候选（opencode/claude/codex/gemini/cursor-agent/qwen/kimi/copilot/aider/goose/amp/crush），含常见安装路径与 PATH 探测、`--version` 超时、Windows .cmd 经 cmd.exe 调起；本机识别 opencode v2.6.7；BPQ_CLI_CANDIDATES_JSON 供离线回归注入。"
+    },
+    "workflow-orchestrator/verify/cli-contract.verify.ts": {
+      "sha256": "b28ff77c5a15c43bcb340448af1ffbbaad95bea067f8173023d711312182250f",
+      "reason": "新增验收契约对齐回归（2026-12-28）：CLI 线程提示词包含宿主门禁契约（交付形态/package.json/测试导入/空库种子商品/浏览器/SQLite）；黑盒 HTTP 集成测试与 helper 封装浏览器测试被接受；假集成测试、缺登录表单断言、stub、test/ 辅助实现仍被拒绝。"
+    },
+    "workflow-orchestrator/verify/multi-cli-agent.verify.ts": {
+      "sha256": "01ee85004a529a862eeb290feea95ea7d86ff1bee7b8b74d192e8b149b8e1bb0",
+      "reason": "新增多 CLI 原生线程包装器回归：用临时假 CLI 夹具验证 claude / codex / gemini 三个包装器（共用 scripts/cli-agent-core.mjs）的 --version、stdin/argv 提示词通道、--model 与 env 模型、额外参数、stdout/stderr 透传、退出码透传、缺失 CLI → 127、空提示词 → 2。"
+    },
+    "workflow-orchestrator/src/engines/project-integrity.ts": {
+      "sha256": "eaef0e360214fc25bc11fc4f3dce141fb98ddf7a33c5154989d57d0765ea7536",
+      "reason": "新增项目结构静态预检（Node/ESM 适配版）：扫描 src/** 的相对导入可解析性、外部包是否在 package.json 声明、package.json 合法性、静态 HTML 的 module 入口/样式表引用；输出带路径的 ✖ 行供 P3.GATE 缺陷台账派单；2026-12-28 品牌展示统一：文档/帮助/输出中的产品名由原缩写改为「编排器」（CLI 命令名 bpq、仓库名与 BPQ_* 环境变量保留）。"
+    },
+    "workflow-orchestrator/verify/project-integrity.verify.ts": {
+      "sha256": "59f0722d744ab4cecb4d9b12e820fa9156be1d95f2732bb936e5577e5e1a9535",
+      "reason": "新增项目结构静态预检回归：干净工作区零诊断、本地导入缺失（带 importer 路径）、外部包未声明/声明后通过、package.json 非法 JSON、静态 HTML 入口与样式缺失、空工作区零误报。"
+    },
+    "workflow-orchestrator/src/engines/api-presets.ts": {
+      "sha256": "810c00595ae240b21ae559021b47ebb56bc1a23a8e1a99a2228cc7a3c27ceecb",
+      "reason": "多供应商 API 预设目录（只读）：29 个预设 / 4 种协议（openai-compatible / anthropic-messages / gemini / ollama）/ 69 个候选模型，含按 id 查询、关键词搜索、协议与本地计数汇总；扩充到 36 个预设 / 89 个候选模型（新增 nvidia-nim / huggingface / cloudflare-workers-ai / sambanova / nebius / spark / baichuan）。"
+    },
+    "workflow-orchestrator/src/engines/extension-registry.ts": {
+      "sha256": "0fa988f67d96f55ab054f2919fad249fbeca5548fabc859b7af2c4b05e500011",
+      "reason": "扩展注册中心引擎：plugins/<id>/plugin.json 清单校验、目录发现（非法插件记 issues 不抛出）、纯 ESM 插件动态加载与 run(ctx) 审计钩子、finding 归一化（严重度兜底）、异常隔离、汇总与插件目录解析（显式 > BPQ_PLUGINS_DIR > cwd > 仓库根）。"
+    },
+    "workflow-orchestrator/renderer/src/views/ExtensionsView.tsx": {
+      "sha256": "7842729a91df06a854317f7410d5f5e0e6e69c3fbe00182a8637a5eafd66c928",
+      "reason": "扩展中心视图：插件分类筛选与启用开关、运行审计（目录输入 / 汇总 / 逐插件发现）、API 预设搜索与协议筛选卡片、技能库与 MCP 列表展示。"
+    },
+    "workflow-orchestrator/verify/api-presets.verify.ts": {
+      "sha256": "cf0cf5d9390e4a7d323d681ab651f06a3ea0a426828c51af62e04d8487c1b84b",
+      "reason": "多供应商 API 预设回归：≥24 个预设（当前 29）、id 唯一、4 协议覆盖、远端 HTTPS / 本地回环、默认模型在候选列表、环境变量格式、汇总 / 查询 / 搜索 / payload 一致；门槛提升为 ≥36 个预设 / ≥85 个候选模型。"
+    },
+    "workflow-orchestrator/verify/extension-registry.verify.ts": {
+      "sha256": "9afcc2a4ef41ade565f71238794a10d8b0893d4142fd3525d810abb188c5ef58",
+      "reason": "扩展注册中心回归：清单校验（9 类非法拒绝）、目录发现与 issues、finding 归一化与异常隔离、真实 16 个内置插件（5 分类）、缺陷夹具 16/16 命中与干净夹具 0 发现、SQLite 状态持久化、HTTP 端到端（列表/toggle/run/404/API 预设/审计台账）；内置插件扩到 40 个（验证 11 / 质量 15 / 文档 5 / 流程 8 / 集成 1），缺陷夹具 40/40 命中 42 条（1 阻断 / 18 严重 / 23 轻微）、干净夹具 0 发现；扩展到 89 个内置插件（验证 31 / 质量 35 / 文档 8 / 流程 14 / 集成 1），缺陷夹具 89/89 命中 94 条（阻断 1 / 严重 40 / 轻微 53）、干净夹具 0 发现；夹具补充 Python/Go/Java/SQL/Docker/CI/Shell/Terraform/Nginx/CSS/HTML/JS/Markdown/JSON 样例与 .editorconfig。"
+    },
+    "workflow-orchestrator/src/engines/skill-library.ts": {
+      "sha256": "efbd7aa3135a7ab35ba6ab98f7a904010ab2db2927f0878d683ce099ab6aad97",
+      "reason": "技能库加载器：解析仓库根 skills/<slug>/SKILL.md 的 frontmatter（title / category / stabilityHours / timesUsed）与正文，校验后按 slug 幂等写入 skills 表（保留较大使用次数/稳定时长）；目录解析显式 > BPQ_SKILLS_DIR > cwd > 仓库根。"
+    },
+    "workflow-orchestrator/verify/skill-library.verify.ts": {
+      "sha256": "1ebe9c6351b02b7cfef69125925707fe71d1f8a96c32b687965a8c830045e2bb",
+      "reason": "技能库加载器回归：frontmatter 解析（7 类非法拒绝）、目录发现（2 有效 / 2 问题）、真实 32 张技能卡（5 分类、标题唯一）、SQLite 幂等写入（内置 4 + 32 = 36，id 不变）、HTTP /api/skills 返回 36 条；扩展到 200 张技能卡（5 个分类各 40 张），SQLite 幂等写入内置 4 + 200 = 204，HTTP /api/skills 204 条。"
+    },
+    "workflow-orchestrator/src/engines/case-library.ts": {
+      "sha256": "d3571223d0490e7a21c7858dd32f49d50a71516caffbeaba7f59929c1640c834",
+      "reason": "案例库加载器：发现并校验仓库根 cases/<slug>/（meta.json 与 case.md），元数据字段与规模计数校验、issues 收集、目录解析（显式 > BPQ_CASES_DIR > cwd > 仓库根）。"
+    },
+    "workflow-orchestrator/src/engines/scaffold-library.ts": {
+      "sha256": "0078e732ed5e63d96e95e0a3ecd1232201f790271399c3da00d8aaa0037a1aa3",
+      "reason": "项目脚手架库加载器：发现并校验仓库根 scaffolds/<id>/template.json（id/name/version/category/entry/testCommand/tags），入口存在性校验、issues 收集、目录解析（显式 > BPQ_SCAFFOLDS_DIR > cwd > 仓库根）。"
+    },
+    "workflow-orchestrator/verify/case-library.verify.ts": {
+      "sha256": "4fc62146edfb343a81ae394e583f26c453f0b50a669029e0a749dc7b67db96fb",
+      "reason": "案例库回归：元数据校验（7 类非法拒绝）· 目录发现（1 有效 / 4 问题）· 仓库 29 个案例 / 24 个领域逐条经 parseRequirementsMarkdown 解析且与 meta.scale 的需求/验收/模块计数一致 · 编号唯一 · AC 带可执行命令 · 目录解析顺序。"
+    },
+    "workflow-orchestrator/verify/scaffolds.verify.ts": {
+      "sha256": "924bd780166b2b99c58a487945aea582c96dd60f185b4931fe35386ed6854884",
+      "reason": "脚手架库回归：元数据校验（7 类非法拒绝）· 目录发现（1 有效 / 4 问题）· 仓库 15 个模板 / 6 个分类 · 逐个复制到临时目录运行 node --test 全部通过（各模板 1–3 个用例）。"
+    },
+    "workflow-orchestrator/verify/plugins-contract.verify.ts": {
+      "sha256": "e2f02ef2f9a60130e2b8745ec6e58d72a6bef3e11f3686721a2e9815db80a841",
+      "reason": "插件契约自测回归：89 个插件包（各含 plugin.json / index.mjs / index.test.mjs）· 清单全部通过 validateExtensionManifest · 一次性运行 89 个测试文件 / 178 个契约用例全部通过 · 5 个分类计数。"
     }
   }
 }

@@ -1,0 +1,11 @@
+编号    id           标题                                      状态       当前版本             权限        更新时间
+------  -----------  ----------------------------------------  ---------  -------------------  ----------  --------------------
+WF-009  wf-1dbbaa4f  WF · 校园二手交易平台整案 R2 — 原生 CLI…  locked     v1.0 (ver-217da22e)  supervised  2026-12-28 01:39:01Z
+WF-008  wf-ea58bad3  WF · 校园二手交易平台整案 R2 — 原生 CLI…  draft      —                    supervised  2026-12-28 01:37:46Z
+WF-007  wf-15b3ca3e  WF · 校园二手交易平台整案 — 原生 CLI Ag…  locked     v1.0 (ver-7f7143bd)  supervised  2026-12-27 21:36:50Z
+WF-006  wf-e1ab319b  WF · 多波次原生 CLI Agent 线程 — 相似推…  locked     v1.0 (ver-ef91cc9c)  supervised  2026-12-27 20:48:48Z
+WF-005  wf-9cd1d84e  WF · 多波次原生 CLI Agent 线程 — 相似推…  validated  —                    supervised  2026-12-27 20:47:52Z
+WF-004  wf-0a3b0f41  WF · 原生 CLI Agent 线程 — 商品详情「相…  locked     v1.0 (ver-2c3c6f23)  supervised  2026-12-27 20:17:44Z
+WF-003  wf-cd0505bd  WF · 原生 CLI Agent 线程 — 商品详情「相…  locked     v1.0 (ver-7fcd0a0a)  supervised  2026-12-27 20:17:08Z
+WF-002  wf-5e441ba5  校园二手交易平台（SQLite 持久化版）       locked     v1.0 (ver-841b7ef2)  supervised  2026-12-27 08:48:42Z
+WF-001  wf-af56bf77  订单对账与幂等账本流水线                  validated  —                    supervised  2026-12-27 08:42:47Z

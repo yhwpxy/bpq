@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "BPQ：需求工程、软件设计与工作流编排工作台",
+  "description": "编排器：需求工程、软件设计与工作流编排工作台",
   "engines": {
     "node": ">=24.4.0"
   },

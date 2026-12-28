@@ -140,3 +140,22 @@ export function HistoryIcon({size = 15, className}: IconProps): ReactElement {
     </svg>
   );
 }
+
+export function PlugIcon({size = 15, className}: IconProps): ReactElement {
+  return (
+    <svg {...p(size, className)}>
+      <path d="M9 2v6M15 2v6" />
+      <path d="M6 8h12v4a6 6 0 0 1-12 0V8Z" />
+      <path d="M12 18v4" />
+    </svg>
+  );
+}
+
+export function SlidersIcon({size = 14, className}: IconProps): ReactElement {
+  return (
+    <svg {...p(size, className)}>
+      <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3" />
+      <path d="M1 14h6M9 8h6M17 16h6" />
+    </svg>
+  );
+}

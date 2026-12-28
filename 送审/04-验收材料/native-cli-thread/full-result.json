@@ -1,0 +1,1704 @@
+{
+  "runId": "run-1a9e8c24",
+  "workflowId": "wf-15b3ca3e",
+  "versionId": "ver-7f7143bd",
+  "versionTag": "v1.0",
+  "title": "WF-007 · v1.0",
+  "status": "cancelled",
+  "reworkCount": 4,
+  "maxReworkIterations": 6,
+  "spentUsd": 0,
+  "startedAt": "2026-12-27T21:36:50.989Z",
+  "finishedAt": "2026-12-28T00:08:36.449Z",
+  "totalNodes": 40,
+  "note": "整案原生 CLI Agent 线程：24 个 task 全部切到 agent-coder（OpenCode CLI deepseek-v4.1-flash，并发 3，超时 900s）；第 1 轮完整跑通全部 40 节点后 P3.GATE 连续 4 次失败（返工 4 次），第 4 次返工（整包回退重跑）进行中由人工取消。",
+  "taskNodes": [
+    {
+      "code": "P1.T1",
+      "status": "succeeded",
+      "attemptCount": 1,
+      "outputSummary": "\\\"command\\\": \\\"Remove-Item src/shared/.selfcheck.mjs, src/shared/.ftscheck.mjs; Get-ChildItem src/shared -Force | Select"
+    },
+    {
+      "code": "P2.T1",
+      "status": "running",
+      "attemptCount": 5,
+      "outputSummary": "mestamp\":1798414958160,\"sessionID\":\"ses_d461e05c4ffetW94SMbrLCDGJB\",\"part\":{\"id\":\"prt_2b9e27e50001F9KFKkcUpaHxCu\",\"sessi"
+    },
+    {
+      "code": "P2.T2",
+      "status": "pending",
+      "attemptCount": 4,
+      "outputSummary": "sonText || null,\\n188: ip: input.ip ?? null,\\n189: createdAt: now,\\n190: });\\n191: return { product: loadView(tx, row.id"
+    },
+    {
+      "code": "P2.T3",
+      "status": "pending",
+      "attemptCount": 4,
+      "outputSummary": "+++++++++++++++++--\\n 5 files changed, 34 insertions(+), 9 deletions(-)\\nengine.mjs 113\\nexplain.mjs 54\\nindex.mjs 47\\nk"
+    },
+    {
+      "code": "P2.T4",
+      "status": "pending",
+      "attemptCount": 4,
+      "outputSummary": "\",\"oldString\":\"export function removeItem(db, actor, productId) {\\n const userId = requireActor(actor);\\n const handle ="
+    },
+    {
+      "code": "P2.T5",
+      "status": "pending",
+      "attemptCount": 4,
+      "outputSummary": ") => assertOrderTransition('pending_payment', 'completed'), (e) => e.code === 'ORDER_INVALID_TRANSITION');\\\\nconst t = r"
+    },
+    {
+      "code": "P2.T6",
+      "status": "pending",
+      "attemptCount": 4,
+      "outputSummary": "= null } = {}) {\\n- const normalized = parseCallbackRequest({ rawBody, headers, secret });\\n+ const normalized = parseCa"
+    },
+    {
+      "code": "P2.T7",
+      "status": "pending",
+      "attemptCount": 4,
+      "outputSummary": "alse},\"rawInput\":\"{\\\"command\\\": \\\"node --input-type=module -e \\\\\\\"import notice, { noticeRoutes, NOTICE_TYPES, NOTICE_PE"
+    },
+    {
+      "code": "P2.T8",
+      "status": "pending",
+      "attemptCount": 4,
+      "outputSummary": "'admin:console', role: user.role, audit: true },\\n25: });\\n26: }\\n27: return user;\\n28: }\\n29: \\n30: /** 仅允许站内相对路径（单个 `/"
+    },
+    {
+      "code": "P2.T9",
+      "status": "pending",
+      "attemptCount": 4,
+      "outputSummary": "cuted\":false},\"rawInput\":\"{\\\"command\\\": \\\"Get-ChildItem src/admin -File | ForEach-Object { \\\\\\\"{0}: {1} lines\\\\\\\" -f $_."
+    },
+    {
+      "code": "P2.T10",
+      "status": "running",
+      "attemptCount": 5,
+      "outputSummary": "b, 'SELECT name FROM sqlite_master WHERE type = ?', type).map((row) => ro\\r\\nw.name));\\r\\nsrc\\\\data\\\\orders.mjs:31: cons"
+    },
+    {
+      "code": "P2.T11",
+      "status": "running",
+      "attemptCount": 5,
+      "outputSummary": " of 'src/ops/start.mjs', LF will be replaced by CRLF the next time Git touches it\\nwarning: in the working copy of 'src/"
+    },
+    {
+      "code": "P2.T12",
+      "status": "pending",
+      "attemptCount": 4,
+      "outputSummary": "ea-inset-left));gap:4px 10px;position:static}\\n header nav{width:100%;gap:0 14px}\\n-header a{min-height:40px;padding:6px"
+    },
+    {
+      "code": "P2.T13",
+      "status": "succeeded",
+      "attemptCount": 5,
+      "outputSummary": "hone: '13800138000', q: 2 }] } });\\\\nconst rec = JSON.parse(lines[0]);\\\\nassert.equal(lines[0].includes('\\\\\\\\n'), false)"
+    },
+    {
+      "code": "P2.T14",
+      "status": "running",
+      "attemptCount": 5,
+      "outputSummary": "(db, config, { studentId, name, phone? }, meta?) �?{ user, token, expiresAt }\\r\\n- * authenticate(db, headers, config?) "
+    },
+    {
+      "code": "P2.T15",
+      "status": "pending",
+      "attemptCount": 4,
+      "outputSummary": "SS AC-07 [FR-09] node --test test/review-complaint.test.mjs (1382ms, tests=2, pass=2, fail=0, skipped=0)\\nPASS AC-08 [FR"
+    },
+    {
+      "code": "P2.W1.LEAD",
+      "status": "succeeded",
+      "attemptCount": 5,
+      "outputSummary": "cks/w1-contract.md, lines 186-195\\n186: | W1-AC4 | `test/refund-compensation.test.mjs`（L89-176） | `refund.requested`（inf"
+    },
+    {
+      "code": "P2.W2.LEAD",
+      "status": "succeeded",
+      "attemptCount": 5,
+      "outputSummary": "ce\\\":\\\"web\\\",\\\"host\\\":\\\"127.0.0.1\\\",\\\"port\\\":54340}\\n✔ AC-12 健康检查：/healthz、/readyz、healthcheck CLI，数据库不可用时 /readyz 返回 50"
+    },
+    {
+      "code": "P2.W3.LEAD",
+      "status": "pending",
+      "attemptCount": 5,
+      "outputSummary": "r\\n- * authenticate(db, headers, config?) �?{ user, session } | null\\r\\n- * refreshSession(db, config, headers, meta?) �"
+    },
+    {
+      "code": "P2.W4.LEAD",
+      "status": "pending",
+      "attemptCount": 4,
+      "outputSummary": ": async function parseResponse(res) {\\n84: const text = await res.text();\\n85: let body = null;\\n86: try { body = JSON.p"
+    },
+    {
+      "code": "P2.W5.LEAD",
+      "status": "pending",
+      "attemptCount": 4,
+      "outputSummary": "�?300 行以内�?+- 注：Windows PowerShell 若因执行策略禁止运行 `npm.ps1`，可执行等价�?`npm.cmd test`（同样调�?`node --test`）或直接 `node --test`�? - 未"
+    },
+    {
+      "code": "P2.W6.LEAD",
+      "status": "pending",
+      "attemptCount": 4,
+      "outputSummary": "ool\",\"id\":\"call_33569f970c94456e9ffc0aca\",\"tool\":\"shell\",\"state\":{\"status\":\"completed\",\"input\":{\"command\":\"node --test 2"
+    },
+    {
+      "code": "P2.STD",
+      "status": "pending",
+      "attemptCount": 4,
+      "outputSummary": "ASS AC-04 [FR-04] node --test test/cart-order.test.mjs (413ms, tests=3, pass=3, fail=0, skipped=0)\\nPASS AC-05 [FR-05] n"
+    }
+  ],
+  "gateAttempts": [
+    {
+      "node": "P3.GATE",
+      "n": 4,
+      "executor": "tool",
+      "status": "failed",
+      "exit": 1,
+      "durSec": 21,
+      "err": "交付物检查失败：1 项交付包/说明缺失；2 项验收测试不完整；2 项独立浏览器检查失败；1 项节点验收证据缺失；独立浏览器验收失败",
+      "startedAt": "2026-12-28T00:01:24.745Z",
+      "finishedAt": "2026-12-28T00:01:45.885Z"
+    },
+    {
+      "node": "P3.GATE",
+      "n": 3,
+      "executor": "tool",
+      "status": "failed",
+      "exit": 1,
+      "durSec": 21,
+      "err": "交付物检查失败：1 项交付包/说明缺失；2 项验收测试不完整；2 项独立浏览器检查失败；1 项节点验收证据缺失；独立浏览器验收失败",
+      "startedAt": "2026-12-27T23:37:54.642Z",
+      "finishedAt": "2026-12-27T23:38:16.062Z"
+    },
+    {
+      "node": "P3.GATE",
+      "n": 2,
+      "executor": "tool",
+      "status": "failed",
+      "exit": 1,
+      "durSec": 21,
+      "err": "交付物检查失败：1 项交付包/说明缺失；2 项验收测试不完整；2 项独立浏览器检查失败；1 项节点验收证据缺失；独立浏览器验收失败",
+      "startedAt": "2026-12-27T23:11:01.707Z",
+      "finishedAt": "2026-12-27T23:11:23.062Z"
+    },
+    {
+      "node": "P3.GATE",
+      "n": 1,
+      "executor": "tool",
+      "status": "failed",
+      "exit": 1,
+      "durSec": 21,
+      "err": "交付物检查失败：1 个实施切片只交付了说明性文件（P2.T10）；1 项交付包/说明缺失；2 项验收测试不完整；2 项独立浏览器检查失败；2 项节点验收证据缺失；独立浏览器验收失败",
+      "startedAt": "2026-12-27T22:50:44.789Z",
+      "finishedAt": "2026-12-27T22:51:06.155Z"
+    }
+  ],
+  "nodes": [
+    {
+      "code": "P1",
+      "kind": "phase_container",
+      "executorKind": "control",
+      "status": "pending",
+      "attemptCount": 0,
+      "outputSummary": ""
+    },
+    {
+      "code": "P2",
+      "kind": "phase_container",
+      "executorKind": "control",
+      "status": "pending",
+      "attemptCount": 0,
+      "outputSummary": ""
+    },
+    {
+      "code": "P3",
+      "kind": "phase_container",
+      "executorKind": "control",
+      "status": "pending",
+      "attemptCount": 0,
+      "outputSummary": ""
+    },
+    {
+      "code": "START",
+      "kind": "start",
+      "executorKind": "control",
+      "status": "succeeded",
+      "attemptCount": 1,
+      "outputSummary": "START 控制同步完成。"
+    },
+    {
+      "code": "P1.T1",
+      "kind": "task",
+      "executorKind": "agent-coder",
+      "status": "succeeded",
+      "attemptCount": 1,
+      "outputSummary": "\\\"command\\\": \\\"Remove-Item src/shared/.selfcheck.mjs, src/shared/.ftscheck.mjs; Get-ChildItem src/shared -Force | Select-Object Name, Length; git status --short\\\"}\"},\"time\":{\"start\":1798407874563,\"end"
+    },
+    {
+      "code": "P1.CKPT",
+      "kind": "checkpoint",
+      "executorKind": "control",
+      "status": "succeeded",
+      "attemptCount": 5,
+      "outputSummary": "已创建 Git 检查点 orchestrator/run-1a9e8c24/p1.ckpt-6807d8e5 (6807d8e5)"
+    },
+    {
+      "code": "P2.T1",
+      "kind": "task",
+      "executorKind": "agent-coder",
+      "status": "running",
+      "attemptCount": 5,
+      "outputSummary": "mestamp\":1798414958160,\"sessionID\":\"ses_d461e05c4ffetW94SMbrLCDGJB\",\"part\":{\"id\":\"prt_2b9e27e50001F9KFKkcUpaHxCu\",\"sessionID\":\"ses_d461e05c4ffetW94SMbrLCDGJB\",\"messageID\":\"msg_2b9e265f4001lSKA4n7hAKvb"
+    },
+    {
+      "code": "P2.T2",
+      "kind": "task",
+      "executorKind": "agent-coder",
+      "status": "pending",
+      "attemptCount": 4,
+      "outputSummary": "sonText || null,\\n188: ip: input.ip ?? null,\\n189: createdAt: now,\\n190: });\\n191: return { product: loadView(tx, row.id), from: row.status, to: rule.to, action: input.action, auditAction: rule.action"
+    },
+    {
+      "code": "P2.T3",
+      "kind": "task",
+      "executorKind": "agent-coder",
+      "status": "pending",
+      "attemptCount": 4,
+      "outputSummary": "+++++++++++++++++--\\n 5 files changed, 34 insertions(+), 9 deletions(-)\\nengine.mjs 113\\nexplain.mjs 54\\nindex.mjs 47\\nkeyword.mjs 49\\nquery-builder.mjs 135\\nREADME.md 83\\nsort.mjs 38\\n\"}],\"providerCa"
+    },
+    {
+      "code": "P2.T4",
+      "kind": "task",
+      "executorKind": "agent-coder",
+      "status": "pending",
+      "attemptCount": 4,
+      "outputSummary": "\",\"oldString\":\"export function removeItem(db, actor, productId) {\\n const userId = requireActor(actor);\\n const handle = requireDb(db);\\n return withWriteTransaction(handle, (tx) => {\\n const removed "
+    },
+    {
+      "code": "P2.T5",
+      "kind": "task",
+      "executorKind": "agent-coder",
+      "status": "pending",
+      "attemptCount": 4,
+      "outputSummary": ") => assertOrderTransition('pending_payment', 'completed'), (e) => e.code === 'ORDER_INVALID_TRANSITION');\\\\nconst t = resolveOrderAction({ status: 'after_sale', action: 'refund_closed', actorRole: 's"
+    },
+    {
+      "code": "P2.T6",
+      "kind": "task",
+      "executorKind": "agent-coder",
+      "status": "pending",
+      "attemptCount": 4,
+      "outputSummary": "= null } = {}) {\\n- const normalized = parseCallbackRequest({ rawBody, headers, secret });\\n+ const normalized = parseCallbackRequest({ rawBody, headers, secret, now });\\n logger?.info?.(LOG_EVENTS.PA"
+    },
+    {
+      "code": "P2.T7",
+      "kind": "task",
+      "executorKind": "agent-coder",
+      "status": "pending",
+      "attemptCount": 4,
+      "outputSummary": "alse},\"rawInput\":\"{\\\"command\\\": \\\"node --input-type=module -e \\\\\\\"import notice, { noticeRoutes, NOTICE_TYPES, NOTICE_PERMISSION, validateMessageBody, previewMessageBody, parseNotificationLimit } from"
+    },
+    {
+      "code": "P2.T8",
+      "kind": "task",
+      "executorKind": "agent-coder",
+      "status": "pending",
+      "attemptCount": 4,
+      "outputSummary": "'admin:console', role: user.role, audit: true },\\n25: });\\n26: }\\n27: return user;\\n28: }\\n29: \\n30: /** 仅允许站内相对路径（单个 `/` 开头，且不是 `//` 或 `/\\\\`），否则回退到 fallback。 */\\n31: export function safeNext(value, f"
+    },
+    {
+      "code": "P2.T9",
+      "kind": "task",
+      "executorKind": "agent-coder",
+      "status": "pending",
+      "attemptCount": 4,
+      "outputSummary": "cuted\":false},\"rawInput\":\"{\\\"command\\\": \\\"Get-ChildItem src/admin -File | ForEach-Object { \\\\\\\"{0}: {1} lines\\\\\\\" -f $_.Name, (Get-Content $_.FullName).Count }\\\"}\"},\"time\":{\"start\":1798415363964,\"end\""
+    },
+    {
+      "code": "P2.T10",
+      "kind": "task",
+      "executorKind": "agent-coder",
+      "status": "running",
+      "attemptCount": 5,
+      "outputSummary": "b, 'SELECT name FROM sqlite_master WHERE type = ?', type).map((row) => ro\\r\\nw.name));\\r\\nsrc\\\\data\\\\orders.mjs:31: const map = new Map();\\r\\nsrc\\\\data\\\\orders.mjs:59: const ids = [...new Set(orderIds"
+    },
+    {
+      "code": "P2.T11",
+      "kind": "task",
+      "executorKind": "agent-coder",
+      "status": "running",
+      "attemptCount": 5,
+      "outputSummary": " of 'src/ops/start.mjs', LF will be replaced by CRLF the next time Git touches it\\nwarning: in the working copy of 'src/ops/supervisor.mjs', LF will be replaced by CRLF the next time Git touches it\\nd"
+    },
+    {
+      "code": "P2.T12",
+      "kind": "task",
+      "executorKind": "agent-coder",
+      "status": "pending",
+      "attemptCount": 4,
+      "outputSummary": "ea-inset-left));gap:4px 10px;position:static}\\n header nav{width:100%;gap:0 14px}\\n-header a{min-height:40px;padding:6px 2px}\\n+header a{min-height:44px;padding:8px 2px}\\n header .account{margin-left:"
+    },
+    {
+      "code": "P2.T13",
+      "kind": "task",
+      "executorKind": "agent-coder",
+      "status": "succeeded",
+      "attemptCount": 5,
+      "outputSummary": "hone: '13800138000', q: 2 }] } });\\\\nconst rec = JSON.parse(lines[0]);\\\\nassert.equal(lines[0].includes('\\\\\\\\n'), false);\\\\nassert.equal(rec.ts !== 'evil' && rec.level === 'info' && rec.event === 'ord"
+    },
+    {
+      "code": "P2.T14",
+      "kind": "task",
+      "executorKind": "agent-coder",
+      "status": "running",
+      "attemptCount": 5,
+      "outputSummary": "(db, config, { studentId, name, phone? }, meta?) �?{ user, token, expiresAt }\\r\\n- * authenticate(db, headers, config?) �?{ user, session } | null\\r\\n- * refreshSession(db, config, headers, meta?) �?{"
+    },
+    {
+      "code": "P2.T15",
+      "kind": "task",
+      "executorKind": "agent-coder",
+      "status": "pending",
+      "attemptCount": 4,
+      "outputSummary": "SS AC-07 [FR-09] node --test test/review-complaint.test.mjs (1382ms, tests=2, pass=2, fail=0, skipped=0)\\nPASS AC-08 [FR-11] node --test test/admin-audit.test.mjs (514ms, tests=2, pass=2, fail=0, skip"
+    },
+    {
+      "code": "P2.W1.LEAD",
+      "kind": "task",
+      "executorKind": "agent-coder",
+      "status": "succeeded",
+      "attemptCount": 5,
+      "outputSummary": "cks/w1-contract.md, lines 186-195\\n186: | W1-AC4 | `test/refund-compensation.test.mjs`（L89-176） | `refund.requested`（info，`refundableCents/shipped/feeCents`）；`refund.succeeded`（`from/to/amountCents/re"
+    },
+    {
+      "code": "P2.W1.JOIN",
+      "kind": "join",
+      "executorKind": "control",
+      "status": "succeeded",
+      "attemptCount": 5,
+      "outputSummary": "P2.W1.JOIN 控制同步完成。"
+    },
+    {
+      "code": "P2.W2.LEAD",
+      "kind": "task",
+      "executorKind": "agent-coder",
+      "status": "succeeded",
+      "attemptCount": 5,
+      "outputSummary": "ce\\\":\\\"web\\\",\\\"host\\\":\\\"127.0.0.1\\\",\\\"port\\\":54340}\\n✔ AC-12 健康检查：/healthz、/readyz、healthcheck CLI，数据库不可用时 /readyz 返回 503 (178.0902ms)\\n✔ AC-12 守护进程强杀后自动重启：同一 DB_PATH 恢复会话与业务数据，停止信号后以 0 退出不再重启 (1857.6"
+    },
+    {
+      "code": "P2.W2.JOIN",
+      "kind": "join",
+      "executorKind": "control",
+      "status": "pending",
+      "attemptCount": 4,
+      "outputSummary": "P2.W2.JOIN 控制同步完成。"
+    },
+    {
+      "code": "P2.W3.LEAD",
+      "kind": "task",
+      "executorKind": "agent-coder",
+      "status": "pending",
+      "attemptCount": 5,
+      "outputSummary": "r\\n- * authenticate(db, headers, config?) �?{ user, session } | null\\r\\n- * refreshSession(db, config, headers, meta?) �?{ user, token, expiresAt }\\r\\n- * logoutSession(db, headers, meta?) �?{ ok: tru"
+    },
+    {
+      "code": "P2.W3.JOIN",
+      "kind": "join",
+      "executorKind": "control",
+      "status": "pending",
+      "attemptCount": 4,
+      "outputSummary": "P2.W3.JOIN 控制同步完成。"
+    },
+    {
+      "code": "P2.W4.LEAD",
+      "kind": "task",
+      "executorKind": "agent-coder",
+      "status": "pending",
+      "attemptCount": 4,
+      "outputSummary": ": async function parseResponse(res) {\\n84: const text = await res.text();\\n85: let body = null;\\n86: try { body = JSON.parse(text); } catch { /* 非 JSON 保留 text */ }\\n87: return { status: res.status, h"
+    },
+    {
+      "code": "P2.W4.JOIN",
+      "kind": "join",
+      "executorKind": "control",
+      "status": "pending",
+      "attemptCount": 4,
+      "outputSummary": "P2.W4.JOIN 控制同步完成。"
+    },
+    {
+      "code": "P2.W5.LEAD",
+      "kind": "task",
+      "executorKind": "agent-coder",
+      "status": "pending",
+      "attemptCount": 4,
+      "outputSummary": "�?300 行以内�?+- 注：Windows PowerShell 若因执行策略禁止运行 `npm.ps1`，可执行等价�?`npm.cmd test`（同样调�?`node --test`）或直接 `node --test`�? - 未引�?npm 依赖，未写入 `.env` 或任何密钥；支付密钥仅作为测试环境变�?`PAYMENT_WEBHOOK_SECRET` 的临时值�?-- 最终入口复"
+    },
+    {
+      "code": "P2.W5.JOIN",
+      "kind": "join",
+      "executorKind": "control",
+      "status": "pending",
+      "attemptCount": 4,
+      "outputSummary": "P2.W5.JOIN 控制同步完成。"
+    },
+    {
+      "code": "P2.W6.LEAD",
+      "kind": "task",
+      "executorKind": "agent-coder",
+      "status": "pending",
+      "attemptCount": 4,
+      "outputSummary": "ool\",\"id\":\"call_33569f970c94456e9ffc0aca\",\"tool\":\"shell\",\"state\":{\"status\":\"completed\",\"input\":{\"command\":\"node --test 2>&1 | Select-String -Pattern \\\"tests |pass |fail |cancelled |skipped |todo |dura"
+    },
+    {
+      "code": "P2.W6.JOIN",
+      "kind": "join",
+      "executorKind": "control",
+      "status": "pending",
+      "attemptCount": 4,
+      "outputSummary": "P2.W6.JOIN 控制同步完成。"
+    },
+    {
+      "code": "P2.D1",
+      "kind": "decision",
+      "executorKind": "control",
+      "status": "pending",
+      "attemptCount": 4,
+      "outputSummary": "{\"selectedBranch\":\"standard\",\"selectedBranches\":[\"standard\"],\"router\":{\"policy\":\"baseline\",\"addedBranches\":[],\"highRiskImplementationCodes\":[\"P2.T1\",\"P2.T11\",\"P2.T6\",\"P2.T9\"],\"reason\":\"基线策略：沿用默认分支 sta"
+    },
+    {
+      "code": "P2.STD",
+      "kind": "task",
+      "executorKind": "agent-coder",
+      "status": "pending",
+      "attemptCount": 4,
+      "outputSummary": "ASS AC-04 [FR-04] node --test test/cart-order.test.mjs (413ms, tests=3, pass=3, fail=0, skipped=0)\\nPASS AC-05 [FR-05] node --test test/order-state.test.mjs (457ms, tests=3, pass=3, fail=0, skipped=0)"
+    },
+    {
+      "code": "P2.EXT",
+      "kind": "task",
+      "executorKind": "agent-coder",
+      "status": "pending",
+      "attemptCount": 0,
+      "outputSummary": "已根据条件分支选择跳过。"
+    },
+    {
+      "code": "P2.JOIN",
+      "kind": "join",
+      "executorKind": "control",
+      "status": "pending",
+      "attemptCount": 4,
+      "outputSummary": "P2.JOIN 控制同步完成。"
+    },
+    {
+      "code": "P2.CKPT",
+      "kind": "checkpoint",
+      "executorKind": "control",
+      "status": "pending",
+      "attemptCount": 4,
+      "outputSummary": "已创建 Git 检查点 orchestrator/run-1a9e8c24/p2.ckpt-ba6d0265 (ba6d0265)"
+    },
+    {
+      "code": "P3.GATE",
+      "kind": "gate_shell",
+      "executorKind": "tool",
+      "status": "pending",
+      "attemptCount": 4,
+      "outputSummary": "交付物检查失败：1 项交付包/说明缺失；2 项验收测试不完整；2 项独立浏览器检查失败；1 项节点验收证据缺失；独立浏览器验收失败"
+    },
+    {
+      "code": "P3.SC",
+      "kind": "selfcheck",
+      "executorKind": "tool",
+      "status": "pending",
+      "attemptCount": 0,
+      "outputSummary": ""
+    },
+    {
+      "code": "P3.CKPT",
+      "kind": "checkpoint",
+      "executorKind": "control",
+      "status": "pending",
+      "attemptCount": 0,
+      "outputSummary": ""
+    },
+    {
+      "code": "P3.RST",
+      "kind": "restore",
+      "executorKind": "control",
+      "status": "pending",
+      "attemptCount": 4,
+      "outputSummary": "整包回退 36 个节点（整包需 36 个，节省 19 个），使用恢复引用 refs/orchestrator-backup/run-1a9e8c24/1798416105889"
+    },
+    {
+      "code": "DONE",
+      "kind": "done",
+      "executorKind": "control",
+      "status": "pending",
+      "attemptCount": 0,
+      "outputSummary": ""
+    }
+  ],
+  "attempts": [
+    {
+      "node": "P2.T14",
+      "n": 5,
+      "executor": "agent-coder",
+      "status": "failed",
+      "exit": 1,
+      "durSec": 26,
+      "err": "编码任务已因暂停或取消中止。",
+      "startedAt": "2026-12-28T00:08:10.565Z",
+      "finishedAt": "2026-12-28T00:08:36.513Z"
+    },
+    {
+      "node": "P2.T11",
+      "n": 5,
+      "executor": "agent-coder",
+      "status": "failed",
+      "exit": 1,
+      "durSec": 26,
+      "err": "编码任务已因暂停或取消中止。 智能体输出摘要： decipher.setAAD(AAD);\\n64: decipher.setAuthTag(tag);\\n65: return Buffer.concat([decipher.update(ciphertext), decipher.final()]).toString",
+      "startedAt": "2026-12-28T00:08:10.560Z",
+      "finishedAt": "2026-12-28T00:08:36.798Z"
+    },
+    {
+      "node": "P2.T10",
+      "n": 5,
+      "executor": "agent-coder",
+      "status": "failed",
+      "exit": 1,
+      "durSec": 26,
+      "err": "编码任务已因暂停或取消中止。 智能体输出摘要： \"executed\":false},\"rawInput\":\"{\\\"path\\\": \\\"src/data/connection.mjs\\\"}\"},\"time\":{\"start\":1798416509174,\"end\":1798416509510}}}} {\"type\":\"t",
+      "startedAt": "2026-12-28T00:08:10.556Z",
+      "finishedAt": "2026-12-28T00:08:36.785Z"
+    },
+    {
+      "node": "P2.T1",
+      "n": 5,
+      "executor": "agent-coder",
+      "status": "failed",
+      "exit": 1,
+      "durSec": 26,
+      "err": "编码任务已因暂停或取消中止。 智能体输出摘要： ME.md`、`test/health-restart.test.mjs`、`test/persistence.test.mjs` | AC-12、AC-13 |\\r\\n| **P2.T10** 身份、会话与访问控制 | 校园统一身份认证沙箱登录/唯一绑定、会话签�?校验",
+      "startedAt": "2026-12-28T00:08:10.550Z",
+      "finishedAt": "2026-12-28T00:08:36.764Z"
+    },
+    {
+      "node": "P2.W2.LEAD",
+      "n": 5,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 185,
+      "err": "",
+      "startedAt": "2026-12-28T00:05:05.728Z",
+      "finishedAt": "2026-12-28T00:08:10.545Z"
+    },
+    {
+      "node": "P2.T13",
+      "n": 5,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 62,
+      "err": "",
+      "startedAt": "2026-12-28T00:04:03.323Z",
+      "finishedAt": "2026-12-28T00:05:05.720Z"
+    },
+    {
+      "node": "P2.W1.LEAD",
+      "n": 5,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 137,
+      "err": "",
+      "startedAt": "2026-12-28T00:01:46.334Z",
+      "finishedAt": "2026-12-28T00:04:03.318Z"
+    },
+    {
+      "node": "P3.GATE",
+      "n": 4,
+      "executor": "tool",
+      "status": "failed",
+      "exit": 1,
+      "durSec": 21,
+      "err": "交付物检查失败：1 项交付包/说明缺失；2 项验收测试不完整；2 项独立浏览器检查失败；1 项节点验收证据缺失；独立浏览器验收失败",
+      "startedAt": "2026-12-28T00:01:24.745Z",
+      "finishedAt": "2026-12-28T00:01:45.885Z"
+    },
+    {
+      "node": "P2.STD",
+      "n": 4,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 219,
+      "err": "",
+      "startedAt": "2026-12-27T23:57:45.887Z",
+      "finishedAt": "2026-12-28T00:01:24.390Z"
+    },
+    {
+      "node": "P2.EXT",
+      "n": 0,
+      "executor": "agent-coder",
+      "status": "skipped",
+      "exit": 0,
+      "durSec": 0,
+      "err": "",
+      "startedAt": "2026-12-27T23:57:45.886Z",
+      "finishedAt": "2026-12-27T23:57:45.886Z"
+    },
+    {
+      "node": "P2.T15",
+      "n": 4,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 92,
+      "err": "",
+      "startedAt": "2026-12-27T23:56:14.148Z",
+      "finishedAt": "2026-12-27T23:57:45.873Z"
+    },
+    {
+      "node": "P2.W6.LEAD",
+      "n": 4,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 70,
+      "err": "",
+      "startedAt": "2026-12-27T23:55:03.896Z",
+      "finishedAt": "2026-12-27T23:56:14.144Z"
+    },
+    {
+      "node": "P2.T6",
+      "n": 4,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 64,
+      "err": "",
+      "startedAt": "2026-12-27T23:54:00.012Z",
+      "finishedAt": "2026-12-27T23:55:03.888Z"
+    },
+    {
+      "node": "P2.W5.LEAD",
+      "n": 4,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 79,
+      "err": "",
+      "startedAt": "2026-12-27T23:52:41.294Z",
+      "finishedAt": "2026-12-27T23:54:00.008Z"
+    },
+    {
+      "node": "P2.T12",
+      "n": 4,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 151,
+      "err": "",
+      "startedAt": "2026-12-27T23:50:10.579Z",
+      "finishedAt": "2026-12-27T23:52:41.286Z"
+    },
+    {
+      "node": "P2.T8",
+      "n": 4,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 62,
+      "err": "",
+      "startedAt": "2026-12-27T23:50:10.574Z",
+      "finishedAt": "2026-12-27T23:51:12.906Z"
+    },
+    {
+      "node": "P2.W4.LEAD",
+      "n": 4,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 37,
+      "err": "",
+      "startedAt": "2026-12-27T23:49:33.205Z",
+      "finishedAt": "2026-12-27T23:50:10.570Z"
+    },
+    {
+      "node": "P2.T9",
+      "n": 4,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 163,
+      "err": "",
+      "startedAt": "2026-12-27T23:46:50.063Z",
+      "finishedAt": "2026-12-27T23:49:33.197Z"
+    },
+    {
+      "node": "P2.T7",
+      "n": 4,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 129,
+      "err": "",
+      "startedAt": "2026-12-27T23:46:50.059Z",
+      "finishedAt": "2026-12-27T23:48:58.762Z"
+    },
+    {
+      "node": "P2.T5",
+      "n": 4,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 100,
+      "err": "",
+      "startedAt": "2026-12-27T23:46:50.054Z",
+      "finishedAt": "2026-12-27T23:48:29.996Z"
+    },
+    {
+      "node": "P2.T4",
+      "n": 4,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 37,
+      "err": "",
+      "startedAt": "2026-12-27T23:46:50.050Z",
+      "finishedAt": "2026-12-27T23:47:27.192Z"
+    },
+    {
+      "node": "P2.T3",
+      "n": 4,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 78,
+      "err": "",
+      "startedAt": "2026-12-27T23:46:50.046Z",
+      "finishedAt": "2026-12-27T23:48:08.416Z"
+    },
+    {
+      "node": "P2.T2",
+      "n": 4,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 43,
+      "err": "",
+      "startedAt": "2026-12-27T23:46:50.041Z",
+      "finishedAt": "2026-12-27T23:47:33.125Z"
+    },
+    {
+      "node": "P2.W3.LEAD",
+      "n": 5,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 37,
+      "err": "",
+      "startedAt": "2026-12-27T23:46:12.656Z",
+      "finishedAt": "2026-12-27T23:46:50.036Z"
+    },
+    {
+      "node": "P2.T14",
+      "n": 4,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 89,
+      "err": "",
+      "startedAt": "2026-12-27T23:42:04.199Z",
+      "finishedAt": "2026-12-27T23:43:33.123Z"
+    },
+    {
+      "node": "P2.T11",
+      "n": 4,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 248,
+      "err": "",
+      "startedAt": "2026-12-27T23:42:04.194Z",
+      "finishedAt": "2026-12-27T23:46:12.648Z"
+    },
+    {
+      "node": "P2.T10",
+      "n": 4,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 25,
+      "err": "",
+      "startedAt": "2026-12-27T23:42:04.190Z",
+      "finishedAt": "2026-12-27T23:42:29.033Z"
+    },
+    {
+      "node": "P2.T1",
+      "n": 4,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 47,
+      "err": "",
+      "startedAt": "2026-12-27T23:42:04.186Z",
+      "finishedAt": "2026-12-27T23:42:51.119Z"
+    },
+    {
+      "node": "P2.W2.LEAD",
+      "n": 4,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 65,
+      "err": "",
+      "startedAt": "2026-12-27T23:40:58.924Z",
+      "finishedAt": "2026-12-27T23:42:04.181Z"
+    },
+    {
+      "node": "P2.T13",
+      "n": 4,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 49,
+      "err": "",
+      "startedAt": "2026-12-27T23:40:10.080Z",
+      "finishedAt": "2026-12-27T23:40:58.916Z"
+    },
+    {
+      "node": "P2.W1.LEAD",
+      "n": 4,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 114,
+      "err": "",
+      "startedAt": "2026-12-27T23:38:16.537Z",
+      "finishedAt": "2026-12-27T23:40:10.075Z"
+    },
+    {
+      "node": "P3.GATE",
+      "n": 3,
+      "executor": "tool",
+      "status": "failed",
+      "exit": 1,
+      "durSec": 21,
+      "err": "交付物检查失败：1 项交付包/说明缺失；2 项验收测试不完整；2 项独立浏览器检查失败；1 项节点验收证据缺失；独立浏览器验收失败",
+      "startedAt": "2026-12-27T23:37:54.642Z",
+      "finishedAt": "2026-12-27T23:38:16.062Z"
+    },
+    {
+      "node": "P2.STD",
+      "n": 3,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 133,
+      "err": "",
+      "startedAt": "2026-12-27T23:35:41.354Z",
+      "finishedAt": "2026-12-27T23:37:54.309Z"
+    },
+    {
+      "node": "P2.EXT",
+      "n": 0,
+      "executor": "agent-coder",
+      "status": "skipped",
+      "exit": 0,
+      "durSec": 0,
+      "err": "",
+      "startedAt": "2026-12-27T23:35:41.352Z",
+      "finishedAt": "2026-12-27T23:35:41.352Z"
+    },
+    {
+      "node": "P2.T15",
+      "n": 3,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 64,
+      "err": "",
+      "startedAt": "2026-12-27T23:34:36.884Z",
+      "finishedAt": "2026-12-27T23:35:41.340Z"
+    },
+    {
+      "node": "P2.W6.LEAD",
+      "n": 3,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 210,
+      "err": "",
+      "startedAt": "2026-12-27T23:31:06.588Z",
+      "finishedAt": "2026-12-27T23:34:36.879Z"
+    },
+    {
+      "node": "P2.T6",
+      "n": 3,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 51,
+      "err": "",
+      "startedAt": "2026-12-27T23:30:15.613Z",
+      "finishedAt": "2026-12-27T23:31:06.580Z"
+    },
+    {
+      "node": "P2.W5.LEAD",
+      "n": 3,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 35,
+      "err": "",
+      "startedAt": "2026-12-27T23:29:40.581Z",
+      "finishedAt": "2026-12-27T23:30:15.607Z"
+    },
+    {
+      "node": "P2.T12",
+      "n": 3,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 58,
+      "err": "",
+      "startedAt": "2026-12-27T23:28:42.400Z",
+      "finishedAt": "2026-12-27T23:29:40.573Z"
+    },
+    {
+      "node": "P2.T8",
+      "n": 3,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 58,
+      "err": "",
+      "startedAt": "2026-12-27T23:28:42.395Z",
+      "finishedAt": "2026-12-27T23:29:40.253Z"
+    },
+    {
+      "node": "P2.W4.LEAD",
+      "n": 3,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 62,
+      "err": "",
+      "startedAt": "2026-12-27T23:27:40.585Z",
+      "finishedAt": "2026-12-27T23:28:42.390Z"
+    },
+    {
+      "node": "P2.T9",
+      "n": 3,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 140,
+      "err": "",
+      "startedAt": "2026-12-27T23:24:39.340Z",
+      "finishedAt": "2026-12-27T23:26:59.369Z"
+    },
+    {
+      "node": "P2.T7",
+      "n": 3,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 181,
+      "err": "",
+      "startedAt": "2026-12-27T23:24:39.336Z",
+      "finishedAt": "2026-12-27T23:27:40.577Z"
+    },
+    {
+      "node": "P2.T5",
+      "n": 3,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 93,
+      "err": "",
+      "startedAt": "2026-12-27T23:24:39.332Z",
+      "finishedAt": "2026-12-27T23:26:11.896Z"
+    },
+    {
+      "node": "P2.T4",
+      "n": 3,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 84,
+      "err": "",
+      "startedAt": "2026-12-27T23:24:39.328Z",
+      "finishedAt": "2026-12-27T23:26:02.879Z"
+    },
+    {
+      "node": "P2.T3",
+      "n": 3,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 26,
+      "err": "",
+      "startedAt": "2026-12-27T23:24:39.324Z",
+      "finishedAt": "2026-12-27T23:25:05.481Z"
+    },
+    {
+      "node": "P2.T2",
+      "n": 3,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 46,
+      "err": "",
+      "startedAt": "2026-12-27T23:24:39.319Z",
+      "finishedAt": "2026-12-27T23:25:24.875Z"
+    },
+    {
+      "node": "P2.W3.LEAD",
+      "n": 4,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 46,
+      "err": "",
+      "startedAt": "2026-12-27T23:23:53.136Z",
+      "finishedAt": "2026-12-27T23:24:39.314Z"
+    },
+    {
+      "node": "P2.T14",
+      "n": 3,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 110,
+      "err": "",
+      "startedAt": "2026-12-27T23:22:03.105Z",
+      "finishedAt": "2026-12-27T23:23:53.128Z"
+    },
+    {
+      "node": "P2.T11",
+      "n": 3,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 48,
+      "err": "",
+      "startedAt": "2026-12-27T23:22:03.102Z",
+      "finishedAt": "2026-12-27T23:22:51.268Z"
+    },
+    {
+      "node": "P2.T10",
+      "n": 3,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 109,
+      "err": "",
+      "startedAt": "2026-12-27T23:22:03.098Z",
+      "finishedAt": "2026-12-27T23:23:51.794Z"
+    },
+    {
+      "node": "P2.T1",
+      "n": 3,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 36,
+      "err": "",
+      "startedAt": "2026-12-27T23:22:03.093Z",
+      "finishedAt": "2026-12-27T23:22:38.974Z"
+    },
+    {
+      "node": "P2.W2.LEAD",
+      "n": 3,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 42,
+      "err": "",
+      "startedAt": "2026-12-27T23:21:21.524Z",
+      "finishedAt": "2026-12-27T23:22:03.088Z"
+    },
+    {
+      "node": "P2.T13",
+      "n": 3,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 226,
+      "err": "",
+      "startedAt": "2026-12-27T23:17:35.812Z",
+      "finishedAt": "2026-12-27T23:21:21.515Z"
+    },
+    {
+      "node": "P2.W1.LEAD",
+      "n": 3,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 372,
+      "err": "",
+      "startedAt": "2026-12-27T23:11:23.488Z",
+      "finishedAt": "2026-12-27T23:17:35.807Z"
+    },
+    {
+      "node": "P3.GATE",
+      "n": 2,
+      "executor": "tool",
+      "status": "failed",
+      "exit": 1,
+      "durSec": 21,
+      "err": "交付物检查失败：1 项交付包/说明缺失；2 项验收测试不完整；2 项独立浏览器检查失败；1 项节点验收证据缺失；独立浏览器验收失败",
+      "startedAt": "2026-12-27T23:11:01.707Z",
+      "finishedAt": "2026-12-27T23:11:23.062Z"
+    },
+    {
+      "node": "P2.STD",
+      "n": 2,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 61,
+      "err": "",
+      "startedAt": "2026-12-27T23:09:59.979Z",
+      "finishedAt": "2026-12-27T23:11:01.369Z"
+    },
+    {
+      "node": "P2.EXT",
+      "n": 0,
+      "executor": "agent-coder",
+      "status": "skipped",
+      "exit": 0,
+      "durSec": 0,
+      "err": "",
+      "startedAt": "2026-12-27T23:09:59.978Z",
+      "finishedAt": "2026-12-27T23:09:59.978Z"
+    },
+    {
+      "node": "P2.T15",
+      "n": 2,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 66,
+      "err": "",
+      "startedAt": "2026-12-27T23:08:54.087Z",
+      "finishedAt": "2026-12-27T23:09:59.966Z"
+    },
+    {
+      "node": "P2.W6.LEAD",
+      "n": 2,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 62,
+      "err": "",
+      "startedAt": "2026-12-27T23:07:52.288Z",
+      "finishedAt": "2026-12-27T23:08:54.083Z"
+    },
+    {
+      "node": "P2.T6",
+      "n": 2,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 38,
+      "err": "",
+      "startedAt": "2026-12-27T23:07:14.532Z",
+      "finishedAt": "2026-12-27T23:07:52.279Z"
+    },
+    {
+      "node": "P2.W5.LEAD",
+      "n": 2,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 90,
+      "err": "",
+      "startedAt": "2026-12-27T23:05:44.879Z",
+      "finishedAt": "2026-12-27T23:07:14.527Z"
+    },
+    {
+      "node": "P2.T12",
+      "n": 2,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 82,
+      "err": "",
+      "startedAt": "2026-12-27T23:04:23.286Z",
+      "finishedAt": "2026-12-27T23:05:44.868Z"
+    },
+    {
+      "node": "P2.T8",
+      "n": 2,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 58,
+      "err": "",
+      "startedAt": "2026-12-27T23:04:23.282Z",
+      "finishedAt": "2026-12-27T23:05:20.849Z"
+    },
+    {
+      "node": "P2.W4.LEAD",
+      "n": 2,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 38,
+      "err": "",
+      "startedAt": "2026-12-27T23:03:44.792Z",
+      "finishedAt": "2026-12-27T23:04:23.276Z"
+    },
+    {
+      "node": "P2.T9",
+      "n": 2,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 111,
+      "err": "",
+      "startedAt": "2026-12-27T23:00:02.833Z",
+      "finishedAt": "2026-12-27T23:01:54.213Z"
+    },
+    {
+      "node": "P2.T7",
+      "n": 2,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 222,
+      "err": "",
+      "startedAt": "2026-12-27T23:00:02.829Z",
+      "finishedAt": "2026-12-27T23:03:44.783Z"
+    },
+    {
+      "node": "P2.T5",
+      "n": 2,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 68,
+      "err": "",
+      "startedAt": "2026-12-27T23:00:02.826Z",
+      "finishedAt": "2026-12-27T23:01:11.015Z"
+    },
+    {
+      "node": "P2.T4",
+      "n": 2,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 45,
+      "err": "",
+      "startedAt": "2026-12-27T23:00:02.822Z",
+      "finishedAt": "2026-12-27T23:00:47.473Z"
+    },
+    {
+      "node": "P2.T3",
+      "n": 2,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 77,
+      "err": "",
+      "startedAt": "2026-12-27T23:00:02.819Z",
+      "finishedAt": "2026-12-27T23:01:19.847Z"
+    },
+    {
+      "node": "P2.T2",
+      "n": 2,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 94,
+      "err": "",
+      "startedAt": "2026-12-27T23:00:02.814Z",
+      "finishedAt": "2026-12-27T23:01:36.929Z"
+    },
+    {
+      "node": "P2.W3.LEAD",
+      "n": 3,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 71,
+      "err": "",
+      "startedAt": "2026-12-27T22:58:52.240Z",
+      "finishedAt": "2026-12-27T23:00:02.809Z"
+    },
+    {
+      "node": "P2.T14",
+      "n": 2,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 121,
+      "err": "",
+      "startedAt": "2026-12-27T22:56:48.331Z",
+      "finishedAt": "2026-12-27T22:58:49.111Z"
+    },
+    {
+      "node": "P2.T11",
+      "n": 2,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 124,
+      "err": "",
+      "startedAt": "2026-12-27T22:56:48.328Z",
+      "finishedAt": "2026-12-27T22:58:52.231Z"
+    },
+    {
+      "node": "P2.T10",
+      "n": 2,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 44,
+      "err": "",
+      "startedAt": "2026-12-27T22:56:48.324Z",
+      "finishedAt": "2026-12-27T22:57:32.307Z"
+    },
+    {
+      "node": "P2.T1",
+      "n": 2,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 83,
+      "err": "",
+      "startedAt": "2026-12-27T22:56:48.321Z",
+      "finishedAt": "2026-12-27T22:58:11.637Z"
+    },
+    {
+      "node": "P2.W2.LEAD",
+      "n": 2,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 119,
+      "err": "",
+      "startedAt": "2026-12-27T22:54:49.630Z",
+      "finishedAt": "2026-12-27T22:56:48.316Z"
+    },
+    {
+      "node": "P2.T13",
+      "n": 2,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 86,
+      "err": "",
+      "startedAt": "2026-12-27T22:53:24.092Z",
+      "finishedAt": "2026-12-27T22:54:49.622Z"
+    },
+    {
+      "node": "P2.W1.LEAD",
+      "n": 2,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 137,
+      "err": "",
+      "startedAt": "2026-12-27T22:51:06.593Z",
+      "finishedAt": "2026-12-27T22:53:24.086Z"
+    },
+    {
+      "node": "P3.GATE",
+      "n": 1,
+      "executor": "tool",
+      "status": "failed",
+      "exit": 1,
+      "durSec": 21,
+      "err": "交付物检查失败：1 个实施切片只交付了说明性文件（P2.T10）；1 项交付包/说明缺失；2 项验收测试不完整；2 项独立浏览器检查失败；2 项节点验收证据缺失；独立浏览器验收失败",
+      "startedAt": "2026-12-27T22:50:44.789Z",
+      "finishedAt": "2026-12-27T22:51:06.155Z"
+    },
+    {
+      "node": "P2.STD",
+      "n": 1,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 125,
+      "err": "",
+      "startedAt": "2026-12-27T22:48:39.276Z",
+      "finishedAt": "2026-12-27T22:50:44.210Z"
+    },
+    {
+      "node": "P2.EXT",
+      "n": 0,
+      "executor": "agent-coder",
+      "status": "skipped",
+      "exit": 0,
+      "durSec": 0,
+      "err": "",
+      "startedAt": "2026-12-27T22:48:39.275Z",
+      "finishedAt": "2026-12-27T22:48:39.275Z"
+    },
+    {
+      "node": "P2.T15",
+      "n": 1,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 115,
+      "err": "",
+      "startedAt": "2026-12-27T22:46:44.123Z",
+      "finishedAt": "2026-12-27T22:48:39.262Z"
+    },
+    {
+      "node": "P2.W6.LEAD",
+      "n": 1,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 230,
+      "err": "",
+      "startedAt": "2026-12-27T22:42:54.518Z",
+      "finishedAt": "2026-12-27T22:46:44.118Z"
+    },
+    {
+      "node": "P2.T6",
+      "n": 1,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 144,
+      "err": "",
+      "startedAt": "2026-12-27T22:40:30.054Z",
+      "finishedAt": "2026-12-27T22:42:54.510Z"
+    },
+    {
+      "node": "P2.W5.LEAD",
+      "n": 1,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 420,
+      "err": "",
+      "startedAt": "2026-12-27T22:33:30.163Z",
+      "finishedAt": "2026-12-27T22:40:30.050Z"
+    },
+    {
+      "node": "P2.T12",
+      "n": 1,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 32,
+      "err": "",
+      "startedAt": "2026-12-27T22:31:26.777Z",
+      "finishedAt": "2026-12-27T22:31:58.845Z"
+    },
+    {
+      "node": "P2.T8",
+      "n": 1,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 123,
+      "err": "",
+      "startedAt": "2026-12-27T22:31:26.770Z",
+      "finishedAt": "2026-12-27T22:33:30.155Z"
+    },
+    {
+      "node": "P2.W4.LEAD",
+      "n": 1,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 149,
+      "err": "",
+      "startedAt": "2026-12-27T22:28:58.159Z",
+      "finishedAt": "2026-12-27T22:31:26.766Z"
+    },
+    {
+      "node": "P2.T9",
+      "n": 1,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 244,
+      "err": "",
+      "startedAt": "2026-12-27T22:24:51.258Z",
+      "finishedAt": "2026-12-27T22:28:55.194Z"
+    },
+    {
+      "node": "P2.T7",
+      "n": 1,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 247,
+      "err": "",
+      "startedAt": "2026-12-27T22:24:51.255Z",
+      "finishedAt": "2026-12-27T22:28:58.152Z"
+    },
+    {
+      "node": "P2.T5",
+      "n": 1,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 219,
+      "err": "",
+      "startedAt": "2026-12-27T22:24:51.252Z",
+      "finishedAt": "2026-12-27T22:28:30.130Z"
+    },
+    {
+      "node": "P2.T4",
+      "n": 1,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 52,
+      "err": "",
+      "startedAt": "2026-12-27T22:24:51.250Z",
+      "finishedAt": "2026-12-27T22:25:43.712Z"
+    },
+    {
+      "node": "P2.T3",
+      "n": 1,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 153,
+      "err": "",
+      "startedAt": "2026-12-27T22:24:51.247Z",
+      "finishedAt": "2026-12-27T22:27:23.932Z"
+    },
+    {
+      "node": "P2.T2",
+      "n": 1,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 124,
+      "err": "",
+      "startedAt": "2026-12-27T22:24:51.244Z",
+      "finishedAt": "2026-12-27T22:26:55.644Z"
+    },
+    {
+      "node": "P2.W3.LEAD",
+      "n": 2,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 422,
+      "err": "",
+      "startedAt": "2026-12-27T22:17:49.443Z",
+      "finishedAt": "2026-12-27T22:24:51.240Z"
+    },
+    {
+      "node": "P2.W3.LEAD",
+      "n": 1,
+      "executor": "agent-coder",
+      "status": "failed",
+      "exit": 1,
+      "durSec": 900,
+      "err": "编码任务超过 900000 毫秒，已终止。 智能体输出摘要： t\",\"timestamp\":1798409866477,\"sessionID\":\"ses_d4678e37dffeo8w7PIo46a2FYN\",\"part\":{\"id\":\"prt_2b994cced001Tp5yJ8mK44kuNS\",\"sessionI",
+      "startedAt": "2026-12-27T22:02:49.198Z",
+      "finishedAt": "2026-12-27T22:17:49.442Z"
+    },
+    {
+      "node": "P2.T14",
+      "n": 1,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 522,
+      "err": "",
+      "startedAt": "2026-12-27T21:50:36.156Z",
+      "finishedAt": "2026-12-27T21:59:18.485Z"
+    },
+    {
+      "node": "P2.T11",
+      "n": 1,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 362,
+      "err": "",
+      "startedAt": "2026-12-27T21:50:36.153Z",
+      "finishedAt": "2026-12-27T21:56:38.181Z"
+    },
+    {
+      "node": "P2.T10",
+      "n": 1,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 733,
+      "err": "",
+      "startedAt": "2026-12-27T21:50:36.147Z",
+      "finishedAt": "2026-12-27T22:02:49.191Z"
+    },
+    {
+      "node": "P2.T1",
+      "n": 1,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 503,
+      "err": "",
+      "startedAt": "2026-12-27T21:50:36.144Z",
+      "finishedAt": "2026-12-27T21:58:59.640Z"
+    },
+    {
+      "node": "P2.W2.LEAD",
+      "n": 1,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 173,
+      "err": "",
+      "startedAt": "2026-12-27T21:47:43.016Z",
+      "finishedAt": "2026-12-27T21:50:36.140Z"
+    },
+    {
+      "node": "P2.T13",
+      "n": 1,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 88,
+      "err": "",
+      "startedAt": "2026-12-27T21:46:15.087Z",
+      "finishedAt": "2026-12-27T21:47:43.002Z"
+    },
+    {
+      "node": "P2.W1.LEAD",
+      "n": 1,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 91,
+      "err": "",
+      "startedAt": "2026-12-27T21:44:44.376Z",
+      "finishedAt": "2026-12-27T21:46:15.084Z"
+    },
+    {
+      "node": "P1.T1",
+      "n": 1,
+      "executor": "agent-coder",
+      "status": "succeeded",
+      "exit": 0,
+      "durSec": 473,
+      "err": "",
+      "startedAt": "2026-12-27T21:36:51.291Z",
+      "finishedAt": "2026-12-27T21:44:43.988Z"
+    }
+  ]
+}

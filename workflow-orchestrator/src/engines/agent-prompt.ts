@@ -166,6 +166,84 @@ function formatAcceptanceCriteria(
   return [...criteria, ...constraints].join('\n') || '无';
 }
 
+const RUNNABLE_SPEC_PATTERN =
+  /必须交付可运行|不得以设计文档|不得以.*deliverable\.md.*代替实现/iu;
+
+/**
+ * 宿主门禁契约（提示词版）：把 P3.GATE 会检查的验收/打包/浏览器启发式提前告诉执行者，
+ * 避免 CLI 线程（agent-coder）写出「黑盒 HTTP 测试 / 未预置空库种子商品 / package.json
+ * 缺 test 安全标志 / 只交说明文档」等被门禁打回、却在多轮返工里反复出现的产物形态。
+ * 与 native-api 的 toolGuidance 同一口径；仅在规格存在时返回。
+ */
+export function formatVerificationContract(
+  goalSpec: GoalSpec | null | undefined,
+  node: GraphNode,
+): string {
+  if (!goalSpec) {
+    return '';
+  }
+  const constraints = goalSpec.constraints ?? [];
+  const specText = [
+    ...constraints,
+    ...(goalSpec.requirements ?? []).flatMap(requirement => [
+      requirement.title,
+      requirement.description,
+    ]),
+  ].join('\n');
+  const nodeText = [
+    node.code,
+    node.title,
+    node.description,
+    node.fileScope.join(' '),
+    node.inputContract,
+    node.outputContract,
+  ].join('\n');
+  const runnable = constraints.some(constraint =>
+    RUNNABLE_SPEC_PATTERN.test(constraint),
+  );
+  const webSpec = /\bsrc\/web\/server\.mjs\b/u.test(`${specText}\n${nodeText}`);
+  const persistentSqlite = /\bnode:sqlite\b|\bDB_PATH\b/u.test(
+    `${specText}\n${nodeText}`,
+  );
+  const keywordSearch = /\bkeyword\b/u.test(`${specText}\n${nodeText}`);
+  const lines: string[] = [
+    '宿主门禁契约（必须同时遵守；P3.GATE 会用验收命令 + 交付物/打包/测试完整性/独立浏览器门禁逐条核查，违反会被打回为可派单缺陷）：',
+  ];
+  if (runnable) {
+    lines.push(
+      '- 交付形态：每个实施切片必须在 fileScope 内写入真实源码/配置/测试文件，不能只写 README/*.md 说明文件（会被判「只交付了说明性文件」）。P2.STD 的 `src/index.ts` 必须是真实可运行或可被 import 的入口（不能只写说明注释）。',
+    );
+    lines.push(
+      '- 交付包：根目录 `package.json` 的 `scripts.start` 在 Web 规格下必须是 `node src/web/server.mjs`；`scripts.test` 必须写成 `node --test --test-force-exit --test-timeout=30000`（不要给 node --test 追加目录/文件名/通配符参数）；`README.md` 写明启动命令。',
+    );
+    lines.push(
+      '- 验收测试：每条 AC 声明的 `test/*.test.mjs` 必须包含真实 `test()`/`it()` 用例，并且测试文件顶部必须直接 `import` 至少一个已存在的生产模块（例如 `import { ... } from "../src/..."`）。只在 helper 里封装启动/请求而不直接 import 生产模块，会被判「未导入任何已存在的生产模块」；依赖 `test/` 下的辅助实现或 stub/fake/mock 文件同样会被拒绝。',
+    );
+  }
+  if (webSpec) {
+    lines.push(
+      '- 浏览器 Web 契约：`src/web/server.mjs` 必须能直接用 node 运行并尊重 `PORT`/`HOST`/`DB_PATH`；提供 `/`、`/products`、`/products/:id`、`/cart`、`/orders`、`/profile` 与 `/healthz`、`/readyz`；个人中心提供学号/姓名登录表单（`name="studentId"`、`name="name"` 与登录按钮），未登录访问 `/cart`、`/orders` 时引导登录；`/products` 提供 `name="keyword"` 的可提交 GET 搜索表单并真实过滤 SQLite 结果；商品列表/详情有可用的「加入购物车」按钮，购物车有「提交订单」表单。',
+    );
+    lines.push(
+      '- 空库种子商品：独立浏览器门禁用全新临时 `DB_PATH` 启动服务、不预置任何数据；迁移/启动时遇到空库（`SELECT COUNT(*) FROM products` 为 0）必须幂等预置 3–5 件已发布（`status=\'published\'`、库存大于 0）的种子商品并写入 SQLite，保证空库下 `/products` 直接有可加购商品；不得只在内存里返回硬编码样例数组。',
+    );
+    lines.push(
+      '- 浏览器验收测试（涉及页面/AC-11 等）：用 `child_process` 启动真实 `src/web/server.mjs`（或 package.json 的 scripts.start），在测试文件或其 import 的本地 helper 中通过 `fetch`/`http.request` 发起真实 HTTP 请求并断言：五个页面可打开、登录表单含 studentId/name 输入与登录按钮、`keyword` 搜索真实过滤、未登录加购/下单引导登录、登录→加购→下单流程、重启后会话与订单仍在；不能只直接 POST /api/login 或只调用 render 函数。',
+    );
+  }
+  if (persistentSqlite) {
+    lines.push(
+      '- SQLite 持久化：使用 Node 内置 `node:sqlite`、尊重 `DB_PATH`、启动时幂等迁移；禁止把进程内 Map/数组或 sampleProducts() 等硬编码样例作为唯一业务数据源；账号、会话、订单与支付幂等状态必须跨服务重启保留。',
+    );
+  }
+  if (keywordSearch) {
+    lines.push(
+      '- 搜索：`/products` 的 `keyword` 搜索必须是真实 SQLite 查询过滤（不是忽略参数或前端假过滤）。',
+    );
+  }
+  return lines.length > 1 ? lines.join('\n') : '';
+}
+
 export function buildAgentTaskPrompt(
   input: AgentPromptBuildInput,
 ): BuiltAgentPrompt {
@@ -189,6 +267,10 @@ export function buildAgentTaskPrompt(
     `验收命令：${node.gateCommand ?? '无'} —— 该命令由编排器在你结束后于沙箱运行，你必须保证它全部通过。`,
     `上游已完成输出：${input.upstreamLines.length > 0 ? input.upstreamLines.join('\n') : '无'}`,
   ];
+  const verificationContract = formatVerificationContract(input.goalSpec, node);
+  if (verificationContract) {
+    sections.push(verificationContract);
+  }
 
   if (input.previousFailureReason?.trim()) {
     const previousAttempt = Math.max(0, (input.attemptIndex ?? 1) - 1);

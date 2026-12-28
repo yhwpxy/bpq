@@ -1,0 +1,121 @@
+{"ts":"2026-12-28T08:28:42.043Z","level":"info","event":"order.place.success","correlationId":"1yzt7VXF1jBnRHLK","orderNo":"ORD1798446522042EA54E1D144","totalCents":8000}
+✔ FR-11 审核待发布商品（通过）记录操作人与原因 (12.0144ms)
+✔ FR-11 审核退回与违规下架 (7.7337ms)
+✔ FR-11 下架记录前后状态与操作人（审计可检索） (6.9555ms)
+✔ FR-12 运营看板来自 SQLite 聚合查询 (18.5617ms)
+✔ FR-11 卖家删除商品记录操作人 (6.7827ms)
+✔ FR-01 学号注册登录并签发会话令牌 (7.6672ms)
+✔ FR-01 同一学号重复登录不重复绑定，返回同一账号 (4.8337ms)
+✔ FR-01 会话令牌可通过持久化存储校验并撤销 (7.8326ms)
+✔ FR-01 刷新令牌可签发新会话 (7.3923ms)
+✔ FR-01 非法刷新令牌被拒绝 (0.8997ms)
+✔ FR-01 会话状态跨连接持久化（重启恢复） (27.4804ms)
+{"ts":"2026-12-28T08:28:42.003Z","level":"info","event":"order.place.success","correlationId":"30J5aU0MnnwFlFxS","orderNo":"ORD1798446522002F53522D7EF","totalCents":199800}
+{"ts":"2026-12-28T08:28:42.028Z","level":"info","event":"order.place.success","correlationId":"IRspaW4WoqHXLK3O","orderNo":"ORD179844652202809E4511A00","totalCents":100900}
+✔ FR-04 加入购物车并查询 (16.0654ms)
+✔ FR-04 下单在事务内原子预占库存 (12.5336ms)
+✔ FR-04 库存不足必须明确拒绝而非静默改价 (6.4269ms)
+✔ FR-04 批量下单金额为整数分合计 (15.7834ms)
+✔ FR-02 图片压缩与解压往返一致 (22.4625ms)
+✔ FR-02 图片大小与 MIME 白名单校验 (4.711ms)
+✔ FR-02 一次最多九张图片 (27.1775ms)
+✔ FR-02 商品发布持久化到 SQLite 并包含图片关联 (32.6938ms)
+✔ FR-02 媒体存储真实落库可重启恢复 (17.1378ms)
+{"ts":"2026-12-28T08:28:42.206Z","level":"info","event":"order.place.success","correlationId":"KTxfsOtYWMchUTrg","orderNo":"ORD1798446522203B8F843F5C8","totalCents":10000}
+{"ts":"2026-12-28T08:28:42.221Z","level":"info","event":"order.place.success","correlationId":"QPPGGgdhPxVAclOW","orderNo":"ORD17984465222076473B2DD83","totalCents":10000}
+{"ts":"2026-12-28T08:28:42.229Z","level":"info","event":"order.place.success","correlationId":"FGZrG6WMRSes48A6","orderNo":"ORD17984465222084DF420AAF9","totalCents":10000}
+{"ts":"2026-12-28T08:28:42.241Z","level":"info","event":"order.place.success","correlationId":"4q4igWl85vwmfQlS","orderNo":"ORD179844652220453ED555BC7","totalCents":10000}
+{"ts":"2026-12-28T08:28:42.244Z","level":"info","event":"order.place.success","correlationId":"BMm_Z32NptKyHzTu","orderNo":"ORD1798446522213F632527299","totalCents":10000}
+✔ NFR-05 / FR-04 20 并发下单不超卖 (429.5844ms)
+✔ FR-16 /healthz 与 /readyz 返回健康状态 (444.3042ms)
+✔ FR-16 异常退出后可重启并从 DB_PATH 恢复会话与业务数据 (658.6716ms)
+✔ v2 卖家发布（含 base64 图片）→ 待审核 → 运营通过 → 买家可见并可搜索 (490.8201ms)
+✔ v2 买家下单 → 沙箱支付（幂等）→ 卖家发货 → 确认收货 → 评价 → 商品详情展示评价 (124.8634ms)
+✔ v2 站内消息按订单隔离；投诉 → 运营处理；下架后不可购买；越权 403 并记审计 (92.3436ms)
+✔ NFR-02 元字符串精确转整数分（无浮点误差） (2.0098ms)
+✔ NFR-02 拒绝浮点参与金额运算 (3.2349ms)
+✔ NFR-02 整数分加减乘与求和 (0.4135ms)
+✔ NFR-02 金额格式化仅用于展示 (0.4921ms)
+✔ NFR-02 大额整数分无精度丢失 (0.2414ms)
+{"ts":"2026-12-28T08:28:42.050Z","level":"info","event":"order.place.success","correlationId":"kS50FVNNp7Yx1CWR","orderNo":"ORD1798446522049FE15432BF5","totalCents":10000}
+{"ts":"2026-12-28T08:28:42.059Z","level":"info","event":"order.place.success","correlationId":"hxW_nI80klRyXUjb","orderNo":"ORD17984465220583B3F41E5C7","totalCents":10000}
+{"ts":"2026-12-28T08:28:42.065Z","level":"info","event":"order.place.success","correlationId":"Rk99mfLmGdVdSvFG","orderNo":"ORD1798446522064F5E6439272","totalCents":20000}
+✔ FR-05 六态定义完整 (2.0692ms)
+✔ FR-05 状态迁移表含合法有向边 (1.6382ms)
+✔ FR-05 主链路迁移：待付款 -> 已付款 -> 待交付 -> 已完成 (9.1ms)
+✔ FR-05 非法状态迁移返回错误码 (4.0337ms)
+✔ FR-05 已完成与已取消为终态，无出边 (0.7439ms)
+✔ FR-05 取消订单恢复预占库存 (30.2354ms)
+{"ts":"2026-12-28T08:28:42.088Z","level":"info","event":"order.place.success","correlationId":"uWs2Q7TeKOFdKF2Y","orderNo":"ORD17984465220861E056B0F9D","totalCents":12345}
+{"ts":"2026-12-28T08:28:42.092Z","level":"info","event":"payment.callback.start","correlationId":"QGYsbw5_ndhiAEKe","callbackToken":"cb-bn18cgi82qk","orderNo":"ORD17984465220861E056B0F9D","amountCents":12345}
+{"ts":"2026-12-28T08:28:42.094Z","level":"info","event":"payment.callback.success","correlationId":"QGYsbw5_ndhiAEKe","callbackToken":"cb-bn18cgi82qk","orderNo":"ORD17984465220861E056B0F9D","amountCents":12345}
+{"ts":"2026-12-28T08:28:42.125Z","level":"info","event":"order.place.success","correlationId":"I7FLLoBhOORG5L7B","orderNo":"ORD179844652212520A22D51A1","totalCents":12345}
+{"ts":"2026-12-28T08:28:42.128Z","level":"info","event":"payment.callback.start","correlationId":"3fnCJDdJR2BZQ209","callbackToken":"cb-ozu1beq3g6","orderNo":"ORD179844652212520A22D51A1","amountCents":12345}
+{"ts":"2026-12-28T08:28:42.128Z","level":"info","event":"payment.callback.success","correlationId":"3fnCJDdJR2BZQ209","callbackToken":"cb-ozu1beq3g6","orderNo":"ORD179844652212520A22D51A1","amountCents":12345}
+{"ts":"2026-12-28T08:28:42.130Z","level":"info","event":"payment.callback.start","correlationId":"G731N5H1x8pDBN3d","callbackToken":"cb-ozu1beq3g6","orderNo":"ORD179844652212520A22D51A1","amountCents":12345}
+{"ts":"2026-12-28T08:28:42.130Z","level":"info","event":"payment.callback.duplicate","correlationId":"G731N5H1x8pDBN3d","callbackToken":"cb-ozu1beq3g6","orderNo":"ORD179844652212520A22D51A1"}
+{"ts":"2026-12-28T08:28:42.141Z","level":"info","event":"order.place.success","correlationId":"ExH6pu9BeoKgY8Dz","orderNo":"ORD1798446522140893E32C1A5","totalCents":12345}
+{"ts":"2026-12-28T08:28:42.143Z","level":"info","event":"payment.callback.start","correlationId":"1quEGHMj8uq9uay3","callbackToken":"bad-sig","orderNo":"ORD1798446522140893E32C1A5","amountCents":12345}
+{"ts":"2026-12-28T08:28:42.143Z","level":"warn","event":"payment.callback.signature_fail","correlationId":"1quEGHMj8uq9uay3","callbackToken":"bad-sig"}
+{"ts":"2026-12-28T08:28:42.150Z","level":"info","event":"order.place.success","correlationId":"Jqm7jDImVTUDzCIS","orderNo":"ORD179844652215065C520514A","totalCents":12345}
+{"ts":"2026-12-28T08:28:42.152Z","level":"info","event":"payment.callback.start","correlationId":"TwvvNYKTUezr9ByN","callbackToken":"cb-amt","orderNo":"ORD179844652215065C520514A","amountCents":1}
+{"ts":"2026-12-28T08:28:42.166Z","level":"info","event":"order.place.success","correlationId":"B1p3T_FBdj0oA7hn","orderNo":"ORD17984465221659B5543D219","totalCents":12345}
+{"ts":"2026-12-28T08:28:42.191Z","level":"info","event":"payment.callback.start","correlationId":"az1Ium3Aln_ofrAh","callbackToken":"cb-restart","orderNo":"ORD17984465221659B5543D219","amountCents":12345}
+{"ts":"2026-12-28T08:28:42.197Z","level":"info","event":"payment.callback.success","correlationId":"az1Ium3Aln_ofrAh","callbackToken":"cb-restart","orderNo":"ORD17984465221659B5543D219","amountCents":12345}
+{"ts":"2026-12-28T08:28:42.247Z","level":"info","event":"payment.callback.start","correlationId":"LUbx6kdr_vmOuJP5","callbackToken":"cb-restart","orderNo":"ORD17984465221659B5543D219","amountCents":12345}
+{"ts":"2026-12-28T08:28:42.247Z","level":"info","event":"payment.callback.duplicate","correlationId":"LUbx6kdr_vmOuJP5","callbackToken":"cb-restart","orderNo":"ORD17984465221659B5543D219"}
+✔ FR-06 签名计算与校验（HMAC-SHA256） (2.3972ms)
+✔ FR-06 支付回调成功将订单置为已付款 (60.799ms)
+✔ FR-06 重复回调幂等去重，不重复入账 (15.9114ms)
+✔ FR-06 签名错误拒绝入账 (13.245ms)
+✔ FR-06 金额不一致拒绝入账 (7.85ms)
+✔ FR-06 幂等记录跨重启持久化 (95.0988ms)
+✔ FR-13 角色策略：学生不得访问运营路径 (1.5046ms)
+✔ FR-13 学生访问运营接口返回 403 (1.9039ms)
+✔ FR-13 越权访问记入审计日志 (1.7241ms)
+✔ FR-13 管理员可访问运营接口 (0.5867ms)
+✔ FR-13 未登录返回 401（非 403） (0.403ms)
+✔ FR-13 学生访问学生资源放行 (0.5234ms)
+{"ts":"2026-12-28T08:28:42.179Z","level":"info","event":"order.place.success","correlationId":"E843ZymzMjEqnsHX","orderNo":"ORD1798446522178507222D6F1","totalCents":3000}
+{"ts":"2026-12-28T08:28:42.192Z","level":"info","event":"payment.callback.start","correlationId":"mRikjlhtBZZgjTVx","callbackToken":"persist-cb","orderNo":"ORD1798446522178507222D6F1","amountCents":3000}
+{"ts":"2026-12-28T08:28:42.194Z","level":"info","event":"payment.callback.success","correlationId":"mRikjlhtBZZgjTVx","callbackToken":"persist-cb","orderNo":"ORD1798446522178507222D6F1","amountCents":3000}
+{"ts":"2026-12-28T08:28:42.221Z","level":"info","event":"payment.callback.start","correlationId":"UdbKTtXvmo3uVDEc","callbackToken":"persist-cb","orderNo":"ORD1798446522178507222D6F1","amountCents":3000}
+{"ts":"2026-12-28T08:28:42.222Z","level":"info","event":"payment.callback.duplicate","correlationId":"UdbKTtXvmo3uVDEc","callbackToken":"persist-cb","orderNo":"ORD1798446522178507222D6F1"}
+✔ NFR-07 启动执行幂等迁移，schema 版本正确 (76.5753ms)
+✔ NFR-07 迁移幂等：重复迁移不报错、版本不变 (4.4763ms)
+✔ NFR-07 至少存在账号/会话、商品/库存、订单/支付三类用户表 (3.8824ms)
+✔ NFR-07 / FR-01 / FR-06 重启后账号/会话/商品/订单/支付幂等保留 (78.3358ms)
+{"ts":"2026-12-28T08:28:42.232Z","level":"info","event":"order.place.success","correlationId":"EoSqOBTXIcTzCnIM","orderNo":"ORD1798446522231DA387B29A6","totalCents":5000}
+{"ts":"2026-12-28T08:28:42.259Z","level":"info","event":"order.place.success","correlationId":"WArgCmVn06I51B9B","orderNo":"ORD1798446522258AF2A0C21FA","totalCents":5000}
+{"ts":"2026-12-28T08:28:42.275Z","level":"info","event":"order.place.success","correlationId":"ZTMgzMLK0QLPpn6I","orderNo":"ORD1798446522274013130267B","totalCents":5000}
+{"ts":"2026-12-28T08:28:42.294Z","level":"info","event":"order.place.success","correlationId":"qFjwVQzAxdnJKPPD","orderNo":"ORD1798446522294A37EDAF7AD","totalCents":1000}
+{"ts":"2026-12-28T08:28:42.302Z","level":"info","event":"order.place.success","correlationId":"_MNsD56wTE5zUH9p","orderNo":"ORD17984465223015A0D0B7BE3","totalCents":5000}
+✔ FR-09 交易完成后双方互评 (93.5423ms)
+✔ FR-09 评价影响信用分 (19.333ms)
+✔ FR-09 同一订单每人只能评价一次 (17.9279ms)
+✔ FR-09 未完成订单不可评价 (8.9451ms)
+✔ FR-10 投诉工单创建与超时自动升级 (16.1789ms)
+✔ NFR-01 插入 1 万条商品后索引搜索 p95 < 300ms (378.8187ms)
+✔ FR-03 关键词筛选基于 SQLite 查询 (2.3711ms)
+✔ FR-03 分类 + 院系组合筛选 (1.3666ms)
+✔ FR-03 价格区间筛选 (0.6815ms)
+✔ FR-03 按发布时间与价格排序 (1.3775ms)
+✔ FR-03 组合筛选（关键词+分类+价格区间） (0.6166ms)
+✔ FR-03 已发布商品计数来自 SQLite 聚合 (0.3099ms)
+✔ FR-15 首页与商品列表可打开 (165.4774ms)
+✔ FR-15 商品列表页提供 name="keyword" 的可提交搜索表单 (5.179ms)
+✔ FR-15 keyword 搜索真实过滤 SQLite 结果 (5.3052ms)
+✔ FR-15 商品详情页可打开 (5.7182ms)
+✔ FR-15 未登录访问购物车/订单引导登录 (15.7221ms)
+✔ FR-15 个人中心提供学号/姓名登录表单与登录按钮 (5.1061ms)
+✔ FR-15 浏览器登录建立会话后加购成功 (32.3305ms)
+✔ FR-15 页面具备移动端 viewport 与响应式样式 (4.1044ms)
+ℹ tests 73
+ℹ suites 0
+ℹ pass 73
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1352.233
+

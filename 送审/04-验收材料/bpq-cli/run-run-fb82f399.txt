@@ -1,0 +1,18 @@
+run-fb82f399 · WF-006 · v1.0 · succeeded
+工作流 wf-e1ab319b · 版本 v1.0 (ver-ef91cc9c) · 权限 supervised · 返工 0/1 · 最大进度节点 6
+节点: 完成 6 · 失败 0 · 跳过 0 · 进行中 0 · 待执行 0
+花费: $0.0000 / 预算 $2.50 · tokens in 0 / cached 0 / out 0
+时间: 2026-12-27 20:48:48Z → 2026-12-27 20:50:35Z（1m48s）
+工作树: D:\test\orchestrator-handoff-20261227\orchestrator\workflow-orchestrator\.orchestrator\worktrees\ws-ddc5f8e6-run-fb82f399 · 基线 213b938657 · 分支 orchestrator/run-fb82f399
+执行尝试: 4 次（成功 4 · 失败/其他 0）· 平均 31s
+节点:
+  code      kind        executor     status     att  outputSummary
+  --------  ----------  -----------  ---------  ---  ----------------------------------------------------------------
+  START     start       control      succeeded    1  START 控制同步完成。
+  P2.T1     task        agent-coder  succeeded    1  >\r\n <h3>${escapeHtml(s.title)}</h3>\r\n <div class=\"price\">…
+  DONE      done        control      succeeded    1  所有上游门禁和检查点均已认证，运行完成。
+  CLI.B     task        agent-coder  succeeded    1  ws = db.prepare(\n `SELECT id, title, price_cents\n FROM produc…
+  CLI.C     task        agent-coder  succeeded    1  FR-15 商品列表页提供 name=\"keyword\" 的可提交搜索表单 (2.4696m…
+  CLI.GATE  gate_shell  tool         succeeded    1  门禁通过（node --test --test-force-exit --test-timeout=30000 te…
+人工门禁 / 干预:
+  int-3dc269e5  human_gate  resolved  编码智能体预算预检 → 批准多波次原生 CLI Agent 线程执行（OpenCode CLI…

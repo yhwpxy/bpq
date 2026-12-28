@@ -109,7 +109,7 @@ function run(): void {
     );
     assert.equal(
       store.listCapabilities().find(c => c.id === 'native-api')?.defaultModel,
-      'deepseek-flash',
+      'deepseek-v4.1-flash',
     );
 
     // 2. Dual-mode edit + ChangeImpactReport + Fail-closed capability blocking

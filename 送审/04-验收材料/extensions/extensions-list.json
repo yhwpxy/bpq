@@ -1,0 +1,1737 @@
+{
+  "pluginsDir": "D:\\test\\orchestrator-handoff-20261227\\orchestrator\\plugins",
+  "extensions": [
+    {
+      "id": "test-presence-guard",
+      "name": "测试资产存在性",
+      "version": "1.0.0",
+      "category": "verification",
+      "description": "项目含代码文件但没有任何测试文件（*.test.* / tests/ / verify/）时给出阻断信号。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "测试",
+        "门禁"
+      ],
+      "rules": [
+        "tests-present"
+      ],
+      "enabled": true,
+      "path": "plugins/test-presence-guard",
+      "updatedAt": null
+    },
+    {
+      "id": "debugger-guard",
+      "name": "调试断点拦截",
+      "version": "1.0.0",
+      "category": "verification",
+      "description": "检查业务代码中遗留的 debugger 语句，避免交付物在浏览器里意外暂停。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "缺陷",
+        "交付"
+      ],
+      "rules": [
+        "no-debugger"
+      ],
+      "enabled": true,
+      "path": "plugins/debugger-guard",
+      "updatedAt": null
+    },
+    {
+      "id": "no-eval-guard",
+      "name": "动态代码执行检查",
+      "version": "1.0.0",
+      "category": "verification",
+      "description": "扫描源码中的 eval( 与 new Function( 调用，提示改用安全解析或显式函数。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "安全",
+        "注入"
+      ],
+      "rules": [
+        "no-eval"
+      ],
+      "enabled": true,
+      "path": "plugins/no-eval-guard",
+      "updatedAt": null
+    },
+    {
+      "id": "empty-catch-guard",
+      "name": "空异常吞咽检查",
+      "version": "1.0.0",
+      "category": "verification",
+      "description": "定位空的 catch 块（catch {} / catch (e) {}），这类写法会静默吞掉真实错误。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "缺陷",
+        "错误处理"
+      ],
+      "rules": [
+        "no-empty-catch"
+      ],
+      "enabled": true,
+      "path": "plugins/empty-catch-guard",
+      "updatedAt": null
+    },
+    {
+      "id": "type-suppression-guard",
+      "name": "类型抑制注释检查",
+      "version": "1.0.0",
+      "category": "verification",
+      "description": "扫描 TypeScript 源码中的 @ts-ignore / @ts-nocheck / @ts-expect-error，避免用注释掩盖类型错误。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "类型",
+        "代码质量"
+      ],
+      "rules": [
+        "no-type-suppression"
+      ],
+      "enabled": true,
+      "path": "plugins/type-suppression-guard",
+      "updatedAt": null
+    },
+    {
+      "id": "secret-scan",
+      "name": "密钥与凭据扫描",
+      "version": "1.0.0",
+      "category": "verification",
+      "description": "扫描交付目录中疑似泄露的私钥、云访问密钥、API Key、GitHub Token 与硬编码口令，命中即阻断。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "安全",
+        "密钥",
+        "阻断"
+      ],
+      "rules": [
+        "secret.private-key",
+        "secret.aws-access-key",
+        "secret.api-key-sk",
+        "secret.github-token",
+        "secret.hardcoded-credential"
+      ],
+      "enabled": true,
+      "path": "plugins/secret-scan",
+      "updatedAt": null
+    },
+    {
+      "id": "secret-fallback-guard",
+      "name": "敏感配置默认值兜底检查",
+      "version": "1.0.0",
+      "category": "verification",
+      "description": "扫描 KEY / TOKEN / SECRET / PASSWORD 环境变量使用 || 或 ?? 回退到硬编码字面量的写法。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "安全",
+        "配置"
+      ],
+      "rules": [
+        "secret-fallback"
+      ],
+      "enabled": true,
+      "path": "plugins/secret-fallback-guard",
+      "updatedAt": null
+    },
+    {
+      "id": "shell-injection-guard",
+      "name": "命令注入面检查",
+      "version": "1.0.0",
+      "category": "verification",
+      "description": "扫描 exec / execSync / execFileSync 中拼接变量或模板字符串的调用。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "安全",
+        "注入"
+      ],
+      "rules": [
+        "shell-injection"
+      ],
+      "enabled": true,
+      "path": "plugins/shell-injection-guard",
+      "updatedAt": null
+    },
+    {
+      "id": "weak-hash-guard",
+      "name": "弱哈希算法检查",
+      "version": "1.0.0",
+      "category": "verification",
+      "description": "扫描 createHash/createHmac 使用 md5 或 sha1 的调用。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "安全",
+        "哈希"
+      ],
+      "rules": [
+        "weak-hash"
+      ],
+      "enabled": true,
+      "path": "plugins/weak-hash-guard",
+      "updatedAt": null
+    },
+    {
+      "id": "dependency-pin-guard",
+      "name": "依赖版本固定检查",
+      "version": "1.0.0",
+      "category": "verification",
+      "description": "扫描 package.json，依赖声明为 * / latest / 空串等未固定写法时给出告警。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "依赖",
+        "可复现"
+      ],
+      "rules": [
+        "pinned-dependencies"
+      ],
+      "enabled": true,
+      "path": "plugins/dependency-pin-guard",
+      "updatedAt": null
+    },
+    {
+      "id": "compose-privileged",
+      "name": "Compose 特权模式检查",
+      "version": "1.0.0",
+      "category": "verification",
+      "description": "检查 docker-compose 中的 privileged: true。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "docker",
+        "安全"
+      ],
+      "rules": [
+        "compose-privileged"
+      ],
+      "enabled": true,
+      "path": "plugins/compose-privileged",
+      "updatedAt": null
+    },
+    {
+      "id": "go-panic",
+      "name": "Go panic 使用检查",
+      "version": "1.0.0",
+      "category": "verification",
+      "description": "扫描业务代码中的 panic( 调用。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "go",
+        "健壮性"
+      ],
+      "rules": [
+        "go-panic"
+      ],
+      "enabled": true,
+      "path": "plugins/go-panic",
+      "updatedAt": null
+    },
+    {
+      "id": "go-sql-concat",
+      "name": "Go SQL 拼接注入面",
+      "version": "1.0.0",
+      "category": "verification",
+      "description": "检查 Query/Exec 调用中拼接变量或模板字符串的 SQL。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "go",
+        "安全",
+        "sql"
+      ],
+      "rules": [
+        "go-sql-concat"
+      ],
+      "enabled": true,
+      "path": "plugins/go-sql-concat",
+      "updatedAt": null
+    },
+    {
+      "id": "go-insecure-tls",
+      "name": "Go TLS 校验关闭检查",
+      "version": "1.0.0",
+      "category": "verification",
+      "description": "检查 tls.Config 中 InsecureSkipVerify: true。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "go",
+        "安全",
+        "tls"
+      ],
+      "rules": [
+        "go-insecure-tls"
+      ],
+      "enabled": true,
+      "path": "plugins/go-insecure-tls",
+      "updatedAt": null
+    },
+    {
+      "id": "no-innerhtml-guard",
+      "name": "innerHTML 注入面检查",
+      "version": "1.0.0",
+      "category": "verification",
+      "description": "扫描 innerHTML / outerHTML 赋值与 dangerouslySetInnerHTML，提示改用文本节点或净化。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "安全",
+        "前端"
+      ],
+      "rules": [
+        "no-innerhtml"
+      ],
+      "enabled": true,
+      "path": "plugins/no-innerhtml-guard",
+      "updatedAt": null
+    },
+    {
+      "id": "java-empty-catch",
+      "name": "Java 空 catch 块检查",
+      "version": "1.0.0",
+      "category": "verification",
+      "description": "检查 Java 中的空 catch 块。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "java",
+        "缺陷"
+      ],
+      "rules": [
+        "java-empty-catch"
+      ],
+      "enabled": true,
+      "path": "plugins/java-empty-catch",
+      "updatedAt": null
+    },
+    {
+      "id": "js-document-write",
+      "name": "JS document.write 检查",
+      "version": "1.0.0",
+      "category": "verification",
+      "description": "检查 document.write( 调用（阻塞解析且易被注入）。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "javascript",
+        "安全"
+      ],
+      "rules": [
+        "js-document-write"
+      ],
+      "enabled": true,
+      "path": "plugins/js-document-write",
+      "updatedAt": null
+    },
+    {
+      "id": "js-localstorage-secret",
+      "name": "JS localStorage 敏感值检查",
+      "version": "1.0.0",
+      "category": "verification",
+      "description": "检查把 token 写入 localStorage 的调用。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "javascript",
+        "安全"
+      ],
+      "rules": [
+        "js-localstorage-secret"
+      ],
+      "enabled": true,
+      "path": "plugins/js-localstorage-secret",
+      "updatedAt": null
+    },
+    {
+      "id": "py-eval-exec",
+      "name": "Python 动态执行检查",
+      "version": "1.0.0",
+      "category": "verification",
+      "description": "扫描 Python 源码中的 eval( / exec( 调用。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "python",
+        "安全"
+      ],
+      "rules": [
+        "py-eval-exec"
+      ],
+      "enabled": true,
+      "path": "plugins/py-eval-exec",
+      "updatedAt": null
+    },
+    {
+      "id": "py-bare-except",
+      "name": "Python 裸 except 检查",
+      "version": "1.0.0",
+      "category": "verification",
+      "description": "检查 Python 代码中的裸 except:，它会吞掉包括 KeyboardInterrupt 在内的所有异常。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "python",
+        "缺陷"
+      ],
+      "rules": [
+        "py-bare-except"
+      ],
+      "enabled": true,
+      "path": "plugins/py-bare-except",
+      "updatedAt": null
+    },
+    {
+      "id": "py-os-system",
+      "name": "Python os.system 调用检查",
+      "version": "1.0.0",
+      "category": "verification",
+      "description": "扫描 os.system( 直接执行 shell 命令。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "python",
+        "安全"
+      ],
+      "rules": [
+        "py-os-system"
+      ],
+      "enabled": true,
+      "path": "plugins/py-os-system",
+      "updatedAt": null
+    },
+    {
+      "id": "py-shell-true",
+      "name": "Python shell=True 检查",
+      "version": "1.0.0",
+      "category": "verification",
+      "description": "扫描 subprocess 调用中 shell=True 的写法。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "python",
+        "安全",
+        "注入"
+      ],
+      "rules": [
+        "py-shell-true"
+      ],
+      "enabled": true,
+      "path": "plugins/py-shell-true",
+      "updatedAt": null
+    },
+    {
+      "id": "py-sql-fstring",
+      "name": "Python SQL f-string 注入面",
+      "version": "1.0.0",
+      "category": "verification",
+      "description": "检查 execute(f\"...\") 形式的 SQL 字符串拼接。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "python",
+        "安全",
+        "sql"
+      ],
+      "rules": [
+        "py-sql-fstring"
+      ],
+      "enabled": true,
+      "path": "plugins/py-sql-fstring",
+      "updatedAt": null
+    },
+    {
+      "id": "py-verify-false",
+      "name": "Python TLS 校验关闭检查",
+      "version": "1.0.0",
+      "category": "verification",
+      "description": "扫描 requests 等调用中 verify=False 关闭证书校验的写法。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "python",
+        "安全",
+        "tls"
+      ],
+      "rules": [
+        "py-verify-false"
+      ],
+      "enabled": true,
+      "path": "plugins/py-verify-false",
+      "updatedAt": null
+    },
+    {
+      "id": "shell-rm-rf-var",
+      "name": "Shell 变量递归删除检查",
+      "version": "1.0.0",
+      "category": "verification",
+      "description": "检查 rm -rf 后直接引用变量（路径为空时风险极大）。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "shell",
+        "破坏性"
+      ],
+      "rules": [
+        "shell-rm-rf-var"
+      ],
+      "enabled": true,
+      "path": "plugins/shell-rm-rf-var",
+      "updatedAt": null
+    },
+    {
+      "id": "shell-curl-pipe-sh",
+      "name": "Shell 远程脚本直管检查",
+      "version": "1.0.0",
+      "category": "verification",
+      "description": "检查 curl/wget 管道到 sh/bash 的写法。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "shell",
+        "安全"
+      ],
+      "rules": [
+        "shell-curl-pipe-sh"
+      ],
+      "enabled": true,
+      "path": "plugins/shell-curl-pipe-sh",
+      "updatedAt": null
+    },
+    {
+      "id": "shell-eval-cmd",
+      "name": "Shell eval 使用检查",
+      "version": "1.0.0",
+      "category": "verification",
+      "description": "扫描 shell 脚本中的 eval 命令拼接。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "shell",
+        "安全"
+      ],
+      "rules": [
+        "shell-eval-cmd"
+      ],
+      "enabled": true,
+      "path": "plugins/shell-eval-cmd",
+      "updatedAt": null
+    },
+    {
+      "id": "sql-update-without-where",
+      "name": "SQL 无 WHERE 更新检查",
+      "version": "1.0.0",
+      "category": "verification",
+      "description": "检查没有 WHERE 条件的 UPDATE 语句。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "sql",
+        "破坏性"
+      ],
+      "rules": [
+        "sql-update-without-where"
+      ],
+      "enabled": true,
+      "path": "plugins/sql-update-without-where",
+      "updatedAt": null
+    },
+    {
+      "id": "sql-delete-without-where",
+      "name": "SQL 无 WHERE 删除检查",
+      "version": "1.0.0",
+      "category": "verification",
+      "description": "检查没有 WHERE 条件的 DELETE 语句。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "sql",
+        "破坏性"
+      ],
+      "rules": [
+        "sql-delete-without-where"
+      ],
+      "enabled": true,
+      "path": "plugins/sql-delete-without-where",
+      "updatedAt": null
+    },
+    {
+      "id": "sql-drop-table",
+      "name": "SQL DROP TABLE 检查",
+      "version": "1.0.0",
+      "category": "verification",
+      "description": "检查 SQL/迁移脚本中的 DROP TABLE。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "sql",
+        "破坏性"
+      ],
+      "rules": [
+        "sql-drop-table"
+      ],
+      "enabled": true,
+      "path": "plugins/sql-drop-table",
+      "updatedAt": null
+    },
+    {
+      "id": "terraform-open-cidr",
+      "name": "Terraform 全开放 CIDR 检查",
+      "version": "1.0.0",
+      "category": "verification",
+      "description": "扫描 Terraform 配置中的 0.0.0.0/0 全开放网段。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "terraform",
+        "安全"
+      ],
+      "rules": [
+        "terraform-open-cidr"
+      ],
+      "enabled": true,
+      "path": "plugins/terraform-open-cidr",
+      "updatedAt": null
+    },
+    {
+      "id": "html-button-type-guard",
+      "name": "按钮 type 属性检查",
+      "version": "1.0.0",
+      "category": "quality",
+      "description": "检查 <button> 是否声明 type，避免表单内按钮默认触发提交。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "web",
+        "html",
+        "表单"
+      ],
+      "rules": [
+        "html-button-type"
+      ],
+      "enabled": true,
+      "path": "plugins/html-button-type-guard",
+      "updatedAt": null
+    },
+    {
+      "id": "large-file-guard",
+      "name": "大文件与单文件规模检查",
+      "version": "1.0.0",
+      "category": "quality",
+      "description": "标记超过 120 KB 的文本/源码文件（排除锁文件与压缩产物），提示拆分或外置资产。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "规模",
+        "可维护性"
+      ],
+      "rules": [
+        "large-file"
+      ],
+      "enabled": true,
+      "path": "plugins/large-file-guard",
+      "updatedAt": null
+    },
+    {
+      "id": "http-url-guard",
+      "name": "明文 HTTP 地址检查",
+      "version": "1.0.0",
+      "category": "quality",
+      "description": "扫描业务代码中硬编码的非本机 http:// 地址，提醒改用 HTTPS 或配置注入。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "安全",
+        "配置"
+      ],
+      "rules": [
+        "no-insecure-http"
+      ],
+      "enabled": true,
+      "path": "plugins/http-url-guard",
+      "updatedAt": null
+    },
+    {
+      "id": "console-guard",
+      "name": "生产日志调用检查",
+      "version": "1.0.0",
+      "category": "quality",
+      "description": "检查业务源码中直接调用的 console.log / console.debug（跳过脚本、CLI 与测试）。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "日志",
+        "交付"
+      ],
+      "rules": [
+        "no-console-log"
+      ],
+      "enabled": true,
+      "path": "plugins/console-guard",
+      "updatedAt": null
+    },
+    {
+      "id": "html-img-alt-guard",
+      "name": "图片 alt 属性检查",
+      "version": "1.0.0",
+      "category": "quality",
+      "description": "检查 <img> 标签是否缺少 alt 属性。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "web",
+        "html",
+        "可访问性"
+      ],
+      "rules": [
+        "html-img-alt"
+      ],
+      "enabled": true,
+      "path": "plugins/html-img-alt-guard",
+      "updatedAt": null
+    },
+    {
+      "id": "html-viewport-guard",
+      "name": "响应式 viewport 检查",
+      "version": "1.0.0",
+      "category": "quality",
+      "description": "检查 HTML 是否声明 viewport meta，保证移动端按设备宽度渲染。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "web",
+        "html",
+        "响应式"
+      ],
+      "rules": [
+        "html-viewport"
+      ],
+      "enabled": true,
+      "path": "plugins/html-viewport-guard",
+      "updatedAt": null
+    },
+    {
+      "id": "anchor-blank-rel-guard",
+      "name": "新窗口链接安全属性",
+      "version": "1.0.0",
+      "category": "quality",
+      "description": "检查 target=\"_blank\" 的外链是否带 rel=\"noopener\"，防止反向标签劫持。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "web",
+        "html",
+        "安全"
+      ],
+      "rules": [
+        "anchor-blank-rel"
+      ],
+      "enabled": true,
+      "path": "plugins/anchor-blank-rel-guard",
+      "updatedAt": null
+    },
+    {
+      "id": "todo-guard",
+      "name": "遗留 TODO 注释统计",
+      "version": "1.0.0",
+      "category": "quality",
+      "description": "统计代码里遗留的 TODO / FIXME / HACK / XXX 注释，提醒把欠账显式化。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "技术债",
+        "注释"
+      ],
+      "rules": [
+        "no-todo"
+      ],
+      "enabled": true,
+      "path": "plugins/todo-guard",
+      "updatedAt": null
+    },
+    {
+      "id": "hardcoded-ip-guard",
+      "name": "硬编码公网 IP 检查",
+      "version": "1.0.0",
+      "category": "quality",
+      "description": "扫描源码中硬编码的公网 IPv4 地址（排除回环/内网/保留网段）。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "配置",
+        "网络"
+      ],
+      "rules": [
+        "hardcoded-ip"
+      ],
+      "enabled": true,
+      "path": "plugins/hardcoded-ip-guard",
+      "updatedAt": null
+    },
+    {
+      "id": "ci-action-tag",
+      "name": "CI Action 版本固定检查",
+      "version": "1.0.0",
+      "category": "quality",
+      "description": "检查 GitHub Actions 中 uses: owner/action@tag 未固定到 commit SHA。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "ci",
+        "供应链"
+      ],
+      "rules": [
+        "ci-action-tag"
+      ],
+      "enabled": true,
+      "path": "plugins/ci-action-tag",
+      "updatedAt": null
+    },
+    {
+      "id": "cookie-flags-guard",
+      "name": "Cookie 安全属性检查",
+      "version": "1.0.0",
+      "category": "quality",
+      "description": "扫描 Set-Cookie 响应头是否缺少 HttpOnly 或 SameSite 属性。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "web",
+        "安全",
+        "Cookie"
+      ],
+      "rules": [
+        "cookie-flags"
+      ],
+      "enabled": true,
+      "path": "plugins/cookie-flags-guard",
+      "updatedAt": null
+    },
+    {
+      "id": "cors-wildcard-guard",
+      "name": "CORS 通配来源检查",
+      "version": "1.0.0",
+      "category": "quality",
+      "description": "扫描 Access-Control-Allow-Origin 或 cors 配置被设为 * 的写法。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "web",
+        "安全",
+        "配置"
+      ],
+      "rules": [
+        "cors-wildcard"
+      ],
+      "enabled": true,
+      "path": "plugins/cors-wildcard-guard",
+      "updatedAt": null
+    },
+    {
+      "id": "css-important",
+      "name": "CSS !important 检查",
+      "version": "1.0.0",
+      "category": "quality",
+      "description": "扫描样式表中的 !important 覆盖。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "css",
+        "可维护性"
+      ],
+      "rules": [
+        "css-important"
+      ],
+      "enabled": true,
+      "path": "plugins/css-important",
+      "updatedAt": null
+    },
+    {
+      "id": "css-outline-none",
+      "name": "CSS 移除焦点轮廓检查",
+      "version": "1.0.0",
+      "category": "quality",
+      "description": "检查 CSS 中的 outline: none / 0（破坏键盘焦点可见性）。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "css",
+        "可访问性"
+      ],
+      "rules": [
+        "css-outline-none"
+      ],
+      "enabled": true,
+      "path": "plugins/css-outline-none",
+      "updatedAt": null
+    },
+    {
+      "id": "dockerfile-add",
+      "name": "Dockerfile ADD 指令检查",
+      "version": "1.0.0",
+      "category": "quality",
+      "description": "检查 Dockerfile 中的 ADD 指令（优先 COPY）。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "docker",
+        "最佳实践"
+      ],
+      "rules": [
+        "dockerfile-add"
+      ],
+      "enabled": true,
+      "path": "plugins/dockerfile-add",
+      "updatedAt": null
+    },
+    {
+      "id": "dockerfile-apt-recommends",
+      "name": "Dockerfile apt 冗余包检查",
+      "version": "1.0.0",
+      "category": "quality",
+      "description": "检查 apt-get install 未加 --no-install-recommends。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "docker",
+        "镜像瘦身"
+      ],
+      "rules": [
+        "dockerfile-apt-recommends"
+      ],
+      "enabled": true,
+      "path": "plugins/dockerfile-apt-recommends",
+      "updatedAt": null
+    },
+    {
+      "id": "go-fmt-print",
+      "name": "Go 调试输出检查",
+      "version": "1.0.0",
+      "category": "quality",
+      "description": "扫描 Go 源码中的 fmt.Print/Println/Printf 调试输出。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "go",
+        "调试"
+      ],
+      "rules": [
+        "go-fmt-print"
+      ],
+      "enabled": true,
+      "path": "plugins/go-fmt-print",
+      "updatedAt": null
+    },
+    {
+      "id": "go-context-todo",
+      "name": "Go context.TODO 遗留检查",
+      "version": "1.0.0",
+      "category": "quality",
+      "description": "检查遗留的 context.TODO() 占位调用。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "go",
+        "技术债"
+      ],
+      "rules": [
+        "go-context-todo"
+      ],
+      "enabled": true,
+      "path": "plugins/go-context-todo",
+      "updatedAt": null
+    },
+    {
+      "id": "go-http-no-timeout",
+      "name": "Go HTTP Client 超时缺失",
+      "version": "1.0.0",
+      "category": "quality",
+      "description": "检查 &http.Client{} 空结构体（默认无超时）。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "go",
+        "健壮性"
+      ],
+      "rules": [
+        "go-http-no-timeout"
+      ],
+      "enabled": true,
+      "path": "plugins/go-http-no-timeout",
+      "updatedAt": null
+    },
+    {
+      "id": "html-title-guard",
+      "name": "HTML 标题检查",
+      "version": "1.0.0",
+      "category": "quality",
+      "description": "检查 HTML 是否包含非空 <title>，缺失时给出告警。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "web",
+        "html",
+        "可访问性"
+      ],
+      "rules": [
+        "html-title"
+      ],
+      "enabled": true,
+      "path": "plugins/html-title-guard",
+      "updatedAt": null
+    },
+    {
+      "id": "html-empty-href",
+      "name": "HTML 空链接检查",
+      "version": "1.0.0",
+      "category": "quality",
+      "description": "检查 <a href=\"#\"> / href=\"\" / javascript:void(0) 形式的空链接。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "web",
+        "可访问性"
+      ],
+      "rules": [
+        "html-empty-href"
+      ],
+      "enabled": true,
+      "path": "plugins/html-empty-href",
+      "updatedAt": null
+    },
+    {
+      "id": "html-doctype-guard",
+      "name": "HTML 文档类型声明",
+      "version": "1.0.0",
+      "category": "quality",
+      "description": "检查每个 HTML 文件首行是否为 <!DOCTYPE html>，避免怪异模式渲染。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "web",
+        "html",
+        "交付"
+      ],
+      "rules": [
+        "html-doctype"
+      ],
+      "enabled": true,
+      "path": "plugins/html-doctype-guard",
+      "updatedAt": null
+    },
+    {
+      "id": "html-lang-guard",
+      "name": "HTML 语言属性检查",
+      "version": "1.0.0",
+      "category": "quality",
+      "description": "检查 <html> 标签是否声明 lang 属性。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "web",
+        "html",
+        "可访问性"
+      ],
+      "rules": [
+        "html-lang"
+      ],
+      "enabled": true,
+      "path": "plugins/html-lang-guard",
+      "updatedAt": null
+    },
+    {
+      "id": "html-tabindex-positive",
+      "name": "HTML 正 tabindex 检查",
+      "version": "1.0.0",
+      "category": "quality",
+      "description": "检查 tabindex=\"1..9\" 正数（打乱自然焦点顺序）。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "web",
+        "可访问性"
+      ],
+      "rules": [
+        "html-tabindex-positive"
+      ],
+      "enabled": true,
+      "path": "plugins/html-tabindex-positive",
+      "updatedAt": null
+    },
+    {
+      "id": "duplicate-id-guard",
+      "name": "HTML 重复 id 检查",
+      "version": "1.0.0",
+      "category": "quality",
+      "description": "检查单个 HTML 文件内是否存在重复的 id 属性。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "web",
+        "html",
+        "缺陷"
+      ],
+      "rules": [
+        "html-duplicate-id"
+      ],
+      "enabled": true,
+      "path": "plugins/duplicate-id-guard",
+      "updatedAt": null
+    },
+    {
+      "id": "java-system-out",
+      "name": "Java 标准输出调试检查",
+      "version": "1.0.0",
+      "category": "quality",
+      "description": "扫描 Java 源码中的 System.out.println 调试输出。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "java",
+        "调试"
+      ],
+      "rules": [
+        "java-system-out"
+      ],
+      "enabled": true,
+      "path": "plugins/java-system-out",
+      "updatedAt": null
+    },
+    {
+      "id": "java-print-stack-trace",
+      "name": "Java 堆栈直出检查",
+      "version": "1.0.0",
+      "category": "quality",
+      "description": "检查 printStackTrace() 直接打印堆栈的写法。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "java",
+        "日志"
+      ],
+      "rules": [
+        "java-print-stack-trace"
+      ],
+      "enabled": true,
+      "path": "plugins/java-print-stack-trace",
+      "updatedAt": null
+    },
+    {
+      "id": "java-thread-sleep",
+      "name": "Java Thread.sleep 检查",
+      "version": "1.0.0",
+      "category": "quality",
+      "description": "扫描 Java 源码中的 Thread.sleep( 调用。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "java",
+        "并发"
+      ],
+      "rules": [
+        "java-thread-sleep"
+      ],
+      "enabled": true,
+      "path": "plugins/java-thread-sleep",
+      "updatedAt": null
+    },
+    {
+      "id": "js-alert-call",
+      "name": "JS alert 弹窗检查",
+      "version": "1.0.0",
+      "category": "quality",
+      "description": "扫描前端代码中的 alert( 弹窗调用。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "javascript",
+        "体验"
+      ],
+      "rules": [
+        "js-alert-call"
+      ],
+      "enabled": true,
+      "path": "plugins/js-alert-call",
+      "updatedAt": null
+    },
+    {
+      "id": "js-var-declaration",
+      "name": "JS var 声明检查",
+      "version": "1.0.0",
+      "category": "quality",
+      "description": "扫描 JS/TS 代码中的 var 声明，提示改用 let/const。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "javascript",
+        "现代语法"
+      ],
+      "rules": [
+        "js-var-declaration"
+      ],
+      "enabled": true,
+      "path": "plugins/js-var-declaration",
+      "updatedAt": null
+    },
+    {
+      "id": "nginx-server-tokens",
+      "name": "Nginx 版本号暴露检查",
+      "version": "1.0.0",
+      "category": "quality",
+      "description": "检查 nginx.conf 中 server_tokens on。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "nginx",
+        "安全"
+      ],
+      "rules": [
+        "nginx-server-tokens"
+      ],
+      "enabled": true,
+      "path": "plugins/nginx-server-tokens",
+      "updatedAt": null
+    },
+    {
+      "id": "py-debug-print",
+      "name": "Python 调试输出检查",
+      "version": "1.0.0",
+      "category": "quality",
+      "description": "扫描 Python 源码中的 print( 调试输出（跳过测试）。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "python",
+        "调试"
+      ],
+      "rules": [
+        "py-debug-print"
+      ],
+      "enabled": true,
+      "path": "plugins/py-debug-print",
+      "updatedAt": null
+    },
+    {
+      "id": "py-wildcard-import",
+      "name": "Python 通配导入检查",
+      "version": "1.0.0",
+      "category": "quality",
+      "description": "检查 from ... import * 通配导入。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "python",
+        "可维护性"
+      ],
+      "rules": [
+        "py-wildcard-import"
+      ],
+      "enabled": true,
+      "path": "plugins/py-wildcard-import",
+      "updatedAt": null
+    },
+    {
+      "id": "sql-select-star",
+      "name": "SQL SELECT * 检查",
+      "version": "1.0.0",
+      "category": "quality",
+      "description": "扫描 SQL 中的 SELECT *（宽表与索引失效风险）。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "sql",
+        "性能"
+      ],
+      "rules": [
+        "sql-select-star"
+      ],
+      "enabled": true,
+      "path": "plugins/sql-select-star",
+      "updatedAt": null
+    },
+    {
+      "id": "yaml-debug-flag",
+      "name": "YAML 调试开关检查",
+      "version": "1.0.0",
+      "category": "quality",
+      "description": "扫描 YAML 配置中的 debug: true。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "配置",
+        "安全"
+      ],
+      "rules": [
+        "yaml-debug-flag"
+      ],
+      "enabled": true,
+      "path": "plugins/yaml-debug-flag",
+      "updatedAt": null
+    },
+    {
+      "id": "editorconfig-missing",
+      "name": ".editorconfig 缺失检查",
+      "version": "1.0.0",
+      "category": "documentation",
+      "description": "存在 package.json 但根目录缺少 .editorconfig 时提醒统一缩进与换行风格。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "规范",
+        "协作"
+      ],
+      "rules": [
+        "editorconfig-missing"
+      ],
+      "enabled": true,
+      "path": "plugins/editorconfig-missing",
+      "updatedAt": null
+    },
+    {
+      "id": "changelog-guard",
+      "name": "变更日志检查",
+      "version": "1.0.0",
+      "category": "documentation",
+      "description": "提醒维护 CHANGELOG.md：缺失或内容少于 200 字符时给出轻微告警。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "文档",
+        "版本"
+      ],
+      "rules": [
+        "changelog-present"
+      ],
+      "enabled": true,
+      "path": "plugins/changelog-guard",
+      "updatedAt": null
+    },
+    {
+      "id": "license-guard",
+      "name": "许可证文件检查",
+      "version": "1.0.0",
+      "category": "documentation",
+      "description": "检查项目根目录是否存在 LICENSE / LICENSE.md 且内容非空。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "合规",
+        "文档"
+      ],
+      "rules": [
+        "license-present"
+      ],
+      "enabled": true,
+      "path": "plugins/license-guard",
+      "updatedAt": null
+    },
+    {
+      "id": "file-header-guard",
+      "name": "源文件头注释检查",
+      "version": "1.0.0",
+      "category": "documentation",
+      "description": "检查源码文件前两行是否有用途/职责说明注释，最多报告 10 个缺失文件。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "注释",
+        "可读性"
+      ],
+      "rules": [
+        "file-header"
+      ],
+      "enabled": true,
+      "path": "plugins/file-header-guard",
+      "updatedAt": null
+    },
+    {
+      "id": "json-placeholder-value",
+      "name": "JSON 占位值检查",
+      "version": "1.0.0",
+      "category": "documentation",
+      "description": "扫描 JSON 中的 changeme / TODO / placeholder 占位值。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "配置",
+        "交付"
+      ],
+      "rules": [
+        "json-placeholder-value"
+      ],
+      "enabled": true,
+      "path": "plugins/json-placeholder-value",
+      "updatedAt": null
+    },
+    {
+      "id": "markdown-unclosed-fence",
+      "name": "Markdown 代码块闭合检查",
+      "version": "1.0.0",
+      "category": "documentation",
+      "description": "统计 Markdown 中 ``` 围栏数量，数量为奇数说明存在未闭合代码块。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "文档",
+        "markdown"
+      ],
+      "rules": [
+        "markdown-unclosed-fence"
+      ],
+      "enabled": true,
+      "path": "plugins/markdown-unclosed-fence",
+      "updatedAt": null
+    },
+    {
+      "id": "readme-usage-guard",
+      "name": "README 使用说明检查",
+      "version": "1.0.0",
+      "category": "documentation",
+      "description": "检查 README 是否包含安装与运行/使用说明（关键词：install/安装、run/start/使用）。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "文档",
+        "交接"
+      ],
+      "rules": [
+        "readme-usage"
+      ],
+      "enabled": true,
+      "path": "plugins/readme-usage-guard",
+      "updatedAt": null
+    },
+    {
+      "id": "readme-guard",
+      "name": "README 完整性检查",
+      "version": "1.0.0",
+      "category": "documentation",
+      "description": "检查根目录是否存在 README.md 且内容达到最小可读长度（200 字符）。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "文档",
+        "交付"
+      ],
+      "rules": [
+        "readme-present",
+        "readme-substantial"
+      ],
+      "enabled": true,
+      "path": "plugins/readme-guard",
+      "updatedAt": null
+    },
+    {
+      "id": "dockerignore-missing",
+      "name": ".dockerignore 缺失检查",
+      "version": "1.0.0",
+      "category": "workflow",
+      "description": "存在 Dockerfile 但缺少 .dockerignore 时提醒，避免把 node_modules / .env 打进构建上下文。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "docker",
+        "体积"
+      ],
+      "rules": [
+        "dockerignore-missing"
+      ],
+      "enabled": true,
+      "path": "plugins/dockerignore-missing",
+      "updatedAt": null
+    },
+    {
+      "id": "gitignore-guard",
+      "name": ".gitignore 覆盖检查",
+      "version": "1.0.0",
+      "category": "workflow",
+      "description": "检查项目是否提供 .gitignore；存在 .env 时进一步核对 .env 已被忽略。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "git",
+        "安全",
+        "交接"
+      ],
+      "rules": [
+        "gitignore-present",
+        "gitignore-env"
+      ],
+      "enabled": true,
+      "path": "plugins/gitignore-guard",
+      "updatedAt": null
+    },
+    {
+      "id": "lockfile-presence-guard",
+      "name": "锁文件存在性检查",
+      "version": "1.0.0",
+      "category": "workflow",
+      "description": "存在 package.json 但缺少任何锁文件时提醒补充，保证依赖可复现。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "node",
+        "可复现"
+      ],
+      "rules": [
+        "lockfile-present"
+      ],
+      "enabled": true,
+      "path": "plugins/lockfile-presence-guard",
+      "updatedAt": null
+    },
+    {
+      "id": "placeholder-test-script-guard",
+      "name": "占位测试脚本检查",
+      "version": "1.0.0",
+      "category": "workflow",
+      "description": "识别 package.json 中仍为 \"no test specified\" 之类占位命令的 test 脚本。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "node",
+        "测试",
+        "交付"
+      ],
+      "rules": [
+        "placeholder-test-script"
+      ],
+      "enabled": true,
+      "path": "plugins/placeholder-test-script-guard",
+      "updatedAt": null
+    },
+    {
+      "id": "workflow-permissions",
+      "name": "CI 工作流权限声明检查",
+      "version": "1.0.0",
+      "category": "workflow",
+      "description": "检查 .github/workflows/*.yml 是否缺少显式 permissions 声明。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "ci",
+        "供应链"
+      ],
+      "rules": [
+        "workflow-permissions"
+      ],
+      "enabled": true,
+      "path": "plugins/workflow-permissions",
+      "updatedAt": null
+    },
+    {
+      "id": "dockerfile-root-user",
+      "name": "Dockerfile 非 root 用户检查",
+      "version": "1.0.0",
+      "category": "workflow",
+      "description": "检查存在 Dockerfile 但未通过 USER 指令切换到非 root 用户。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "docker",
+        "安全"
+      ],
+      "rules": [
+        "dockerfile-root-user"
+      ],
+      "enabled": true,
+      "path": "plugins/dockerfile-root-user",
+      "updatedAt": null
+    },
+    {
+      "id": "dockerfile-latest-tag",
+      "name": "Dockerfile latest 标签检查",
+      "version": "1.0.0",
+      "category": "workflow",
+      "description": "检查 Dockerfile 中 FROM ...:latest 的不固定基础镜像。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "docker",
+        "可复现"
+      ],
+      "rules": [
+        "dockerfile-latest-tag"
+      ],
+      "enabled": true,
+      "path": "plugins/dockerfile-latest-tag",
+      "updatedAt": null
+    },
+    {
+      "id": "json-validity-guard",
+      "name": "JSON 文件可解析性",
+      "version": "1.0.0",
+      "category": "workflow",
+      "description": "逐个解析仓库内的 .json 文件，报告语法错误的 JSON。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "json",
+        "交付"
+      ],
+      "rules": [
+        "valid-json"
+      ],
+      "enabled": true,
+      "path": "plugins/json-validity-guard",
+      "updatedAt": null
+    },
+    {
+      "id": "k8s-latest-image",
+      "name": "K8s latest 镜像标签检查",
+      "version": "1.0.0",
+      "category": "workflow",
+      "description": "扫描 YAML 中 image: ...:latest 的不固定镜像。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "kubernetes",
+        "可复现"
+      ],
+      "rules": [
+        "k8s-latest-image"
+      ],
+      "enabled": true,
+      "path": "plugins/k8s-latest-image",
+      "updatedAt": null
+    },
+    {
+      "id": "package-engines-guard",
+      "name": "Node 运行时声明检查",
+      "version": "1.0.0",
+      "category": "workflow",
+      "description": "检查 package.json 是否声明 engines.node，明确支持的 Node 版本。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "node",
+        "运行时"
+      ],
+      "rules": [
+        "engines-field"
+      ],
+      "enabled": true,
+      "path": "plugins/package-engines-guard",
+      "updatedAt": null
+    },
+    {
+      "id": "package-script-guard",
+      "name": "package.json 脚本检查",
+      "version": "1.0.0",
+      "category": "workflow",
+      "description": "校验 package.json 是否为合法 JSON，以及是否声明 test 与 start/dev/serve 入口脚本。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "交付",
+        "脚本"
+      ],
+      "rules": [
+        "package-json-valid",
+        "package-scripts"
+      ],
+      "enabled": true,
+      "path": "plugins/package-script-guard",
+      "updatedAt": null
+    },
+    {
+      "id": "package-meta-guard",
+      "name": "package.json 元信息检查",
+      "version": "1.0.0",
+      "category": "workflow",
+      "description": "检查 package.json 是否声明 name / version / description / license 四项基础元信息。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "node",
+        "交付",
+        "元信息"
+      ],
+      "rules": [
+        "package-meta"
+      ],
+      "enabled": true,
+      "path": "plugins/package-meta-guard",
+      "updatedAt": null
+    },
+    {
+      "id": "shell-strict-mode",
+      "name": "Shell 严格模式检查",
+      "version": "1.0.0",
+      "category": "workflow",
+      "description": "检查 shell 脚本是否缺少 set -e / set -euo pipefail 严格模式。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "shell",
+        "健壮性"
+      ],
+      "rules": [
+        "shell-strict-mode"
+      ],
+      "enabled": true,
+      "path": "plugins/shell-strict-mode",
+      "updatedAt": null
+    },
+    {
+      "id": "tsconfig-strict-guard",
+      "name": "TypeScript strict 检查",
+      "version": "1.0.0",
+      "category": "workflow",
+      "description": "存在 tsconfig.json 且未开启 strict 时给出告警。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "typescript",
+        "类型",
+        "质量"
+      ],
+      "rules": [
+        "tsconfig-strict"
+      ],
+      "enabled": true,
+      "path": "plugins/tsconfig-strict-guard",
+      "updatedAt": null
+    },
+    {
+      "id": "env-example-guard",
+      "name": "环境变量模板检查",
+      "version": "1.0.0",
+      "category": "integration",
+      "description": "存在 .env 但缺少 .env.example 时告警，并对比两份文件的配置项是否齐全。",
+      "entry": "index.mjs",
+      "defaultEnabled": true,
+      "tags": [
+        "配置",
+        "交接"
+      ],
+      "rules": [
+        "env-example",
+        "env-example-keys"
+      ],
+      "enabled": true,
+      "path": "plugins/env-example-guard",
+      "updatedAt": null
+    }
+  ],
+  "issues": [],
+  "summary": {
+    "total": 89,
+    "enabled": 89,
+    "categories": {
+      "verification": 31,
+      "quality": 35,
+      "documentation": 8,
+      "workflow": 14,
+      "integration": 1
+    }
+  }
+}
+

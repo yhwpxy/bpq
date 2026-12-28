@@ -1,0 +1,11 @@
+{
+  "wfId": "wf-1dbbaa4f",
+  "wfCode": "WF-009",
+  "versionId": "ver-217da22e",
+  "runId": "run-e445001c",
+  "workspaceId": "ws-c3b17380",
+  "wsPath": "D:/test/orchestrator-handoff-20261227/deliverables/cli-thread-workspace-full-r2",
+  "worktreePath": "D:\\test\\orchestrator-handoff-20261227\\orchestrator\\workflow-orchestrator\\.orchestrator\\worktrees\\ws-c3b17380-run-e445001c",
+  "startedAt": "2026-12-28T01:39:00.999Z",
+  "taskCount": 24
+}

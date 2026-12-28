@@ -99,10 +99,15 @@ function parseModuleBullet(
   rawLine: string,
   index: number,
   allRequirements: readonly GoalRequirement[],
+  moduleCount = 1,
 ): DesignSpecModule {
-  const scopeMatches = Array.from(rawLine.matchAll(/`([^`]+)`/g))
-    .map(m => m[1]!.trim())
-    .filter(s => s.includes('/') || s.includes('*') || s.includes('.'));
+  const scopeMatches = Array.from(
+    new Set(
+      Array.from(rawLine.matchAll(/`([^`]+)`/g))
+        .map(m => m[1]!.trim())
+        .filter(s => s.includes('/') || s.includes('*') || s.includes('.')),
+    ),
+  );
 
   const stripped = rawLine
     .replace(/\((?:`[^`]+`(?:,\s*`[^`]+`)*)\)/g, '')
@@ -117,16 +122,24 @@ function parseModuleBullet(
   const summary = colonIdx > 0 ? stripped.slice(colonIdx + 1).trim() : stripped;
 
   const explicitRefs = Array.from(
-    summary.matchAll(/\b(FR-\d+|REQ-\d+)\b/gi),
+    summary.matchAll(/\b(FR-\d+|NFR-\d+|REQ-\d+)\b/gi),
   ).map(m => m[1]!.toUpperCase());
 
+  // 没有显式引用时，按模块序号把需求均匀切分给各模块，保证「每条需求恰好被覆盖一次」。
+  // 旧实现用取模抽样，模块多、需求多时会漏掉尾部需求，导致校验出现 must 需求未覆盖的错误。
   const distributedRefs =
     explicitRefs.length > 0
       ? explicitRefs
-      : allRequirements
-          .filter((_, rIdx) => rIdx % Math.max(1, index + 1) === 0)
-          .slice(0, 2)
-          .map(r => r.code);
+      : (() => {
+          const total = allRequirements.length;
+          if (total === 0) {
+            return [];
+          }
+          const count = Math.max(1, moduleCount);
+          const start = Math.floor((index * total) / count);
+          const end = Math.max(start + 1, Math.floor(((index + 1) * total) / count));
+          return allRequirements.slice(start, end).map(r => r.code);
+        })();
 
   const slug =
     name
@@ -268,7 +281,7 @@ export function parseRequirementsMarkdown(input: {
         : [goal];
 
   const requirements: GoalRequirement[] = prdRequirements.length ? prdRequirements : rawReqLines.map((line, index) => {
-    const codeMatch = /^(?:\*\*)?(FR-\d+|REQ-\d+)(?:\*\*)?[:：\s-]+(.+)$/i.exec(
+    const codeMatch = /^(?:\*\*)?((?:FR|NFR|REQ)-\d+)(?:\*\*)?[:：\s-]+(.+)$/i.exec(
       line,
     );
     const code = codeMatch
@@ -292,7 +305,7 @@ export function parseRequirementsMarkdown(input: {
   });
 
   const modules: DesignSpecModule[] = buckets.modules.map((line, idx) =>
-    parseModuleBullet(line, idx, requirements),
+    parseModuleBullet(line, idx, requirements, buckets.modules.length),
   );
 
   const acceptanceCriteria: AcceptanceCriterion[] = prdRequirements.length ? prdAcceptance : (
@@ -306,10 +319,19 @@ export function parseRequirementsMarkdown(input: {
       : `AC-${String(index + 1).padStart(2, '0')}`;
     const label = codeMatch ? codeMatch[2]!.trim() : line;
     const cmdMatch = /`([^`]+)`/.exec(label);
+    // 验收标准正文里显式引用的 FR/NFR 编号即建立「需求 → 验收」追踪；
+    // 没有引用时保持未挂接，评审会如实报告追踪缺口，而不是伪造关联。
+    const reference = /\b(?:FR|NFR|REQ)-\d+\b/i.exec(label);
+    const referenced = reference
+      ? requirements.find(
+          r => r.code.toUpperCase() === reference[0].toUpperCase(),
+        )
+      : undefined;
     return {
       id: `ac-${index + 1}-${randomUUID().slice(0, 6)}`,
       code,
       label,
+      ...(referenced ? {requirementId: referenced.id} : {}),
       verifyCommand: cmdMatch?.[1] ?? input.defaultVerifyCommand,
       verified: false,
     };

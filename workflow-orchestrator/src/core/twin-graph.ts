@@ -5,7 +5,49 @@
  */
 
 import {OrchestratorError} from '../shared/errors.ts';
-import type {GraphEdge, GraphNode} from '../shared/types.ts';
+import type {
+  GraphEdge,
+  GraphNode,
+  RequirementOwnership,
+} from '../shared/types.ts';
+
+/**
+ * 节点的需求归属角色。
+ *
+ * `requirementRefs` 是「本节点涉及哪些需求」的上下文引用：共享契约、安全检查、
+ * 汇聚屏障都会引用全部需求。判断「谁实现某条需求」只能看本函数，不能看引用。
+ * 旧图没有显式标注时按早期生成约定回退推断。
+ */
+export function requirementOwnershipOf(node: GraphNode): RequirementOwnership {
+  if (node.requirementOwnership) {
+    return node.requirementOwnership;
+  }
+  if (
+    node.kind === 'gate_shell' ||
+    node.kind === 'selfcheck' ||
+    node.kind === 'qa_audit' ||
+    node.kind === 'human_gate'
+  ) {
+    return 'verifies';
+  }
+  if (node.code === 'P2.SEC' || node.code === 'P2.EXT') {
+    return 'verifies';
+  }
+  if (/^P2\.(?:T\d+|RW\d+)$/u.test(node.code)) {
+    return 'implements';
+  }
+  return 'supports';
+}
+
+/** 是否是该需求的实现责任节点（缺陷派单、覆盖判定只认它）。 */
+export function isRequirementOwner(node: GraphNode): boolean {
+  return requirementOwnershipOf(node) === 'implements';
+}
+
+/** 是否是验证节点（门禁、自检、审校）。 */
+export function isRequirementVerifier(node: GraphNode): boolean {
+  return requirementOwnershipOf(node) === 'verifies';
+}
 
 function isForwardEdge(edge: GraphEdge): boolean {
   return edge.kind !== 'loop';
@@ -71,6 +113,16 @@ export function doesDecisionEdgeMatch(
   }
   try {
     const parsed = JSON.parse(summary) as Record<string, unknown>;
+    const selectedBranchesRaw = parsed['selectedBranches'];
+    if (Array.isArray(selectedBranchesRaw)) {
+      const selectedBranches = selectedBranchesRaw
+        .filter((value): value is string => typeof value === 'string')
+        .map(value => value.trim())
+        .filter(Boolean);
+      if (selectedBranches.length > 0) {
+        return selectedBranches.includes(cond);
+      }
+    }
     const selected = String(parsed['selectedBranch'] ?? '').trim();
     if (selected.length > 0) {
       return selected === cond;

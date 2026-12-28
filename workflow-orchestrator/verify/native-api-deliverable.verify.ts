@@ -4,7 +4,10 @@ import {createServer} from 'node:http';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import type {CapabilityInvocationRequest} from '../src/adapters/contracts.ts';
-import {runNativeApiCapability} from '../src/adapters/native-api.ts';
+import {
+  NATIVE_API_MAX_TURNS,
+  runNativeApiCapability,
+} from '../src/adapters/native-api.ts';
 import {createOrchestratorRuntime} from '../src/server/runtime.ts';
 import type {BootstrapSnapshot, RunDetailSnapshot, WorkflowDetailSnapshot} from '../src/shared/api.ts';
 
@@ -68,6 +71,48 @@ async function run(): Promise<void> {
       tool_calls: [{id: `call-${requests.length}`, type: 'function',
         function: {name: 'write_file', arguments: args}}],
     });
+    const toolNamed = (name: string, args: unknown): Message => ({
+      tool_calls: [{id: `call-${requests.length}`, type: 'function',
+        function: {name, arguments: JSON.stringify(args)}}],
+    });
+
+    // 节点本地证据：只写了无关测试文件时，宿主必须退回补齐 AC 声明的测试文件。
+    requests.length = 0;
+    respond = () => requests.length === 1
+      ? tool(JSON.stringify({
+          path: 'test/partial.test.mjs',
+          content: "import {test} from 'node:test';\ntest('partial', () => {});\n",
+        }))
+      : requests.length === 2
+        ? {content: '测试初稿完成'}
+        : requests.length === 3
+          ? tool(JSON.stringify({
+              path: 'test/expected.test.mjs',
+              content: "import {test} from 'node:test';\ntest('expected', () => {});\n",
+            }))
+          : {content: '验收测试补齐完成'};
+    result = await invoke({
+      nodeCode: 'P2.T15',
+      fileScope: ['test/**'],
+      userPrompt: '必须为验收标准 AC-01 写入 test/expected.test.mjs。',
+      evidenceRequirements: [
+        {kind: 'tests', required: true, description: 'AC 测试文件必须真实落盘'},
+      ],
+    });
+    assert.equal(result.outcome, 'completed');
+    assert.equal(requests.length, 4);
+    assert.match(
+      JSON.stringify(requests[2]!.messages),
+      /尚未产出必需的本地验收证据.*test\/expected\.test\.mjs/s,
+      '缺少 AC 测试文件时必须退回模型补齐',
+    );
+    assert.equal(
+      existsSync(join(req.cwd, 'test/expected.test.mjs')),
+      true,
+      '被证据检查退回后，模型写入的测试文件必须落盘',
+    );
+    assert.match(result.finalText, /验收测试补齐完成/u);
+
     requests.length = 0;
     respond = () => requests.length === 1
       ? {reasoning_content: '需要先规划', content: null}
@@ -89,12 +134,110 @@ async function run(): Promise<void> {
     assert.equal(existsSync(join(root, 'escape.md')), false);
 
     requests.length = 0;
+    respond = () => requests.length === 1
+      ? tool(JSON.stringify({path: 'src/checkme.mjs', content: 'export const check = 1;\n'}))
+      : requests.length === 2
+        ? toolNamed('run_node', {mode: 'check', paths: ['src/checkme.mjs']})
+        : {content: '自检完成'};
+    result = await invoke({fileScope: ['src/**']});
+    assert.equal(result.outcome, 'completed');
+    assert.equal(requests.length, 3);
+    assert.match(JSON.stringify(requests[2]!.messages), /自检 mode=check.*退出码 0/s);
+
+    requests.length = 0;
+    respond = () => requests.length === 1
+      ? tool(JSON.stringify({
+          path: 'test/sample.test.mjs',
+          content: "import {test} from 'node:test';\ntest('sample', () => {});\n",
+        }))
+      : requests.length === 2
+        ? toolNamed('run_node', {mode: 'test', paths: ['test/sample.test.mjs']})
+        : {content: '验收自检完成'};
+    result = await invoke({fileScope: ['test/**']});
+    assert.equal(result.outcome, 'completed');
+    assert.equal(requests.length, 3);
+    assert.match(JSON.stringify(requests[2]!.messages), /自检 mode=test.*退出码 0/s);
+
+    requests.length = 0;
+    respond = () => requests.length === 1
+      ? tool(JSON.stringify({path: 'src/web/server.mjs', content: 'export const web = true;\n'}))
+      : {content: 'Web 入口完成'};
+    result = await invoke({
+      nodeCode: 'P2.T12',
+      fileScope: ['src/web/**'],
+      userPrompt:
+        '实现前端页面。必须交付可在浏览器中操作的 Web 页面：`npm start` 必须启动 `src/web/server.mjs`。',
+    });
+    assert.equal(result.outcome, 'completed');
+    assert.deepEqual(result.modifiedFiles, ['src/web/server.mjs']);
+    assert.match(JSON.stringify(requests[0]!.messages), /本节点负责浏览器前端与 Web 服务入口/);
+    assert.match(JSON.stringify(requests[0]!.messages), /个人中心必须提供浏览器登录表单/);
+    assert.match(JSON.stringify(requests[0]!.messages), /已交付真实实现文件与导出/);
+
+    requests.length = 0;
+    respond = () => requests.length === 1
+      ? tool(JSON.stringify({
+          path: 'test/ui-smoke.test.mjs',
+          content:
+            "import {test} from 'node:test';\nimport {spawn} from 'node:child_process';\ntest('ui', () => { spawn(process.execPath, ['src/web/server.mjs']); });\n",
+        }))
+      : {content: '浏览器验收完成'};
+    result = await invoke({
+      nodeCode: 'P2.T15',
+      fileScope: ['test/**', 'package.json', 'README.md', 'scripts/**'],
+      userPrompt:
+        '实现 UI 验收。必须交付可在浏览器中操作的 Web 页面：`npm start` 必须启动 `src/web/server.mjs`；测试 test/ui-smoke.test.mjs 必须验证真实页面。',
+    });
+    assert.equal(result.outcome, 'completed');
+    assert.match(JSON.stringify(requests[0]!.messages), /浏览器验收/);
+    assert.match(JSON.stringify(requests[0]!.messages), /必须断言个人中心\/登录页.*登录表单/s);
+    assert.match(
+      JSON.stringify(requests[0]!.messages),
+      /scripts\.start.*node src\/web\/server\.mjs/s,
+    );
+
+    // DeepSeek 偶发把工具调用以 DSML 文本返回；不能把它当最终交付直接结束。
+    requests.length = 0;
+    respond = () => requests.length === 1
+      ? {
+          content:
+            '<｜｜DSML｜｜tool_calls>\n<｜｜DSML｜｜invoke name="write_file">\n' +
+            '<｜｜DSML｜｜parameter name="path" string="true">src/from-dsml.mjs</｜｜DSML｜｜parameter>\n' +
+            '</｜｜DSML｜｜invoke>\n</｜｜DSML｜｜tool_calls>',
+        }
+      : requests.length === 2
+        ? tool(JSON.stringify({path: 'src/from-dsml.mjs', content: 'export const retried = true;\n'}))
+        : {content: 'DSML 修正后完成'};
+    result = await invoke({fileScope: ['src/**']});
+    assert.equal(result.outcome, 'completed');
+    assert.equal(requests.length, 3);
+    assert.match(JSON.stringify(requests[1]!.messages), /DSML\/XML 文本/);
+    assert.equal(
+      readFileSync(join(req.cwd, 'src/from-dsml.mjs'), 'utf8'),
+      'export const retried = true;\n',
+    );
+    assert.match(result.finalText, /DSML 修正后完成/);
+
+    requests.length = 0;
+    respond = () => requests.length === 1
+      ? tool(JSON.stringify({path: 'src/rework.mjs', content: 'export const fixed = 1;\n'}))
+      : {content: '返工完成'};
+    result = await invoke({
+      fileScope: ['src/**'],
+      userPrompt: '本次返工必须逐条修复并核销以下 1 条缺陷：- [BUG-R1-01] 指向 test/order-state.test.mjs：测试失败。',
+    });
+    assert.equal(result.outcome, 'completed');
+    assert.equal(requests.length, 2);
+    assert.match(JSON.stringify(requests[0]!.messages), /本轮是返工/);
+    assert.match(JSON.stringify(requests[0]!.messages), /缺陷简报中的测试命令必须用 run_node/);
+
+    requests.length = 0;
     respond = () => ({
       ...tool('{"path":'), content: '工具参数截断前的实际交付文本',
     });
     result = await invoke();
-    assert.equal(requests.length, 12);
-    assert.ok(requests[11]!.tools);
+    assert.equal(requests.length, NATIVE_API_MAX_TURNS);
+    assert.ok(requests[NATIVE_API_MAX_TURNS - 1]!.tools);
     assert.equal(result.outcome, 'completed');
     assert.equal(readFileSync(join(req.cwd, target), 'utf8'), '工具参数截断前的实际交付文本');
 
@@ -132,11 +275,58 @@ async function run(): Promise<void> {
     assert.equal(result.outcome, 'task_failure');
     assert.match(result.errorMessage, /SANDBOX_ESCAPE/);
     mkdirSync(join(req.cwd, 'other'), {recursive: true});
-    symlinkSync(join(req.cwd, 'other'), join(req.cwd, 'linked'));
-    result = await invoke({fileScope: ['linked/**']});
-    assert.equal(result.outcome, 'task_failure');
-    assert.match(result.errorMessage, /fileScope/);
-    assert.equal(existsSync(join(req.cwd, 'other/p2.test.deliverable.md')), false);
+    // Windows 未开启开发者模式/管理员时创建符号链接会 EPERM。该项只验证「符号链接不进入
+    // 产物快照」，在无符号链接权限的机器上跳过而不是让整条门禁失败。
+    let symlinkReady = true;
+    try {
+      symlinkSync(join(req.cwd, 'other'), join(req.cwd, 'linked'));
+    } catch {
+      symlinkReady = false;
+    }
+    if (symlinkReady) {
+      result = await invoke({fileScope: ['linked/**']});
+      assert.equal(result.outcome, 'task_failure');
+      assert.match(result.errorMessage, /fileScope/);
+      assert.equal(existsSync(join(req.cwd, 'other/p2.test.deliverable.md')), false);
+    }
+    // 规格要求真实实现时，首写提示必须给源码路径；越界写文件必须被宿主拒绝并给出合法建议。
+    requests.length = 0;
+    respond = () => requests.length === 1
+      ? tool(JSON.stringify({path: 'test/other.test.mjs', content: '越界测试'}))
+      : requests.length === 2
+        ? tool(JSON.stringify({path: 'src/search/search.mjs', content: 'export const search = () => [];\n'}))
+        : {content: '已完成搜索实现'};
+    result = await invoke({
+      nodeCode: 'P2.T3',
+      fileScope: ['src/search/**'],
+      userPrompt: '实现搜索模块。验收标准：AC-01 FR-01 `node --test test/auth.test.mjs`',
+    });
+    assert.equal(result.outcome, 'completed');
+    assert.match(
+      JSON.stringify(requests[0]!.messages),
+      /建议先写入：src\/search\/p2-t3-impl\.mjs/,
+      '源码切片的默认写入提示必须是 fileScope 内的源码路径',
+    );
+    assert.ok(
+      requests.some(request => JSON.stringify(request.messages).includes('POLICY_DENIED')),
+      '越界写 fileScope 外文件必须被宿主拒绝',
+    );
+    assert.equal(existsSync(join(req.cwd, 'test/other.test.mjs')), false);
+    assert.equal(readFileSync(join(req.cwd, 'src/search/search.mjs'), 'utf8'),
+      'export const search = () => [];\n');
+
+    // 验收切片的建议路径应指向 AC 声明的测试文件，并提醒逐条覆盖。
+    requests.length = 0;
+    respond = () => ({content: '测试文件稍后补齐'});
+    result = await invoke({
+      nodeCode: 'P2.T15',
+      fileScope: ['test/**', 'package.json', 'README.md', 'scripts/**'],
+      userPrompt: '为每条验收标准编写 node --test 测试。AC-01 `node --test test/auth.test.mjs`；AC-02 `node --test test/catalog.test.mjs`',
+    });
+    const acceptanceRequest = JSON.stringify(requests[0]!.messages);
+    assert.match(acceptanceRequest, /建议先写入：test\/auth\.test\.mjs/);
+    assert.match(acceptanceRequest, /每个测试文件逐一写入真实测试/);
+
     result = await runNativeApiCapability(req, runtime.worktrees, () => null);
     assert.equal(result.outcome, 'completed');
     assert.match(result.finalText, /离线确定性模式/);

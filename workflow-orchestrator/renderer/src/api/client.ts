@@ -28,13 +28,26 @@ import type {
   WorkflowDetailSnapshot,
 } from '../../../src/shared/api';
 import type {
+  ApiPresetListPayload,
   CapabilityAdapterManifest,
   CapabilityHealthProfile,
   ConstitutionRule,
+  DefectClosureReport,
   DomainTermEntry,
+  ExtensionEntry,
+  ExtensionListPayload,
+  ExtensionRunPayload,
+  ExtensionStateEntry,
   McpServerEntry,
   ModelProviderConfig,
+  PlanFeedbackCategory,
+  PlanFeedbackSeverity,
+  PlanFeedbackStatus,
+  PlanReviewReport,
+  PlanReviewSnapshot,
+  PlanReworkPlan,
   RehydrationCapsule,
+  ReviewDefect,
   SkillEntry,
   WorkflowRecord,
   WorkflowVersionSnapshot,
@@ -240,6 +253,143 @@ export const orchApi = {
   startRun: (body: StartRunRequest) =>
     apiFetch<RunDetailSnapshot>('/api/runs', {method: 'POST', body}),
 
+  // ---- 方案评审与反馈闭环 ----
+  getPlanReviewPreview: (workflowId: string) =>
+    apiFetch<PlanReviewReport>(
+      `/api/workflows/${encodeURIComponent(workflowId)}/plan-review`,
+    ),
+
+  getPlanFeedbackSnapshot: (workflowId: string) =>
+    apiFetch<PlanReviewSnapshot>(
+      `/api/workflows/${encodeURIComponent(workflowId)}/plan-review/snapshot`,
+    ),
+
+  createPlanReview: (
+    workflowId: string,
+    body: {reviewer?: string; note?: string; adoptFindings?: boolean} = {},
+  ) =>
+    apiFetch<PlanReviewSnapshot>(
+      `/api/workflows/${encodeURIComponent(workflowId)}/plan-review/snapshot`,
+      {method: 'POST', body},
+    ),
+
+  addPlanFeedback: (
+    workflowId: string,
+    body: {
+      readonly createdBy?: string;
+      readonly items: readonly {
+        readonly category: PlanFeedbackCategory;
+        readonly severity: PlanFeedbackSeverity;
+        readonly target?: string;
+        readonly title: string;
+        readonly detail?: string;
+        readonly recommendation?: string;
+      }[];
+    },
+  ) =>
+    apiFetch<PlanReviewSnapshot>(
+      `/api/workflows/${encodeURIComponent(workflowId)}/plan-feedback`,
+      {method: 'POST', body},
+    ),
+
+  setPlanFeedbackStatus: (
+    workflowId: string,
+    feedbackId: string,
+    body: {readonly status: PlanFeedbackStatus; readonly resolution?: string},
+  ) =>
+    apiFetch<PlanReviewSnapshot>(
+      `/api/workflows/${encodeURIComponent(workflowId)}/plan-feedback/${encodeURIComponent(feedbackId)}/status`,
+      {method: 'POST', body},
+    ),
+
+  applyPlanFeedback: (
+    workflowId: string,
+    body: {
+      readonly feedbackIds?: readonly string[];
+      readonly actor?: string;
+      readonly autoReview?: boolean;
+    } = {},
+  ) =>
+    apiFetch<{readonly snapshot: PlanReviewSnapshot; readonly rework: PlanReworkPlan}>(
+      `/api/workflows/${encodeURIComponent(workflowId)}/plan-feedback/apply`,
+      {method: 'POST', body},
+    ),
+
+  downloadPlanFeedbackReport: async (workflowId: string): Promise<string> => {
+    const cfg = getBridgeConfig();
+    const res = await fetch(
+      `${cfg.apiBaseUrl}/api/workflows/${encodeURIComponent(workflowId)}/plan-review/report`,
+      {headers: {Authorization: `Bearer ${cfg.sessionToken}`}},
+    );
+    if (!res.ok) {
+      throw Object.assign(new Error(`导出方案反馈报告失败：HTTP ${res.status}`), {
+        status: res.status,
+      });
+    }
+    return res.text();
+  },
+
+  getInvalidations: (workflowId: string) =>
+    apiFetch<{
+      workflowId: string;
+      runs: readonly unknown[];
+      scannedAt: string;
+      summary: string;
+    }>(`/api/workflows/${encodeURIComponent(workflowId)}/invalidations`),
+
+  scanInvalidations: (workflowId: string, body: {readonly actor?: string} = {}) =>
+    apiFetch<{
+      workflowId: string;
+      runs: readonly unknown[];
+      scannedAt: string;
+      summary: string;
+    }>(`/api/workflows/${encodeURIComponent(workflowId)}/invalidations/scan`, {
+      method: 'POST',
+      body,
+    }),
+
+  downloadAcceptanceOnePager: async (workflowId: string): Promise<string> => {
+    const cfg = getBridgeConfig();
+    const res = await fetch(
+      `${cfg.apiBaseUrl}/api/workflows/${encodeURIComponent(workflowId)}/acceptance-onepager`,
+      {headers: {Authorization: `Bearer ${cfg.sessionToken}`}},
+    );
+    if (!res.ok) {
+      throw Object.assign(new Error(`导出一页纸验收报告失败：HTTP ${res.status}`), {
+        status: res.status,
+      });
+    }
+    return res.text();
+  },
+
+  ingestRunPlanFeedback: (
+    runId: string,
+    body: {readonly actor?: string} = {},
+  ) =>
+    apiFetch<{readonly snapshot: PlanReviewSnapshot; readonly added: number}>(
+      `/api/runs/${encodeURIComponent(runId)}/plan-feedback`,
+      {method: 'POST', body},
+    ),
+
+  // ---- 执行期缺陷台账（逐条核销）----
+  getRunDefects: (runId: string) =>
+    apiFetch<DefectClosureReport & {readonly gate: {pass: boolean; reason: string}}>(
+      `/api/runs/${encodeURIComponent(runId)}/defects`,
+    ),
+
+  waiveRunDefect: (
+    runId: string,
+    bugId: string,
+    body: {readonly actor: string; readonly reason: string},
+  ) =>
+    apiFetch<{
+      readonly defect: ReviewDefect;
+      readonly report: DefectClosureReport;
+    }>(
+      `/api/runs/${encodeURIComponent(runId)}/defects/${encodeURIComponent(bugId)}/waive`,
+      {method: 'POST', body},
+    ),
+
   getRunDetail: (runId: string) =>
     apiFetch<RunDetailSnapshot>(`/api/runs/${runId}`),
 
@@ -386,6 +536,25 @@ export const orchApi = {
   runDoctor: () =>
     apiFetch<DoctorReportDto>('/api/doctor', {method: 'POST', body: {}}),
 
+  // ---- 扩展注册中心与 API 预设 ----
+  getExtensions: () => apiFetch<ExtensionListPayload>('/api/extensions'),
+
+  toggleExtension: (id: string, enabled: boolean) =>
+    apiFetch<
+      ExtensionListPayload & {
+        readonly state: ExtensionStateEntry;
+        readonly extension?: ExtensionEntry;
+      }
+    >(`/api/extensions/${encodeURIComponent(id)}/toggle`, {
+      method: 'POST',
+      body: {enabled},
+    }),
+
+  runExtensions: (body: {readonly dir?: string; readonly ids?: readonly string[]}) =>
+    apiFetch<ExtensionRunPayload>('/api/extensions/run', {method: 'POST', body}),
+
+  getApiPresets: () => apiFetch<ApiPresetListPayload>('/api/api-presets'),
+
   exportWorkflowPlan: (workflowId: string) =>
     apiFetch<ExportWorkflowPlanResponse>(`/api/workflows/${workflowId}/export`),
 
@@ -487,6 +656,7 @@ export const orchApi = {
       'intervention.resolved',
       'session.chunk',
       'audit.appended',
+      'plan.feedback',
       'heartbeat',
     ];
     source.onopen = () => onStatusChange?.(true);

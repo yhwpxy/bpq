@@ -7,17 +7,20 @@ import {
   FlowIcon,
   GlobeIcon,
   HistoryIcon,
+  PlugIcon,
   SearchIcon,
 } from './components/Icons';
 import {formatRunStatus, tr, type UiLang} from './i18n';
 import {CapabilitiesView} from './views/CapabilitiesView';
+import {ExtensionsView} from './views/ExtensionsView';
+import {PlanReviewView} from './views/PlanReviewView';
 import {RequirementsView} from './views/RequirementsView';
 import {RunsAuditView} from './views/RunsAuditView';
 import {IndependentDebugView} from './views/IndependentDebugView';
 import {WorkflowsView} from './views/WorkflowsView';
 import {WorkstationView} from './views/WorkstationView';
 
-type TopSection = 'design' | 'requirements' | 'live' | 'capabilities' | 'audit' | 'independent-debug';
+type TopSection = 'design' | 'requirements' | 'live' | 'capabilities' | 'extensions' | 'audit' | 'plan-review' | 'independent-debug';
 
 export function App(): ReactElement {
   const [lang, setLang] = useState<UiLang>('ZH');
@@ -109,6 +112,10 @@ export function App(): ReactElement {
       run: () => setSection('capabilities'),
     },
     {
+      label: tr(lang, '切换到 · 扩展中心', 'Go to · Extension Center'),
+      run: () => setSection('extensions'),
+    },
+    {
       label: tr(lang, '切换到 · 版本与日志审计', 'Go to · Versions & Audit'),
       run: () => setSection('audit'),
     },
@@ -170,11 +177,27 @@ export function App(): ReactElement {
             </button>
             <button
               type="button"
+              className={`nav-pill ${section === 'plan-review' ? 'active' : ''}`}
+              onClick={() => setSection('plan-review')}
+            >
+              <SearchIcon size={14} />{' '}
+              {tr(lang, '方案反馈', 'Plan Feedback')}
+            </button>
+            <button
+              type="button"
               className={`nav-pill ${section === 'capabilities' ? 'active' : ''}`}
               onClick={() => setSection('capabilities')}
             >
               <CpuIcon size={14} />{' '}
               {tr(lang, '基础设施与模型池', 'Infra & Models')}
+            </button>
+            <button
+              type="button"
+              className={`nav-pill ${section === 'extensions' ? 'active' : ''}`}
+              onClick={() => setSection('extensions')}
+            >
+              <PlugIcon size={14} />{' '}
+              {tr(lang, '扩展中心', 'Extensions')}
             </button>
             <button
               type="button"
@@ -289,6 +312,14 @@ export function App(): ReactElement {
             refreshTick={refreshTick}
             infraStatus={snapshot.infraStatus}
           />
+        ) : section === 'plan-review' ? (
+          <PlanReviewView
+            lang={lang}
+            workflows={snapshot.workflows}
+            runs={snapshot.runs}
+            selectedWorkflowId={selectedWorkflowId}
+            onSelectWorkflow={setSelectedWorkflowId}
+          />
         ) : section === 'capabilities' ? (
           <CapabilitiesView
             lang={lang}
@@ -299,6 +330,14 @@ export function App(): ReactElement {
             mcpServers={snapshot.mcpServers}
             domainTerms={snapshot.domainTerms}
             infraStatus={snapshot.infraStatus}
+            onRefresh={loadBootstrap}
+          />
+        ) : section === 'extensions' ? (
+          <ExtensionsView
+            lang={lang}
+            skills={snapshot.skills}
+            mcpServers={snapshot.mcpServers}
+            workspaces={snapshot.workspaces}
             onRefresh={loadBootstrap}
           />
         ) : (

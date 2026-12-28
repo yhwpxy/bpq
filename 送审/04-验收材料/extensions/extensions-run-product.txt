@@ -1,0 +1,244 @@
+$ bpq extensions run --dir 送审/04-验收材料/unzipped-product
+扩展审计 · 2026-12-28 10:29:36Z · 目录: D:\test\orchestrator-handoff-20261227\orchestrator\送审\04-验收材料\unzipped-product
+执行: 89 个插件（成功 89 · 失败 0）· 用时 416ms
+发现: 30 条（阻断 0 / 严重 8 / 轻微 22 / 提示 0）· 判定 WARN
+
+✓ test-presence-guard · 测试资产存在性 [verification] — 0 条 · 8ms
+
+✓ debugger-guard · 调试断点拦截 [verification] — 0 条 · 22ms
+
+✓ no-eval-guard · 动态代码执行检查 [verification] — 0 条 · 10ms
+
+✓ empty-catch-guard · 空异常吞咽检查 [verification] — 2 条 · 8ms
+  [major] no-empty-catch · src/web/__smoke.mjs:75 — 空 catch 块会静默吞掉错误
+      提示: 记录日志、上抛或显式标注忽略原因
+  [major] no-empty-catch · src/web/server.mjs:146 — 空 catch 块会静默吞掉错误
+      提示: 记录日志、上抛或显式标注忽略原因
+
+✓ type-suppression-guard · 类型抑制注释检查 [verification] — 0 条 · 4ms
+
+✓ secret-scan · 密钥与凭据扫描 [verification] — 0 条 · 10ms
+
+✓ secret-fallback-guard · 敏感配置默认值兜底检查 [verification] — 3 条 · 9ms
+  [major] secret-fallback · src/data/payments.mjs:17 — 敏感配置被硬编码默认值兜底：const key = process.env.PAYMENT_SECRET || 'campus-market-payment-secret-dev';
+      提示: 缺失时直接报错，不提供弱默认密钥
+  [major] secret-fallback · src/data/repo/payment.mjs:16 — 敏感配置被硬编码默认值兜底：return process.env.PAYMENT_SIGN_KEY || 'campus-market-pay-sign-key';
+      提示: 缺失时直接报错，不提供弱默认密钥
+  [major] secret-fallback · src/payment/p2-t6-impl.mjs:23 — 敏感配置被硬编码默认值兜底：const DEFAULT_SECRET = process.env.PAYMENT_WEBHOOK_SECRET || 'campus-marketplace
+      提示: 缺失时直接报错，不提供弱默认密钥
+
+✓ shell-injection-guard · 命令注入面检查 [verification] — 0 条 · 9ms
+
+✓ weak-hash-guard · 弱哈希算法检查 [verification] — 0 条 · 8ms
+
+✓ dependency-pin-guard · 依赖版本固定检查 [verification] — 0 条 · 1ms
+
+✓ compose-privileged · Compose 特权模式检查 [verification] — 0 条 · 4ms
+
+✓ go-panic · Go panic 使用检查 [verification] — 0 条 · 3ms
+
+✓ go-sql-concat · Go SQL 拼接注入面 [verification] — 0 条 · 3ms
+
+✓ go-insecure-tls · Go TLS 校验关闭检查 [verification] — 0 条 · 3ms
+
+✓ no-innerhtml-guard · innerHTML 注入面检查 [verification] — 3 条 · 9ms
+  [major] no-innerhtml · src/web/pages.mjs:413 — HTML 注入面：if (pending === 0) { hidden.value = ''; thumbs.innerHTML = ''; return; }
+      提示: 优先 textContent；确需 HTML 时先做白名单净化
+  [major] no-innerhtml · src/web/pages.mjs:428 — HTML 注入面：thumbs.innerHTML = urls.map(function (u) { return '<img src="' + u + '" alt="预览"
+      提示: 优先 textContent；确需 HTML 时先做白名单净化
+  [major] no-innerhtml · src/web/pages.mjs:431 — HTML 注入面：img.onerror = function () { pending -= 1; if (pending === 0) { hidden.value = JS
+      提示: 优先 textContent；确需 HTML 时先做白名单净化
+
+✓ java-empty-catch · Java 空 catch 块检查 [verification] — 0 条 · 5ms
+
+✓ js-document-write · JS document.write 检查 [verification] — 0 条 · 14ms
+
+✓ js-localstorage-secret · JS localStorage 敏感值检查 [verification] — 0 条 · 10ms
+
+✓ py-eval-exec · Python 动态执行检查 [verification] — 0 条 · 4ms
+
+✓ py-bare-except · Python 裸 except 检查 [verification] — 0 条 · 4ms
+
+✓ py-os-system · Python os.system 调用检查 [verification] — 0 条 · 3ms
+
+✓ py-shell-true · Python shell=True 检查 [verification] — 0 条 · 3ms
+
+✓ py-sql-fstring · Python SQL f-string 注入面 [verification] — 0 条 · 4ms
+
+✓ py-verify-false · Python TLS 校验关闭检查 [verification] — 0 条 · 4ms
+
+✓ shell-rm-rf-var · Shell 变量递归删除检查 [verification] — 0 条 · 4ms
+
+✓ shell-curl-pipe-sh · Shell 远程脚本直管检查 [verification] — 0 条 · 4ms
+
+✓ shell-eval-cmd · Shell eval 使用检查 [verification] — 0 条 · 4ms
+
+✓ sql-update-without-where · SQL 无 WHERE 更新检查 [verification] — 0 条 · 3ms
+
+✓ sql-delete-without-where · SQL 无 WHERE 删除检查 [verification] — 0 条 · 3ms
+
+✓ sql-drop-table · SQL DROP TABLE 检查 [verification] — 0 条 · 3ms
+
+✓ terraform-open-cidr · Terraform 全开放 CIDR 检查 [verification] — 0 条 · 3ms
+
+✓ html-button-type-guard · 按钮 type 属性检查 [quality] — 0 条 · 4ms
+
+✓ large-file-guard · 大文件与单文件规模检查 [quality] — 0 条 · 4ms
+
+✓ http-url-guard · 明文 HTTP 地址检查 [quality] — 0 条 · 7ms
+
+✓ console-guard · 生产日志调用检查 [quality] — 2 条 · 9ms
+  [minor] no-console-log · src/data/_smoke.mjs:50 — 生产代码中出现 console 调试调用：console.log('P2.T10 smoke OK');
+      提示: 改用统一日志器或删除
+  [minor] no-console-log · src/web/server.mjs:495 — 生产代码中出现 console 调试调用：console.log(`[web] 校园二手交易平台已启动: http://${HOST}:${PORT} (DB=${DB_PATH})
+      提示: 改用统一日志器或删除
+
+✓ html-img-alt-guard · 图片 alt 属性检查 [quality] — 0 条 · 5ms
+
+✓ html-viewport-guard · 响应式 viewport 检查 [quality] — 0 条 · 4ms
+
+✓ anchor-blank-rel-guard · 新窗口链接安全属性 [quality] — 0 条 · 4ms
+
+✓ todo-guard · 遗留 TODO 注释统计 [quality] — 0 条 · 8ms
+
+✓ hardcoded-ip-guard · 硬编码公网 IP 检查 [quality] — 0 条 · 8ms
+
+✓ ci-action-tag · CI Action 版本固定检查 [quality] — 0 条 · 4ms
+
+✓ cookie-flags-guard · Cookie 安全属性检查 [quality] — 2 条 · 8ms
+  [minor] cookie-flags · src/web/__smoke.mjs:59 — Set-Cookie 缺少属性：HttpOnly / SameSite
+      提示: 补充 HttpOnly; SameSite=Lax/Strict; 生产环境加 Secure
+  [minor] cookie-flags · src/web/server.mjs:208 — Set-Cookie 缺少属性：SameSite
+      提示: 补充 HttpOnly; SameSite=Lax/Strict; 生产环境加 Secure
+
+✓ cors-wildcard-guard · CORS 通配来源检查 [quality] — 0 条 · 8ms
+
+✓ css-important · CSS !important 检查 [quality] — 0 条 · 3ms
+
+✓ css-outline-none · CSS 移除焦点轮廓检查 [quality] — 0 条 · 4ms
+
+✓ dockerfile-add · Dockerfile ADD 指令检查 [quality] — 0 条 · 4ms
+
+✓ dockerfile-apt-recommends · Dockerfile apt 冗余包检查 [quality] — 0 条 · 4ms
+
+✓ go-fmt-print · Go 调试输出检查 [quality] — 0 条 · 4ms
+
+✓ go-context-todo · Go context.TODO 遗留检查 [quality] — 0 条 · 4ms
+
+✓ go-http-no-timeout · Go HTTP Client 超时缺失 [quality] — 0 条 · 5ms
+
+✓ html-title-guard · HTML 标题检查 [quality] — 0 条 · 5ms
+
+✓ html-empty-href · HTML 空链接检查 [quality] — 0 条 · 4ms
+
+✓ html-doctype-guard · HTML 文档类型声明 [quality] — 0 条 · 4ms
+
+✓ html-lang-guard · HTML 语言属性检查 [quality] — 0 条 · 3ms
+
+✓ html-tabindex-positive · HTML 正 tabindex 检查 [quality] — 0 条 · 4ms
+
+✓ duplicate-id-guard · HTML 重复 id 检查 [quality] — 0 条 · 3ms
+
+✓ java-system-out · Java 标准输出调试检查 [quality] — 0 条 · 3ms
+
+✓ java-print-stack-trace · Java 堆栈直出检查 [quality] — 0 条 · 3ms
+
+✓ java-thread-sleep · Java Thread.sleep 检查 [quality] — 0 条 · 3ms
+
+✓ js-alert-call · JS alert 弹窗检查 [quality] — 0 条 · 8ms
+
+✓ js-var-declaration · JS var 声明检查 [quality] — 10 条 · 13ms
+  [minor] js-var-declaration · src/web/pages.mjs:405 — 使用 var 声明：var input = document.getElementById('imageFiles');
+      提示: 改用 const / let
+  [minor] js-var-declaration · src/web/pages.mjs:406 — 使用 var 声明：var hidden = document.getElementById('imagesPayload');
+      提示: 改用 const / let
+  [minor] js-var-declaration · src/web/pages.mjs:407 — 使用 var 声明：var thumbs = document.getElementById('thumbs');
+      提示: 改用 const / let
+  [minor] js-var-declaration · src/web/pages.mjs:410 — 使用 var 声明：var files = Array.prototype.slice.call(input.files || []).slice(0, 3);
+      提示: 改用 const / let
+  [minor] js-var-declaration · src/web/pages.mjs:411 — 使用 var 声明：var urls = [];
+      提示: 改用 const / let
+  [minor] js-var-declaration · src/web/pages.mjs:412 — 使用 var 声明：var pending = files.length;
+      提示: 改用 const / let
+  [minor] js-var-declaration · src/web/pages.mjs:415 — 使用 var 声明：var reader = new FileReader();
+      提示: 改用 const / let
+  [minor] js-var-declaration · src/web/pages.mjs:417 — 使用 var 声明：var img = new Image();
+      提示: 改用 const / let
+  [minor] js-var-declaration · src/web/pages.mjs:419 — 使用 var 声明：var maxW = 720, scale = Math.min(1, maxW / (img.width || 1));
+      提示: 改用 const / let
+  [minor] js-var-declaration · src/web/pages.mjs:420 — 使用 var 声明：var canvas = document.createElement('canvas');
+      提示: 改用 const / let
+
+✓ nginx-server-tokens · Nginx 版本号暴露检查 [quality] — 0 条 · 7ms
+
+✓ py-debug-print · Python 调试输出检查 [quality] — 0 条 · 5ms
+
+✓ py-wildcard-import · Python 通配导入检查 [quality] — 0 条 · 4ms
+
+✓ sql-select-star · SQL SELECT * 检查 [quality] — 0 条 · 3ms
+
+✓ yaml-debug-flag · YAML 调试开关检查 [quality] — 0 条 · 3ms
+
+✓ editorconfig-missing · .editorconfig 缺失检查 [documentation] — 1 条 · 1ms
+  [minor] editorconfig-missing · package.json — 存在 package.json 但缺少 .editorconfig
+      提示: 添加统一缩进 / 换行 / 字符集的 .editorconfig
+
+✓ changelog-guard · 变更日志检查 [documentation] — 1 条 · 1ms
+  [minor] changelog-present — 缺少 CHANGELOG.md
+      提示: 按版本记录变更与验证结论
+
+✓ license-guard · 许可证文件检查 [documentation] — 1 条 · 1ms
+  [minor] license-present — 未找到 LICENSE 文件
+      提示: 明确代码与文档的使用许可
+
+✓ file-header-guard · 源文件头注释检查 [documentation] — 1 条 · 7ms
+  [minor] file-header · src/review/.probe.mjs:1 — 文件缺少头部注释（用途/职责说明）
+
+✓ json-placeholder-value · JSON 占位值检查 [documentation] — 0 条 · 4ms
+
+✓ markdown-unclosed-fence · Markdown 代码块闭合检查 [documentation] — 0 条 · 9ms
+
+✓ readme-usage-guard · README 使用说明检查 [documentation] — 1 条 · 1ms
+  [minor] readme-usage · README.md — README 未包含安装说明
+      提示: 补充安装命令与启动/使用方式
+
+✓ readme-guard · README 完整性检查 [documentation] — 0 条 · 1ms
+
+✓ dockerignore-missing · .dockerignore 缺失检查 [workflow] — 0 条 · 0ms
+
+✓ gitignore-guard · .gitignore 覆盖检查 [workflow] — 1 条 · 1ms
+  [minor] gitignore-present — 缺少 .gitignore（应忽略 node_modules / 构建产物 / .env）
+      提示: 提交最小 .gitignore
+
+✓ lockfile-presence-guard · 锁文件存在性检查 [workflow] — 1 条 · 0ms
+  [minor] lockfile-present · package.json — 存在 package.json 但缺少锁文件（package-lock.json / yarn.lock / pnpm-lock.yaml）
+      提示: 提交锁文件以固定依赖树
+
+✓ placeholder-test-script-guard · 占位测试脚本检查 [workflow] — 0 条 · 1ms
+
+✓ workflow-permissions · CI 工作流权限声明检查 [workflow] — 0 条 · 4ms
+
+✓ dockerfile-root-user · Dockerfile 非 root 用户检查 [workflow] — 0 条 · 1ms
+
+✓ dockerfile-latest-tag · Dockerfile latest 标签检查 [workflow] — 0 条 · 3ms
+
+✓ json-validity-guard · JSON 文件可解析性 [workflow] — 0 条 · 4ms
+
+✓ k8s-latest-image · K8s latest 镜像标签检查 [workflow] — 0 条 · 4ms
+
+✓ package-engines-guard · Node 运行时声明检查 [workflow] — 0 条 · 1ms
+
+✓ package-script-guard · package.json 脚本检查 [workflow] — 0 条 · 1ms
+
+✓ package-meta-guard · package.json 元信息检查 [workflow] — 1 条 · 1ms
+  [minor] package-meta · package.json — package.json 缺少字段：license
+      提示: 补齐基础元信息，方便识别与交付
+
+✓ shell-strict-mode · Shell 严格模式检查 [workflow] — 0 条 · 6ms
+
+✓ tsconfig-strict-guard · TypeScript strict 检查 [workflow] — 0 条 · 1ms
+
+✓ env-example-guard · 环境变量模板检查 [integration] — 0 条 · 1ms
+
+
+[exit 1]

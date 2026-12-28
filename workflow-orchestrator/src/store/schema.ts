@@ -135,6 +135,7 @@ CREATE TABLE IF NOT EXISTS graph_nodes (
   description TEXT NOT NULL DEFAULT '',
   planning_rationale TEXT NOT NULL DEFAULT '',
   requirement_refs_json TEXT NOT NULL DEFAULT '[]',
+  requirement_ownership TEXT,
   input_contract TEXT NOT NULL DEFAULT '',
   output_contract TEXT NOT NULL DEFAULT '',
   file_scope_json TEXT NOT NULL DEFAULT '[]',
@@ -376,11 +377,91 @@ CREATE TABLE IF NOT EXISTS constitution_rules (
   updated_at TEXT NOT NULL
 );
 
+-- 扩展注册中心：插件启用/禁用状态（插件本体位于仓库根 plugins/，此处只存状态）。
+CREATE TABLE IF NOT EXISTS extension_states (
+  id TEXT PRIMARY KEY,
+  enabled INTEGER NOT NULL DEFAULT 1,
+  updated_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS pm_reports (
   workflow_id TEXT PRIMARY KEY REFERENCES workflows(id) ON DELETE CASCADE,
   payload_json TEXT NOT NULL,
   created_at TEXT NOT NULL
 );
+
+-- 方案评审记录：每次评审生成一条不可变快照（按 workflow + review_no 递增）。
+CREATE TABLE IF NOT EXISTS plan_reviews (
+  id TEXT PRIMARY KEY,
+  workflow_id TEXT NOT NULL REFERENCES workflows(id) ON DELETE CASCADE,
+  review_no INTEGER NOT NULL,
+  overall_score INTEGER NOT NULL,
+  grade TEXT NOT NULL,
+  verdict TEXT NOT NULL,
+  target_hash TEXT NOT NULL,
+  reviewer TEXT NOT NULL DEFAULT '',
+  payload_json TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_plan_reviews_wf_no
+  ON plan_reviews(workflow_id, review_no);
+
+-- 方案反馈条目：来源可以是评审器、人工或执行结果回收。
+CREATE TABLE IF NOT EXISTS plan_feedback (
+  id TEXT PRIMARY KEY,
+  workflow_id TEXT NOT NULL REFERENCES workflows(id) ON DELETE CASCADE,
+  review_id TEXT,
+  category TEXT NOT NULL,
+  severity TEXT NOT NULL,
+  origin TEXT NOT NULL,
+  status TEXT NOT NULL,
+  target TEXT NOT NULL DEFAULT '',
+  order_key INTEGER NOT NULL DEFAULT 0,
+  payload_json TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_plan_feedback_wf
+  ON plan_feedback(workflow_id, order_key);
+
+-- 执行期缺陷台账：审校节点返回的混合缺陷逐条建档、派单与核销。
+CREATE TABLE IF NOT EXISTS review_defects (
+  id TEXT PRIMARY KEY,
+  run_id TEXT NOT NULL REFERENCES workflow_runs(id) ON DELETE CASCADE,
+  workflow_id TEXT NOT NULL REFERENCES workflows(id) ON DELETE CASCADE,
+  bug_id TEXT NOT NULL,
+  round INTEGER NOT NULL,
+  seq INTEGER NOT NULL,
+  category TEXT NOT NULL,
+  severity TEXT NOT NULL,
+  status TEXT NOT NULL,
+  target TEXT NOT NULL DEFAULT '',
+  owner_node_code TEXT,
+  payload_json TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_review_defects_bug
+  ON review_defects(run_id, bug_id);
+
+CREATE INDEX IF NOT EXISTS idx_review_defects_run
+  ON review_defects(run_id, round, seq);
+
+-- 变更失效传播：记录「改方案后哪些已完成产物作废」的扫描结果。
+CREATE TABLE IF NOT EXISTS change_invalidations (
+  id TEXT PRIMARY KEY,
+  workflow_id TEXT NOT NULL REFERENCES workflows(id) ON DELETE CASCADE,
+  run_id TEXT NOT NULL,
+  strategy TEXT NOT NULL,
+  payload_json TEXT NOT NULL,
+  scanned_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_change_invalidations_wf
+  ON change_invalidations(workflow_id, scanned_at DESC);
 `;
 
 export const BUILTIN_CAPABILITIES: readonly Omit<
@@ -403,7 +484,8 @@ export const BUILTIN_CAPABILITIES: readonly Omit<
     jsonlParser: 'none',
     permissionFlags: {turbo: [], supervised: [], strict: []},
     envAllowlist: [],
-    defaultModel: 'deepseek-flash',
+    // 2026-12-28：默认 native-api 模型统一使用 deepseek-v4.1-flash（不再默认 v4-pro）。
+    defaultModel: 'deepseek-v4.1-flash',
     supportedRoles: ['lead', 'worker', 'evaluator', 'specialist'],
     maxConcurrentSlots: 6,
     enabled: true,

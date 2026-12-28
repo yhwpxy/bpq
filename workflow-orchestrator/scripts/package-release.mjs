@@ -96,8 +96,8 @@ rmSync(releaseDir, {recursive: true, force: true});
 mkdirSync(releaseDir, {recursive: true});
 
 const demoReadme = [
-  'Workflow Orchestrator — Design-Spec-to-Execution Customizable SE Workbench (v0.2.0)',
-  '====================================================================================',
+  '编排器 — Requirements → Design → Workflow Orchestration Workbench (v0.2.0)',
+  '======================================================================',
   '',
   'Quick Demo Guide (ZH / EN):',
   '',
@@ -108,19 +108,41 @@ const demoReadme = [
   '2. Cross-Platform Portable Web Workbench (Requires Node.js >= 24):',
   '   - Windows: Double-click Start-Demo.bat',
   '   - macOS / Linux: Run ./start-demo.sh',
+  '   - Terminal: node scripts/serve-web.mjs   (default http://127.0.0.1:4190; token printed on start)',
+  '',
+  '3. Orchestrator CLI (bpq, read-only against the running workbench):',
+  '   - node dist/cli/bpq.cjs --help',
+  '   - node dist/cli/bpq.cjs status            # health, engine, counts, active runs',
+  '   - node dist/cli/bpq.cjs engines           # detect local coding CLIs (opencode/claude/codex/gemini/...)',
+  '   - node dist/cli/bpq.cjs templates         # 6 built-in specs (3 general + 3 complex cases)',
+  '   - node dist/cli/bpq.cjs runs --limit 5',
+  '   - node dist/cli/bpq.cjs gate <runId>      # AC results + browser gate + product snapshot (exit 0/1)',
+  '   - node dist/cli/bpq.cjs report <runId> --out report.md',
+  '   - node dist/cli/bpq.cjs extensions        # Extension Center: 89 audit plugins (run --dir <dir>)',
+  '   - node dist/cli/bpq.cjs presets           # 36 provider API presets',
+  '   - node dist/cli/bpq.cjs skills            # 204 skills (4 built-in + 200 skill cards)',
+  '   - node dist/cli/bpq.cjs bench             # V-Bench v2.1 three-axis results (local files)',
+  '',
+  'Native CLI Agent threads (set ORCH_AGENT_CMD when starting the workbench):',
+  '   - ORCH_AGENT_CMD=node scripts/opencode-cli-agent.mjs   (OpenCode CLI)',
+  '   - ORCH_AGENT_CMD=node scripts/claude-cli-agent.mjs     (Claude Code CLI)',
+  '   - ORCH_AGENT_CMD=node scripts/codex-cli-agent.mjs      (OpenAI Codex CLI)',
+  '   - ORCH_AGENT_CMD=node scripts/gemini-cli-agent.mjs     (Gemini CLI)',
   '',
   'What to explore inside the Workbench:',
   '  - Design Studio (编排设计台):',
-  '    Click "+ Import Design Spec" to switch between 3 built-in product test cases',
+  '    Click "+ Import Design Spec" to switch between 6 built-in specs (3 general +',
+  '    3 complex cases: campus marketplace, smart ticketing, online course platform)',
   '    or upload any custom .md/.txt Design Spec, customize the SE workflow template',
   '    (Human Gate / Security Pass / QA / DDD Guard / Parallelism), inspect PM Agent',
   '    decomposition modules & Twin-Graph, export WBS/Mermaid/JSON, run Trial -> Lock v1.0.',
   '  - Live Orchestrator (实时编排控制台):',
-  '    Launch a live run, inspect Token & USD telemetry, Ebbinghaus Re-hydration capsule,',
-  '    step transcripts/checkpoints, or test Pause/Resume/GhostNode/Restore.',
+  '    Launch a live run, inspect Token & USD telemetry, re-hydration capsule,',
+  '    step transcripts/checkpoints, gate evidence (AC commands + independent Edge',
+  '    browser gate + product snapshot), or test Pause/Resume/GhostNode/Restore.',
   '  - Capabilities / SkillsBank / MCP / DDD + Runs & Constitution Tabs:',
-  '    Edit sovereignSoul prompts, run Sleep-Time Dreaming, probe MCP tools, manage DDD',
-  '    forbidden aliases, and enforce Engineering Constitution blocked-command guardrails.',
+  '    Edit sovereignSoul prompts, probe MCP tools, manage DDD forbidden aliases, and',
+  '    enforce Engineering Constitution blocked-command guardrails.',
   '  - Top-right controls: Switch ZH / EN language or press Ctrl+K.',
   '',
   'Note: Live multi-node execution with Git worktree isolation uses `git` on PATH.',
@@ -133,6 +155,7 @@ const webStageName = `WorkflowOrchestrator-v${pkgVersion}-portable-web`;
 const webStage = join(releaseDir, webStageName);
 mkdirSync(join(webStage, 'dist', 'server'), {recursive: true});
 mkdirSync(join(webStage, 'dist', 'renderer'), {recursive: true});
+mkdirSync(join(webStage, 'dist', 'cli'), {recursive: true});
 mkdirSync(join(webStage, 'scripts'), {recursive: true});
 
 cpSync(
@@ -145,17 +168,39 @@ cpSync(
   {recursive: true},
 );
 cpSync(
+  resolve(root, 'dist/cli/bpq.cjs'),
+  join(webStage, 'dist', 'cli', 'bpq.cjs'),
+);
+cpSync(
   resolve(root, 'scripts/serve-web.mjs'),
   join(webStage, 'scripts', 'serve-web.mjs'),
 );
+// 原生 CLI 线程包装器位于仓库根 scripts/（与 ORCH_AGENT_CMD 的 `node <repo>/scripts/...` 路径一致）。
+for (const script of [
+  'opencode-cli-agent.mjs',
+  'cli-agent-core.mjs',
+  'claude-cli-agent.mjs',
+  'codex-cli-agent.mjs',
+  'gemini-cli-agent.mjs',
+]) {
+  cpSync(resolve(root, '..', 'scripts', script), join(webStage, 'scripts', script));
+}
+// 扩展中心资产：审计插件包、技能卡、脚手架模板、案例规格（随发布包解压即可用）。
+for (const dir of ['plugins', 'skills', 'scaffolds', 'cases']) {
+  const srcDir = resolve(root, '..', dir);
+  if (existsSync(srcDir)) {
+    cpSync(srcDir, join(webStage, dir), {recursive: true});
+  }
+}
 writeFileSync(
   join(webStage, 'package.json'),
   JSON.stringify(
     {
-      name: 'workflow-orchestrator-demo',
+      name: 'bpq-workbench-demo',
       version: pkgVersion,
       private: true,
       type: 'module',
+      bin: {bpq: 'dist/cli/bpq.cjs'},
     },
     null,
     2,
@@ -257,6 +302,12 @@ if (electronSrc) {
   const dstExe = join(winStage, 'WorkflowOrchestrator.exe');
   if (existsSync(srcExe)) {
     renameSync(srcExe, dstExe);
+  }
+  for (const dir of ['plugins', 'skills', 'scaffolds', 'cases']) {
+    const srcDir = resolve(root, '..', dir);
+    if (existsSync(srcDir)) {
+      cpSync(srcDir, join(winStage, dir), {recursive: true});
+    }
   }
   writeFileSync(join(winStage, 'README-DEMO.txt'), demoReadme, 'utf8');
 

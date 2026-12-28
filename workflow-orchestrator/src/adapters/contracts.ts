@@ -6,6 +6,7 @@ import type {
   AgentRole,
   CapabilityAdapterManifest,
   CapabilityHealthProfile,
+  EvidenceRequirement,
   PermissionTier,
   SlotLoadSnapshot,
 } from '../shared/types.ts';
@@ -35,6 +36,7 @@ export interface CapabilityInvocationRequest {
   readonly userPrompt: string;
   readonly gateCommand?: string | null;
   readonly fileScope: readonly string[];
+  readonly evidenceRequirements?: readonly EvidenceRequirement[];
   readonly readOnly: boolean;
   readonly textOnly?: boolean;
   readonly responseFormat?: 'json_object';

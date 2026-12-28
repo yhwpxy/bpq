@@ -1,3 +1,4 @@
+import {spawn, type ChildProcess} from 'node:child_process';
 import {
   copyFileSync,
   lstatSync,
@@ -7,10 +8,97 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
+import {get as httpGet} from 'node:http';
+import {createServer as createNetServer} from 'node:net';
 import {extname, isAbsolute, join, relative, resolve, sep, win32} from 'node:path';
 import {deflateRawSync} from 'node:zlib';
 import {OrchestratorError} from '../shared/errors.ts';
 import type {GoalSpec, GraphNode, NodeAttemptRecord} from '../shared/types.ts';
+
+const LIVE_PREVIEW_ENTRY = 'src/web/server.mjs';
+const GENERATED_PREVIEW_PATH = '_preview/index.html';
+const LIVE_PREVIEW_READY_TIMEOUT_MS = 15_000;
+
+interface LivePreviewInstance {
+  readonly child: ChildProcess;
+  readonly port: number;
+  readonly url: string;
+}
+
+function normalizeCommandPath(value: string): string {
+  return value.replace(/\\/gu, '/').replace(/^\.\//u, '');
+}
+
+/** 只接受形如 `node src/web/server.mjs [args]` 的简单启动命令，避免把任意脚本当预览服务启动。 */
+function parseNodeStartCommand(command: string): string[] | null {
+  const tokens = command.match(/"[^"]*"|'[^']*'|[^\s]+/gu);
+  if (!tokens?.length) return null;
+  const args = tokens.map(token => {
+    if (
+      token.length >= 2 &&
+      ((token.startsWith('"') && token.endsWith('"')) ||
+        (token.startsWith("'") && token.endsWith("'")))
+    ) {
+      return token.slice(1, -1);
+    }
+    return token;
+  });
+  const executable = args[0]?.toLowerCase();
+  if (executable !== 'node' && executable !== 'node.exe') return null;
+  return args.slice(1);
+}
+
+function reserveLoopbackPort(): Promise<number> {
+  return new Promise((resolvePort, reject) => {
+    const probe = createNetServer();
+    probe.once('error', reject);
+    probe.listen(0, '127.0.0.1', () => {
+      const address = probe.address();
+      const port =
+        typeof address === 'object' && address !== null ? address.port : 0;
+      probe.close(() => {
+        if (port > 0) resolvePort(port);
+        else reject(new Error('无法分配本地预览端口'));
+      });
+    });
+  });
+}
+
+function probeLoopbackHttp(port: number): Promise<boolean> {
+  return new Promise(resolveProbe => {
+    const request = httpGet(
+      {
+        host: '127.0.0.1',
+        port,
+        path: '/',
+        agent: false,
+        timeout: 1_000,
+      },
+      response => {
+        response.resume();
+        resolveProbe((response.statusCode ?? 500) < 500);
+      },
+    );
+    request.on('timeout', () => {
+      request.destroy();
+      resolveProbe(false);
+    });
+    request.on('error', () => resolveProbe(false));
+  });
+}
+
+async function waitForLivePreview(
+  child: ChildProcess,
+  port: number,
+): Promise<boolean> {
+  const deadline = Date.now() + LIVE_PREVIEW_READY_TIMEOUT_MS;
+  while (Date.now() < deadline) {
+    if (child.exitCode !== null) return false;
+    if (await probeLoopbackHttp(port)) return true;
+    await new Promise<void>(resolveWait => setTimeout(resolveWait, 150));
+  }
+  return false;
+}
 
 export interface ProductTaskSummary {
   nodeId: string;
@@ -170,7 +258,7 @@ function makeTree(root: string, prefix = ''): ProductTreeNode[] {
     });
 }
 
-function buildAcResults(input: SnapshotProductInput, nodes: GraphNode[]): ProductAcResult[] {
+export function buildAcResults(input: SnapshotProductInput, nodes: GraphNode[]): ProductAcResult[] {
   const latest = new Map<string, ProductAttempt>();
   for (const attempt of input.attempts) {
     if (attempt.runId !== input.runId) continue;
@@ -204,8 +292,25 @@ function buildAcResults(input: SnapshotProductInput, nodes: GraphNode[]): Produc
       }
       return {node, attempt, status};
     });
-    const status = results.some(result => result.status === 'failed') ? 'failed' :
-      results.length && results.every(result => result.status === 'passed') ?
+    // AC 的最终判定以验收门禁为准。原生 API 的执行节点 attempt 没有 gatePassed
+    // 字段，若要求所有关联实现节点都带该字段，复杂案例即使门禁与 12 条 AC 全绿，
+    // 产物清单仍会显示 unverified（真实跑通 run-e8ddf221 时出现过）。
+    const gateResults = linked
+      .filter(node => node.kind === 'gate_shell')
+      .map(node => {
+        const attempt = latest.get(node.id);
+        let gateStatus: ProductAcResult['status'] = 'unverified';
+        if (node.status === 'failed' || attempt?.status === 'failed' ||
+          attempt?.gatePassed === false) {
+          gateStatus = 'failed';
+        } else if (node.status === 'succeeded' && attempt?.status === 'succeeded') {
+          gateStatus = 'passed';
+        }
+        return gateStatus;
+      });
+    const statusCandidates = gateResults.length > 0 ? gateResults : results.map(result => result.status);
+    const status = statusCandidates.some(value => value === 'failed') ? 'failed' :
+      statusCandidates.length > 0 && statusCandidates.every(value => value === 'passed') ?
         'passed' : 'unverified';
     const evidence = results.map(({node, attempt}) => {
       const text = attempt?.gateOutput || attempt?.errorMessage || attempt?.outputSummary;
@@ -350,11 +455,18 @@ ${bannerBlock(manifest)}
 }
 
 export class ProductManager {
+  private readonly livePreviews = new Map<string, LivePreviewInstance>();
+  private readonly livePreviewStarts = new Map<
+    string,
+    Promise<LivePreviewInstance | null>
+  >();
+
   constructor(private readonly dataDir: string) {}
 
   async snapshotRunProduct(input: SnapshotProductInput): Promise<ProductManifest> {
     validateId(input.workflowId);
     validateId(input.runId);
+    this.stopLivePreviews(input.runId);
     const source = resolve(input.worktreePath);
     if (!isDirectory(source)) {
       throw new OrchestratorError('NOT_FOUND', '产物工作目录不存在', 404);
@@ -464,6 +576,125 @@ export class ProductManager {
       throw new OrchestratorError('NOT_FOUND', '未找到该运行的产物记录', 404);
     }
     return JSON.parse(readFileSync(path, 'utf8')) as ProductManifest;
+  }
+
+  /**
+   * 启动产物的真实 Web 服务并返回可访问 URL。
+   *
+   * 当前快照预览器会优先打包 TS/JS 入口做静态预览；对服务端渲染的产物，
+   * 打包 `src/index.ts` 只会得到无法挂载页面的空壳。若产物声明了标准
+   * `src/web/server.mjs` 启动入口，则改为按需启动真实服务，让预览按钮
+   * 打开浏览器可直接操作的页面。非此类产物返回 null，保留静态预览。
+   */
+  async ensureLivePreview(runId: string): Promise<string | null> {
+    validateId(runId);
+    const existing = this.livePreviews.get(runId);
+    if (existing) {
+      if (existing.child.exitCode === null) return existing.url;
+      this.livePreviews.delete(runId);
+    }
+    const pending = this.livePreviewStarts.get(runId);
+    if (pending) return (await pending)?.url ?? null;
+    const launching = this.launchLivePreview(runId)
+      .catch(() => null)
+      .finally(() => {
+        this.livePreviewStarts.delete(runId);
+      });
+    this.livePreviewStarts.set(runId, launching);
+    const started = await launching;
+    return started?.url ?? null;
+  }
+
+  /** 停止指定运行或全部按需启动的预览服务。 */
+  stopLivePreviews(runId?: string): void {
+    const ids = runId ? [runId] : Array.from(this.livePreviews.keys());
+    for (const id of ids) {
+      const instance = this.livePreviews.get(id);
+      if (!instance) continue;
+      this.livePreviews.delete(id);
+      try {
+        instance.child.kill();
+      } catch {
+        // 预览服务清理失败不阻断宿主停止。
+      }
+    }
+  }
+
+  private livePreviewLaunchConfig(
+    runId: string,
+  ): {readonly cwd: string; readonly args: string[]} | null {
+    const manifest = this.getManifest(runId);
+    if (
+      manifest.previewPath &&
+      manifest.previewPath !== GENERATED_PREVIEW_PATH
+    ) {
+      return null;
+    }
+    const filesDir = this.getFilesDir(runId);
+    const packageJsonPath = join(filesDir, 'package.json');
+    if (!lstatIfPresent(packageJsonPath)?.isFile()) return null;
+    let packageJson: {scripts?: {start?: unknown}};
+    try {
+      packageJson = JSON.parse(readFileSync(packageJsonPath, 'utf8')) as {
+        scripts?: {start?: unknown};
+      };
+    } catch {
+      return null;
+    }
+    const start = packageJson.scripts?.start;
+    if (typeof start !== 'string') return null;
+    const args = parseNodeStartCommand(start);
+    if (!args?.length) return null;
+    const entry = args.find(
+      arg => normalizeCommandPath(arg) === LIVE_PREVIEW_ENTRY,
+    );
+    if (!entry) return null;
+    if (!lstatIfPresent(join(filesDir, entry))?.isFile()) return null;
+    return {cwd: filesDir, args};
+  }
+
+  private async launchLivePreview(
+    runId: string,
+  ): Promise<LivePreviewInstance | null> {
+    const config = this.livePreviewLaunchConfig(runId);
+    if (!config) return null;
+    const port = await reserveLoopbackPort();
+    const child = spawn(process.execPath, config.args, {
+      cwd: config.cwd,
+      env: {...process.env, PORT: String(port), HOST: '127.0.0.1'},
+      stdio: ['ignore', 'ignore', 'ignore'],
+      windowsHide: true,
+    });
+    let spawnFailed = false;
+    child.once('error', () => {
+      spawnFailed = true;
+    });
+    let ready = false;
+    try {
+      ready = await waitForLivePreview(child, port);
+    } catch {
+      ready = false;
+    }
+    if (!ready || spawnFailed) {
+      try {
+        child.kill();
+      } catch {
+        // 忽略已退出子进程的 kill 错误。
+      }
+      return null;
+    }
+    const instance: LivePreviewInstance = {
+      child,
+      port,
+      url: `http://127.0.0.1:${port}/`,
+    };
+    this.livePreviews.set(runId, instance);
+    child.once('exit', () => {
+      if (this.livePreviews.get(runId) === instance) {
+        this.livePreviews.delete(runId);
+      }
+    });
+    return instance;
   }
 
   private getFilesDir(runId: string): string {

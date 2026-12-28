@@ -1,0 +1,16 @@
+WF-006 · WF · 多波次原生 CLI Agent 线程 — 相似推荐（并行 + 集成 + 门禁）
+工作流 wf-e1ab319b · 状态 locked · 当前版本 v1 (ver-ef91cc9c) · 权限 supervised · 最大返工 1
+目标: # 校园二手交易平台 v2 · 多波次原生 CLI Agent 线程 在隔离 git worktree 中用原生 OpenCode CLI Agent 线程并行完成两个独立模块（前端「相似商品推荐」区块…
+规模: 需求 3 · 验收标准 3 · 节点 6（可执行 6：start 1 / task 3 / done 1 / gate_shell 1）· 边 6
+执行线程: control 2 / agent-coder 3 / tool 1
+校验: 通过（错误 0 · 警告 0 · 提示 2）· 试运行: 通过
+验收标准:
+  AC-01   Given 前端相似商品推荐区块完成 When 执行 `node --test --test-force-exit --t… → node --test --test-force-exit --test-timeout=30000 test/ui-smoke.test.mjs test/marketplace-v2.test.mjs
+  AC-02   Given 领域模块 findSimilarProducts 与其单元测试完成 When 执行 `node --test … → node --test --test-force-exit --test-timeout=30000 test/search-related.test.mjs
+  AC-03   Given 详情页复用 findSimilarProducts 且端到端测试完成 When 执行 `node --tes… → node --test --test-force-exit --test-timeout=30000 test/ui-smoke.test.mjs test/marketplace-v2.test.mjs test/search-related.test.mjs test/similar-products.test.mjs
+任务节点:
+  code   executor     capability   标题                                            reqs  fileScope
+  -----  -----------  -----------  ----------------------------------------------  ----  ----------------------------
+  P2.T1  agent-coder  agent-coder  前端：商品详情「相似商品推荐」区块（CLI 线程 …     2  src/web/**
+  CLI.B  agent-coder  agent-coder  领域与单元测试：相似商品查询 findSimilarProdu…     2  src/search/related.mjs,test…
+  CLI.C  agent-coder  agent-coder  集成与端到端测试：详情页复用 findSimilarProdu…     2  src/web/pages.mjs,test/simi…

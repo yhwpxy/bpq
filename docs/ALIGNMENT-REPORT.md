@@ -1,4 +1,4 @@
-# BPQ 功能对齐报告
+# 编排器功能对齐报告
 
 > 2026-12-03：新增独立第二部分页面，修复重复门禁、资源超时与真实模型执行问题。原137个参考文件继续逐项校验，修改记入 localFixes；唯一新增视图单独记入带精确哈希的 localAdditions，未登记源码仍拒绝。最新在线证据见 [2026-12-03验收记录](acceptance/2026-12-03/REPORT.md)。
 
@@ -8,7 +8,7 @@
 
 ## 结论与范围
 
-三个子系统直接移植，137 个参考文件（包括全部业务源码、测试、样式、锁文件、原文档、示例与历史证据）逐字节一致。没有重新设计领域模型、路由、SSE、状态机、页面或 Git Worktree 行为。BPQ 身份保留在远程仓库、Git 历史、根 package.json 与中文 README；内部产品显示名称继续沿用参考工作台。
+三个子系统直接移植，137 个参考文件（包括全部业务源码、测试、样式、锁文件、原文档、示例与历史证据）逐字节一致。没有重新设计领域模型、路由、SSE、状态机、页面或 Git Worktree 行为。远程仓库名、Git 历史、根 package.json 包名与 `BPQ_*` 环境变量保留原技术标识；界面、文档与送审材料中的产品名称统一为「编排器」。
 
 本次完成源码一致性、真实构建、参考测试、数据库及路由差分、Web 页面交互和 macOS Electron 启动检查。没有发现移植引入的业务行为差异。商业在线模型的输出质量、所有第三方 CLI/ACP/MCP 服务及 Windows/Linux 桌面运行未做实测；这些边界不以源码相同或协议夹具测试代替。
 
@@ -16,7 +16,7 @@
 
 下表 WO 指 `workflow-orchestrator/`。优先级表示迁移依赖顺序，最终状态“已对齐”表示参考实现已原样移植；各项测试覆盖见后文，不表示穷尽全部外部环境。
 
-| 功能点 | 参考实现位置 | BPQ 原状 | 差距与实现路径 | 优先级 | 最终状态 |
+| 功能点 | 参考实现位置 | 编排器原状 | 差距与实现路径 | 优先级 | 最终状态 |
 | --- | --- | --- | --- | --- | --- |
 | 三子系统工程与构建 | 三子系统目录、WO/scripts | 部分实现 | Vue/Express workspace 迁到参考组织；锁文件、构建脚本不改 | P0 | 已对齐 |
 | Node/React/Electron 依赖 | WO/package*.json | 部分实现 | 保留参考精确锁定版本，根命令仅转发 | P0 | 已对齐 |
@@ -52,14 +52,14 @@
 | 日志、审计、证据检索 | WO/src/store、RunsAuditView.tsx | 部分实现 | SQLite 会话、尝试、FTS 和审计 | P1 | 已对齐 |
 | Skills、MCP、DDD、工程规则 | WO/src/core、src/store、src/engines/dreaming.ts | 缺失 | 参考数据结构与管理接口原样移植 | P2 | 已对齐 |
 | 演示、预设和双语 | requirements-engineering/src/demo.ts、WO/src/core/presets.ts、renderer/src/i18n.ts | 部分实现 | 全部内置数据及文案保留 | P2 | 已对齐 |
-| 使用说明与 BPQ 启动入口 | 根 README.md、package.json、scripts | 部分实现 | 中文说明、根目录快捷命令、对照验收工具 | P2 | 必要适配，业务语义不变 |
+| 使用说明与 编排器启动入口 | 根 README.md、package.json、scripts | 部分实现 | 中文说明、根目录快捷命令、对照验收工具 | P2 | 必要适配，业务语义不变 |
 | 旧 Plan JSON | 旧 shared/schema.js 等 | 已实现 | 按用户要求移除兼容入口，可从 Git 历史查看旧实现 | P2 | 明确不兼容 |
 
 ## 文件映射与契约清单
 
 完整的 137 行「参考文件 → 当前文件」映射、目录职责和全部参考文档索引见 [REFERENCE-INVENTORY.md](REFERENCE-INVENTORY.md)。三个子系统的路径保持同名，例如：
 
-| 参考项目文件 | BPQ 文件 |
+| 参考项目文件 | 编排器文件 |
 | --- | --- |
 | requirements-engineering/src/pipeline.ts | requirements-engineering/src/pipeline.ts |
 | requirements-engineering/src/repository.ts | requirements-engineering/src/repository.ts |
@@ -81,7 +81,7 @@
 | 检查 | 结果与实际覆盖 |
 | --- | --- |
 | 参考依赖安装 | npm ci 成功；保留原锁文件 |
-| 参考和 BPQ 类型/构建 | 服务端及 React 类型检查、生产构建通过；前端 JS/CSS 产物同名同尺寸 |
+| 参考和 编排器类型/构建 | 服务端及 React 类型检查、生产构建通过；前端 JS/CSS 产物同名同尺寸 |
 | 编排门禁（两边） | fullstack-smoke、orchestrator-and-sandbox、planner-and-validator 全部通过 |
 | HAMA/软件设计（两边） | 14/14 测试通过，无失败、取消或跳过 |
 | 源码及原资源一致性 | 137/137 文件 SHA-256 一致 |
@@ -91,11 +91,11 @@
 | SSE | 两边 connected 帧一致；运行 UI 显示实时连接 |
 | 五个主视图 | 两边逐页打开、保存截图，对照导航、表单和空状态 |
 | Web 编排操作 | 两边均试运行→锁版→发布成功；15 节点成功、2 个条件跳过 |
-| HAMA 页面 | BPQ 校园演示完成澄清、评价、批准、PRD 确认与基线发布 |
+| HAMA 页面 | 编排器校园演示完成澄清、评价、批准、PRD 确认与基线发布 |
 | 软件设计页面 | 本地协议夹具环境完成输入、正文、修订、送审、确认、结构化 PM 输入及交接跳转；显示 PM 已签收，2 需求/4 AC 保留 |
 | 语言切换 | 中英文导航正常切换 |
 | Electron/macOS | ORCH_SMOKE_EXIT=1 启动并在 did-finish-load 后退出，退出码 0 |
-| Git 历史 | 新分支基于 BPQ 原 main，无重建仓库、无 force push |
+| Git 历史 | 新分支基于 编排器原 main，无重建仓库、无 force push |
 
 证据位于 [acceptance/](acceptance/)：`check.txt`、`reference-domain-tests.txt`、`parity-results.json`、`schema-inventory.json`、`desktop-check.txt` 和页面截图。根 `scripts/ui-fixture.mjs` 可复现软件设计 UI 验收环境，它只调用参考测试夹具和真实领域服务，不替换生产实现。
 
@@ -103,7 +103,7 @@
 
 ## 保留的参考行为与必要差异
 
-1. 业务文件零修改；BPQ 仅增加根目录命令、中文使用说明、验收与映射材料。默认 Web 端口继续为 4190；对照测试使用独立端口和临时数据目录，不改变默认配置。
+1. 业务文件零修改；编排器仅增加根目录命令、中文使用说明、验收与映射材料。默认 Web 端口继续为 4190；对照测试使用独立端口和临时数据目录，不改变默认配置。
 2. 示例工程首次启动仅登记数据库记录，首次运行才创建 Git 目录。此前生成设计会提示目标目录不存在；README 已明确先执行一次示例工作流。
 3. demo 需求基线不可用于正式设计确认或 PM 签收；真实链路需要 live 模式。测试使用本地协议夹具，审批标注为模拟，未使用真实密钥。
 4. 无密钥时编排器生成确定性示例产物；该成功状态不能代表目标业务产品已完整开发。HAMA live 与设计生成仍要求可用模型配置。

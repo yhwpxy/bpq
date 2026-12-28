@@ -5,15 +5,20 @@
   "description": "Requirements-to-Execution Real-Time Workflow Orchestration Subsystem",
   "type": "module",
   "main": "dist/electron/main.cjs",
+  "bin": {
+    "bpq": "dist/cli/bpq.cjs"
+  },
   "engines": {
     "node": ">=24.0.0"
   },
   "scripts": {
+    "bpq": "node dist/cli/bpq.cjs",
     "dev": "node --env-file-if-exists=../.env scripts/dev.mjs",
     "build": "node scripts/build.mjs",
     "package:release": "node scripts/package-release.mjs",
     "start": "node --env-file-if-exists=../.env scripts/start.mjs",
     "start:web": "node --env-file-if-exists=../.env scripts/serve-web.mjs",
+    "demo:plan-feedback": "node --experimental-transform-types scripts/demo-plan-feedback.mts",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.renderer.json --noEmit",
     "lint": "gts lint",
     "format": "gts fix",

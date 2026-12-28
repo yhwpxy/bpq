@@ -1,0 +1,226 @@
+{"ts":"2026-12-28T03:18:06.601Z","level":"info","event":"auth.login","actorId":2,"role":"student","created":true,"mode":"sandbox","requestId":"3b86177f-a55f-4e5b-a728-7d3a43516f23"}
+{"ts":"2026-12-28T03:18:06.604Z","level":"info","event":"http.request","requestId":"3b86177f-a55f-4e5b-a728-7d3a43516f23","method":"POST","path":"/api/auth/login","status":200,"durationMs":13.106}
+{"ts":"2026-12-28T03:18:06.623Z","level":"info","event":"auth.login","actorId":3,"role":"student","created":true,"mode":"sandbox","requestId":"9949869f-ee09-4bc3-9332-4f2c9f4570bb"}
+{"ts":"2026-12-28T03:18:06.624Z","level":"info","event":"http.request","requestId":"9949869f-ee09-4bc3-9332-4f2c9f4570bb","method":"POST","path":"/api/auth/login","status":200,"durationMs":3.497}
+{"ts":"2026-12-28T03:18:06.640Z","level":"info","event":"auth.login","actorId":4,"role":"student","created":true,"mode":"sandbox","requestId":"fe759903-20c7-4afc-83fc-e26f6262c72b"}
+{"ts":"2026-12-28T03:18:06.641Z","level":"info","event":"http.request","requestId":"fe759903-20c7-4afc-83fc-e26f6262c72b","method":"POST","path":"/api/auth/login","status":200,"durationMs":7.561}
+{"ts":"2026-12-28T03:18:06.648Z","level":"info","event":"auth.login","actorId":5,"role":"admin","created":true,"mode":"sandbox","requestId":"c74b0a99-b5eb-492c-a425-41f6128e5fe4"}
+{"ts":"2026-12-28T03:18:06.649Z","level":"info","event":"http.request","requestId":"c74b0a99-b5eb-492c-a425-41f6128e5fe4","method":"POST","path":"/api/auth/login","status":200,"durationMs":2.984}
+{"ts":"2026-12-28T03:18:06.677Z","level":"info","event":"http.request","requestId":"92f1730b-fb9f-46e0-8320-1ecc81dabff9","method":"POST","path":"/api/products","status":201,"durationMs":7.595,"actorId":2,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.685Z","level":"info","event":"http.request","requestId":"19d892f8-4800-43f6-b050-b2770bac975a","method":"POST","path":"/api/admin/products/5/approve","status":200,"durationMs":3.068,"actorId":5,"actorRole":"admin"}
+{"ts":"2026-12-28T03:18:06.696Z","level":"info","event":"order.created","orderNo":"ORD2026122803180658DC9E10","checkoutGroupNo":"CHK202612280318067A7CE5","buyerId":3,"sellerId":2,"totalAmountCents":1500,"requestId":"385a26df-cbd5-447e-a50c-c0b1dc933d42","actorId":3,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.697Z","level":"info","event":"http.request","requestId":"385a26df-cbd5-447e-a50c-c0b1dc933d42","method":"POST","path":"/api/orders","status":201,"durationMs":6.473,"actorId":3,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.704Z","level":"info","event":"http.request","requestId":"7fc4f63c-d743-4873-b5b3-63dea56c3630","method":"POST","path":"/api/products","status":201,"durationMs":3.158,"actorId":2,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.710Z","level":"info","event":"http.request","requestId":"0ea7a14c-f0c5-40a3-bcb1-7d231f1cc5b2","method":"POST","path":"/api/admin/products/6/approve","status":200,"durationMs":2.471,"actorId":5,"actorRole":"admin"}
+{"ts":"2026-12-28T03:18:06.717Z","level":"info","event":"order.created","orderNo":"ORD2026122803180672CA5533","checkoutGroupNo":"CHK20261228031806708077","buyerId":4,"sellerId":2,"totalAmountCents":1500,"requestId":"65d222fd-0338-4385-8aff-33450080d633","actorId":4,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.718Z","level":"info","event":"http.request","requestId":"65d222fd-0338-4385-8aff-33450080d633","method":"POST","path":"/api/orders","status":201,"durationMs":3.925,"actorId":4,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.730Z","level":"info","event":"http.request","requestId":"edf845d1-4556-4da5-81a8-d1967a886f0c","method":"POST","path":"/api/orders/1/messages","status":201,"durationMs":3.586,"actorId":3,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.735Z","level":"info","event":"http.request","requestId":"edfb930f-7ee8-4b0c-9350-13b9a4e5055f","method":"POST","path":"/api/orders/1/messages","status":201,"durationMs":2.26,"actorId":2,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.740Z","level":"info","event":"http.request","requestId":"4ad70272-e63c-49b6-ba0a-352c43d8cabd","method":"POST","path":"/api/orders/1/messages","status":201,"durationMs":2.091,"actorId":3,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.750Z","level":"info","event":"http.request","requestId":"892b85a7-a335-4f57-9fa4-bbfe24f57f2d","method":"POST","path":"/api/orders/2/messages","status":201,"durationMs":2.337,"actorId":4,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.759Z","level":"info","event":"http.request","requestId":"b433afa0-eda4-4b0b-ab5f-8e716672cfb0","method":"GET","path":"/api/notice/conversations","status":200,"durationMs":6.681,"actorId":3,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.764Z","level":"info","event":"http.request","requestId":"360da6d6-fa6c-4281-a1b2-e06e9efe7f9d","method":"GET","path":"/api/notice/conversations","status":200,"durationMs":2.309,"actorId":2,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.769Z","level":"info","event":"http.request","requestId":"48e70b73-abc8-480c-a07d-abc393dcc1e6","method":"GET","path":"/api/notice/conversations","status":200,"durationMs":1.915,"actorId":4,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.774Z","level":"info","event":"http.request","requestId":"6e0715d6-003d-4dc5-9011-4032a9d0010c","method":"POST","path":"/api/orders/ORD2026122803180658DC9E10/messages/read","status":200,"durationMs":2.241,"actorId":3,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.779Z","level":"info","event":"http.request","requestId":"febd9aee-b575-405d-b2bb-b3ab90aa89a3","method":"POST","path":"/api/orders/1/messages","status":201,"durationMs":2.075,"actorId":2,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.783Z","level":"info","event":"http.request","requestId":"99b106cc-944e-4b08-9871-cbd7a2dcedb4","method":"GET","path":"/api/orders/1/messages","status":200,"durationMs":2.149,"actorId":3,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.787Z","level":"info","event":"http.request","requestId":"a9edeb0b-c9b9-47c4-99d7-8aa5dc07af55","method":"POST","path":"/api/orders/1/messages/read","status":200,"durationMs":1.588,"actorId":3,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.792Z","level":"info","event":"http.request","requestId":"3cb93d60-9a64-4ec1-a9ab-008ffb8271b2","method":"POST","path":"/api/orders/1/messages/read","status":200,"durationMs":2.689,"actorId":3,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.798Z","level":"info","event":"http.request","requestId":"cdaeeeff-c885-49e8-b4c6-06f43b4ee3cf","method":"POST","path":"/api/orders/1/messages/read","status":400,"durationMs":2.275,"actorId":3,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.803Z","level":"info","event":"http.request","requestId":"f3755424-c469-4f62-bbe3-7b51865805a4","method":"POST","path":"/api/orders/1/messages/read","status":403,"durationMs":1.891,"actorId":4,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.806Z","level":"info","event":"http.request","requestId":"2f84f672-c25d-493e-8ba7-926291c1b27b","method":"GET","path":"/api/notifications","status":400,"durationMs":1.419,"actorId":3,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.809Z","level":"info","event":"http.request","requestId":"471bcbc0-fe0a-4d75-8e1f-dc7ac3b2e98f","method":"GET","path":"/api/notifications","status":400,"durationMs":0.937,"actorId":3,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.812Z","level":"info","event":"http.request","requestId":"33f691bb-eae5-4f38-aa30-af9b0baf2ca9","method":"GET","path":"/api/notifications","status":200,"durationMs":1.432,"actorId":2,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.816Z","level":"info","event":"http.request","requestId":"04351736-446b-4790-b3d5-a43378b58ab5","method":"POST","path":"/api/notifications/read-all","status":200,"durationMs":1.769,"actorId":2,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.820Z","level":"info","event":"http.request","requestId":"f9adbb9b-9735-49a1-bf98-e9a952ad83de","method":"POST","path":"/api/notifications/read-all","status":200,"durationMs":1.633,"actorId":2,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.822Z","level":"info","event":"http.request","requestId":"c4702e7d-34ea-4d26-8b26-8b66a83842cf","method":"GET","path":"/api/notifications","status":200,"durationMs":0.974,"actorId":2,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.825Z","level":"info","event":"http.request","requestId":"a18456c1-3e4a-4742-8ca7-5fa5a2ea0976","method":"POST","path":"/api/notifications/read-all","status":403,"durationMs":1.271,"actorId":4,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.828Z","level":"info","event":"http.request","requestId":"eb914ca8-81e3-42f9-ab3b-fd80db486c37","method":"GET","path":"/api/notifications","status":200,"durationMs":0.856,"actorId":2,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.830Z","level":"info","event":"http.request","requestId":"3d7368a4-f0c3-44cc-9854-4ead25fb51f6","method":"POST","path":"/api/orders/2/messages/read","status":200,"durationMs":1.2,"actorId":2,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.833Z","level":"info","event":"http.request","requestId":"ab7a22e3-611b-4eed-b8e5-23a14a414702","method":"GET","path":"/api/notice/summary","status":200,"durationMs":1.064,"actorId":2,"actorRole":"student"}
+✔ FR-08 会话列表仅含本人订单、游标单调/钳制、通知按订单或全部已读、服务工厂可用 (427.8261ms)
+{"ts":"2026-12-28T03:18:06.623Z","level":"info","event":"auth.login","actorId":2,"role":"student","created":true,"mode":"sandbox","requestId":"f6125e0a-aabf-41c1-8cb5-30780c2f65c4"}
+{"ts":"2026-12-28T03:18:06.626Z","level":"info","event":"http.request","requestId":"f6125e0a-aabf-41c1-8cb5-30780c2f65c4","method":"POST","path":"/api/auth/login","status":200,"durationMs":8.39}
+{"ts":"2026-12-28T03:18:06.644Z","level":"info","event":"auth.login","actorId":3,"role":"student","created":true,"mode":"sandbox","requestId":"f6f54d89-d885-436f-ae86-bdc705d89f79"}
+{"ts":"2026-12-28T03:18:06.647Z","level":"info","event":"http.request","requestId":"f6f54d89-d885-436f-ae86-bdc705d89f79","method":"POST","path":"/api/auth/login","status":200,"durationMs":5.03}
+{"ts":"2026-12-28T03:18:06.662Z","level":"info","event":"auth.login","actorId":4,"role":"student","created":true,"mode":"sandbox","requestId":"c5c46795-5d3e-44c4-bfd1-c1d7d1e05cc3"}
+{"ts":"2026-12-28T03:18:06.663Z","level":"info","event":"http.request","requestId":"c5c46795-5d3e-44c4-bfd1-c1d7d1e05cc3","method":"POST","path":"/api/auth/login","status":200,"durationMs":10.526}
+{"ts":"2026-12-28T03:18:06.671Z","level":"info","event":"auth.login","actorId":5,"role":"admin","created":true,"mode":"sandbox","requestId":"f4bd2f86-4f16-4dfa-93a9-c1a73f750a46"}
+{"ts":"2026-12-28T03:18:06.672Z","level":"info","event":"http.request","requestId":"f4bd2f86-4f16-4dfa-93a9-c1a73f750a46","method":"POST","path":"/api/auth/login","status":200,"durationMs":3.016}
+{"ts":"2026-12-28T03:18:06.688Z","level":"info","event":"http.request","requestId":"9715e69e-0674-4e78-89d6-e285cb202140","method":"POST","path":"/api/products","status":201,"durationMs":6.992,"actorId":2,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.703Z","level":"info","event":"http.request","requestId":"ff39f417-1663-4ce9-8cb9-750b30e21b1e","method":"POST","path":"/api/admin/products/5/approve","status":200,"durationMs":3.718,"actorId":5,"actorRole":"admin"}
+{"ts":"2026-12-28T03:18:06.713Z","level":"info","event":"order.created","orderNo":"ORD2026122803180645266AD8","checkoutGroupNo":"CHK2026122803180667F201","buyerId":3,"sellerId":2,"totalAmountCents":2600,"requestId":"2cfd5334-1e3d-4dca-8d27-ef43ca5e4d4b","actorId":3,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.714Z","level":"info","event":"http.request","requestId":"2cfd5334-1e3d-4dca-8d27-ef43ca5e4d4b","method":"POST","path":"/api/orders","status":201,"durationMs":5.287,"actorId":3,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.722Z","level":"error","event":"error","requestId":"5890c6af-7a24-4315-8621-86930bfa5acc","errorCode":"INTERNAL_ERROR"}
+Error: simulated notification failure
+    at insertNotificationRow (file:///C:/Users/ROG/AppData/Local/Temp/r2-snapshot-40BaIf/src/notice/notification-repository.mjs:36:34)
+    at file:///C:/Users/ROG/AppData/Local/Temp/r2-snapshot-40BaIf/src/notice/notice-service.mjs:119:26
+    at withWriteTransaction (file:///C:/Users/ROG/AppData/Local/Temp/r2-snapshot-40BaIf/src/shared/transaction.mjs:43:14)
+    at postOrderMessage (file:///C:/Users/ROG/AppData/Local/Temp/r2-snapshot-40BaIf/src/notice/notice-service.mjs:106:10)
+    at Object.handler (file:///C:/Users/ROG/AppData/Local/Temp/r2-snapshot-40BaIf/src/notice/routes.mjs:116:18)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async Server.handler (file:///C:/Users/ROG/AppData/Local/Temp/r2-snapshot-40BaIf/src/web/server.mjs:115:9) {
+  code: 'ERR_SQLITE_ERROR',
+  errcode: 1811,
+  errstr: 'constraint failed'
+}
+{"ts":"2026-12-28T03:18:06.724Z","level":"info","event":"http.request","requestId":"5890c6af-7a24-4315-8621-86930bfa5acc","method":"POST","path":"/api/orders/1/messages","status":500,"durationMs":5.12,"actorId":3,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.731Z","level":"info","event":"http.request","requestId":"6b728543-42f2-4815-ade5-09a3f1e3ca2f","method":"POST","path":"/api/orders/1/messages","status":201,"durationMs":2.732,"actorId":3,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.754Z","level":"info","event":"http.request","requestId":"3d4cfa77-05e1-410a-b672-cfd0e5763ff8","method":"POST","path":"/api/orders/1/messages","status":201,"durationMs":2.539,"actorId":3,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.758Z","level":"info","event":"http.request","requestId":"4fe664dd-ea69-44d9-95ef-e4274bc8e2da","method":"POST","path":"/api/orders/1/messages","status":201,"durationMs":2.958,"actorId":2,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.764Z","level":"info","event":"http.request","requestId":"8efdab1c-b581-4e6e-bf0f-cd0c7ade6185","method":"POST","path":"/api/orders/1/messages","status":201,"durationMs":5.134,"actorId":3,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.772Z","level":"info","event":"http.request","requestId":"6046d203-9ad7-4d53-a21a-e1f3c1786832","method":"POST","path":"/api/orders/1/messages","status":201,"durationMs":5.757,"actorId":2,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.778Z","level":"info","event":"http.request","requestId":"9fab3180-2d37-4ced-b678-74aaf26e94e9","method":"POST","path":"/api/orders/1/messages","status":201,"durationMs":4.807,"actorId":3,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.782Z","level":"info","event":"http.request","requestId":"d2fa0d1d-17b6-4ed9-9c6c-c7d3ecedae38","method":"POST","path":"/api/orders/1/messages","status":201,"durationMs":3.593,"actorId":2,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.785Z","level":"info","event":"http.request","requestId":"8cbe724a-4f31-4daa-aa4d-6bb15f0558b0","method":"POST","path":"/api/orders/1/messages","status":201,"durationMs":2.392,"actorId":3,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.787Z","level":"info","event":"http.request","requestId":"04ac545a-45bb-422b-bf67-b8ed98e88277","method":"POST","path":"/api/orders/1/messages","status":201,"durationMs":2.087,"actorId":2,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.827Z","level":"info","event":"http.request","requestId":"e3a3b5c3-bf8a-4ce5-9377-237e90ffcd7f","method":"GET","path":"/api/orders/1/messages","status":200,"durationMs":2.52,"actorId":3,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.830Z","level":"info","event":"http.request","requestId":"c9b96311-7199-4dd0-a4c6-a7a8e7abd027","method":"GET","path":"/api/orders/1/messages","status":200,"durationMs":1.318,"actorId":2,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.848Z","level":"info","event":"http.request","requestId":"3bebfe4d-7ce5-4103-b33a-b4f226428369","method":"POST","path":"/api/orders/1/messages/read","status":200,"durationMs":1.774,"actorId":3,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.852Z","level":"info","event":"http.request","requestId":"2a752a8d-107f-4b18-8e28-f184841ca709","method":"POST","path":"/api/notifications/read-all","status":200,"durationMs":1.833,"actorId":3,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.856Z","level":"info","event":"http.request","requestId":"88492097-9a2c-412c-982f-43236a1ac626","method":"POST","path":"/api/orders/1/messages","status":201,"durationMs":1.721,"actorId":2,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.859Z","level":"info","event":"http.request","requestId":"4d3aad94-5a3b-438c-989e-d0bae673cb96","method":"POST","path":"/api/orders/1/messages","status":400,"durationMs":1.361,"actorId":3,"actorRole":"student"}
+✔ FR-08 事务原子回滚、并发不重复通知、DB 约束、重启后消息/通知/游标仍在 (494.0218ms)
+{"ts":"2026-12-28T03:18:06.653Z","level":"info","event":"auth.login","actorId":2,"role":"student","created":true,"mode":"sandbox","requestId":"2c2b2edf-628a-499e-aa76-9e44b3722669"}
+{"ts":"2026-12-28T03:18:06.656Z","level":"info","event":"http.request","requestId":"2c2b2edf-628a-499e-aa76-9e44b3722669","method":"POST","path":"/api/auth/login","status":200,"durationMs":11.339}
+{"ts":"2026-12-28T03:18:06.672Z","level":"info","event":"auth.login","actorId":3,"role":"student","created":true,"mode":"sandbox","requestId":"2e9edd0b-a908-4433-b228-4ed2d504b689"}
+{"ts":"2026-12-28T03:18:06.673Z","level":"info","event":"http.request","requestId":"2e9edd0b-a908-4433-b228-4ed2d504b689","method":"POST","path":"/api/auth/login","status":200,"durationMs":2.61}
+{"ts":"2026-12-28T03:18:06.687Z","level":"info","event":"auth.login","actorId":4,"role":"student","created":true,"mode":"sandbox","requestId":"709852bb-d773-408a-aaf8-d0492d5eea04"}
+{"ts":"2026-12-28T03:18:06.691Z","level":"info","event":"http.request","requestId":"709852bb-d773-408a-aaf8-d0492d5eea04","method":"POST","path":"/api/auth/login","status":200,"durationMs":13.457}
+{"ts":"2026-12-28T03:18:06.706Z","level":"info","event":"auth.login","actorId":5,"role":"admin","created":true,"mode":"sandbox","requestId":"ba8c6f39-e6b5-4f33-8972-26cdf49a18f3"}
+{"ts":"2026-12-28T03:18:06.707Z","level":"info","event":"http.request","requestId":"ba8c6f39-e6b5-4f33-8972-26cdf49a18f3","method":"POST","path":"/api/auth/login","status":200,"durationMs":3.267}
+{"ts":"2026-12-28T03:18:06.717Z","level":"info","event":"http.request","requestId":"09f6fb65-7d20-4229-90d8-e509bd1f6933","method":"POST","path":"/api/products","status":201,"durationMs":4.691,"actorId":2,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.724Z","level":"info","event":"http.request","requestId":"4ceffd78-b0ba-4166-bf7c-f3bc31d5ea85","method":"POST","path":"/api/admin/products/5/approve","status":200,"durationMs":2.806,"actorId":5,"actorRole":"admin"}
+{"ts":"2026-12-28T03:18:06.737Z","level":"info","event":"order.created","orderNo":"ORD20261228031806EF1FD84E","checkoutGroupNo":"CHK202612280318062D55FC","buyerId":3,"sellerId":2,"totalAmountCents":1201,"requestId":"5222caee-ddfa-48f4-b154-e1790f5085fb","actorId":3,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.738Z","level":"info","event":"http.request","requestId":"5222caee-ddfa-48f4-b154-e1790f5085fb","method":"POST","path":"/api/orders","status":201,"durationMs":10.012,"actorId":3,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.756Z","level":"info","event":"http.request","requestId":"b0216f01-39d4-428d-b8dd-0f1d4e3865fe","method":"POST","path":"/api/products","status":201,"durationMs":2.631,"actorId":2,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.765Z","level":"info","event":"http.request","requestId":"edb7c2e6-9a53-463c-b5ff-dabd5eb9b121","method":"POST","path":"/api/admin/products/6/approve","status":200,"durationMs":2.496,"actorId":5,"actorRole":"admin"}
+{"ts":"2026-12-28T03:18:06.773Z","level":"info","event":"order.created","orderNo":"ORD20261228031806F412E015","checkoutGroupNo":"CHK202612280318065B962E","buyerId":4,"sellerId":2,"totalAmountCents":1202,"requestId":"d338ccac-7bf1-47cd-9fc9-998794ddcb45","actorId":4,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.773Z","level":"info","event":"http.request","requestId":"d338ccac-7bf1-47cd-9fc9-998794ddcb45","method":"POST","path":"/api/orders","status":201,"durationMs":4.35,"actorId":4,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.780Z","level":"info","event":"http.request","requestId":"74ac6f35-2fe3-4a1b-9806-8a04ee6b89ef","method":"POST","path":"/api/products","status":201,"durationMs":2.676,"actorId":4,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.785Z","level":"info","event":"http.request","requestId":"4bd80104-fa61-441e-aa93-53c4a208dd93","method":"POST","path":"/api/admin/products/7/approve","status":200,"durationMs":2.285,"actorId":5,"actorRole":"admin"}
+{"ts":"2026-12-28T03:18:06.792Z","level":"info","event":"order.created","orderNo":"ORD20261228031806F807F6EE","checkoutGroupNo":"CHK20261228031806ED4E18","buyerId":3,"sellerId":4,"totalAmountCents":1203,"requestId":"eee96bc1-fb2b-4692-b86c-b42bda3f00f4","actorId":3,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.793Z","level":"info","event":"http.request","requestId":"eee96bc1-fb2b-4692-b86c-b42bda3f00f4","method":"POST","path":"/api/orders","status":201,"durationMs":5.066,"actorId":3,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.798Z","level":"info","event":"http.request","requestId":"f21738c5-a5bb-4e40-ac46-cfddc0ca63b4","method":"GET","path":"/api/orders/1/messages","status":401,"durationMs":0.956}
+{"ts":"2026-12-28T03:18:06.801Z","level":"info","event":"http.request","requestId":"88d7685b-8071-4770-a36c-6564755f4d38","method":"GET","path":"/api/notifications","status":401,"durationMs":0.552}
+{"ts":"2026-12-28T03:18:06.804Z","level":"info","event":"http.request","requestId":"852181cf-03bb-48f4-a390-cd5f46afe654","method":"GET","path":"/api/notice/summary","status":401,"durationMs":0.518}
+{"ts":"2026-12-28T03:18:06.806Z","level":"info","event":"http.request","requestId":"b183de7b-791a-42e0-b0e9-d12f5e10c690","method":"GET","path":"/api/notice/conversations","status":401,"durationMs":0.42}
+{"ts":"2026-12-28T03:18:06.808Z","level":"info","event":"http.request","requestId":"6e3e7790-9a1a-4a7a-ac43-762a7e39e730","method":"POST","path":"/api/notifications/1/read","status":401,"durationMs":0.35}
+{"ts":"2026-12-28T03:18:06.810Z","level":"info","event":"http.request","requestId":"b73a13ef-4925-47df-bc0f-ec6205230f55","method":"POST","path":"/api/notifications/read-all","status":401,"durationMs":0.542}
+{"ts":"2026-12-28T03:18:06.812Z","level":"info","event":"http.request","requestId":"24785e5e-caa9-4407-a6c4-76c57b16a67e","method":"POST","path":"/api/orders/1/messages/read","status":401,"durationMs":0.481}
+{"ts":"2026-12-28T03:18:06.816Z","level":"info","event":"http.request","requestId":"d193d988-504c-4bd1-9cf0-3b56ba9fec61","method":"POST","path":"/api/orders/1/messages","status":400,"durationMs":1.966,"actorId":3,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.820Z","level":"info","event":"http.request","requestId":"f229d40d-69c9-482d-a0ad-18c953dd8e24","method":"POST","path":"/api/orders/1/messages","status":400,"durationMs":1.618,"actorId":3,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.823Z","level":"info","event":"http.request","requestId":"0fc20bbc-fce6-47d7-b41b-d042b9fdf782","method":"POST","path":"/api/orders/1/messages","status":400,"durationMs":1.157,"actorId":3,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.827Z","level":"info","event":"http.request","requestId":"2350517d-99d8-4818-990a-a38a56a532da","method":"POST","path":"/api/orders/1/messages","status":400,"durationMs":1.425,"actorId":3,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.831Z","level":"info","event":"http.request","requestId":"243889ce-4c35-41fe-9562-c54aab966400","method":"POST","path":"/api/orders/1/messages","status":201,"durationMs":1.978,"actorId":3,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.834Z","level":"info","event":"http.request","requestId":"6ecca925-271b-4000-b2d6-dbc55e8136a4","method":"GET","path":"/api/orders/ORD20261228031806EF1FD84E/messages","status":200,"durationMs":1.512,"actorId":2,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.838Z","level":"info","event":"http.request","requestId":"8d1083ee-448c-4d50-a6c4-194f5dcea8f7","method":"GET","path":"/api/notifications","status":200,"durationMs":1.631,"actorId":2,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.841Z","level":"info","event":"http.request","requestId":"0acb303d-9a84-43e0-b7df-dce68426669c","method":"POST","path":"/api/orders/1/messages","status":201,"durationMs":1.722,"actorId":2,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.845Z","level":"info","event":"http.request","requestId":"77a9058f-c6c8-48ad-a609-f56c38c48762","method":"GET","path":"/api/orders/1/messages","status":200,"durationMs":2.342,"actorId":2,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.849Z","level":"info","event":"http.request","requestId":"868cb2f5-de54-4b6b-8a69-acb8bdc3d4ee","method":"GET","path":"/api/orders/1/messages","status":200,"durationMs":1.429,"actorId":3,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.852Z","level":"info","event":"http.request","requestId":"a3f5701a-2b6d-47cc-9fe5-71a731587695","method":"GET","path":"/api/notifications","status":200,"durationMs":1.131,"actorId":3,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.856Z","level":"info","event":"http.request","requestId":"63b8255e-fec7-4863-8ca7-1e060f8664fb","method":"POST","path":"/api/notifications/2/read","status":200,"durationMs":1.762,"actorId":3,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.863Z","level":"info","event":"http.request","requestId":"771b5515-f11d-426c-aa9b-e680c4ba26f0","method":"POST","path":"/api/notifications/2/read","status":200,"durationMs":1.318,"actorId":3,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.866Z","level":"info","event":"http.request","requestId":"1345d141-f427-43f0-9806-0e400a1b0d0f","method":"POST","path":"/api/notifications/2/read","status":403,"durationMs":1.364,"actorId":2,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.868Z","level":"info","event":"http.request","requestId":"2f95520f-6624-4d4f-b4ae-ba7819146b29","method":"POST","path":"/api/notifications/999999/read","status":404,"durationMs":0.848,"actorId":3,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.871Z","level":"info","event":"http.request","requestId":"c08a1b1e-fa22-4a1d-a48b-d3797530f9e4","method":"POST","path":"/api/notifications/abc/read","status":400,"durationMs":0.85,"actorId":3,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.875Z","level":"info","event":"http.request","requestId":"e45dcde4-5b0c-4a5e-8416-2bd613e8c571","method":"POST","path":"/api/orders/2/messages","status":201,"durationMs":1.757,"actorId":4,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.879Z","level":"info","event":"http.request","requestId":"338176a5-9ac5-47c6-ba19-20b28225ae71","method":"POST","path":"/api/orders/3/messages","status":201,"durationMs":1.99,"actorId":4,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.882Z","level":"info","event":"http.request","requestId":"1d67c826-7e9e-4fb7-bdd7-9d5b05f59715","method":"GET","path":"/api/orders/1/messages","status":403,"durationMs":1.231,"actorId":4,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.886Z","level":"info","event":"http.request","requestId":"71f7806d-d07e-4a54-9c2b-d0ff6b397406","method":"GET","path":"/api/orders/2/messages","status":403,"durationMs":1.328,"actorId":3,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.888Z","level":"info","event":"http.request","requestId":"53b20c92-f4af-457f-ba33-abd5658775bf","method":"GET","path":"/api/orders/3/messages","status":403,"durationMs":0.687,"actorId":2,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.889Z","level":"info","event":"http.request","requestId":"b717e0ed-c6b7-4f3d-9f67-d37857e24f42","method":"GET","path":"/api/orders/1/messages","status":403,"durationMs":0.625,"actorId":5,"actorRole":"admin"}
+{"ts":"2026-12-28T03:18:06.892Z","level":"info","event":"http.request","requestId":"fc45a3d2-7baf-4995-8282-1c73f8272e2a","method":"POST","path":"/api/orders/2/messages","status":403,"durationMs":1.029,"actorId":3,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.893Z","level":"info","event":"http.request","requestId":"9de7e234-f50e-4045-839d-4ec6250bfd47","method":"GET","path":"/api/orders/1/messages","status":200,"durationMs":0.634,"actorId":3,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.895Z","level":"info","event":"http.request","requestId":"bd5b7cc7-a556-455a-8c9d-ba8bfe35351a","method":"GET","path":"/api/orders/2/messages","status":200,"durationMs":0.714,"actorId":4,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.896Z","level":"info","event":"http.request","requestId":"4881fb8c-e473-495c-95bc-10c21d83693d","method":"GET","path":"/api/orders/3/messages","status":200,"durationMs":0.646,"actorId":3,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.932Z","level":"info","event":"http.request","requestId":"6989b2f5-a458-4867-b3ca-bdeb5227dbe0","method":"GET","path":"/api/orders/999999/messages","status":404,"durationMs":1.117,"actorId":3,"actorRole":"student"}
+✔ FR-08 schema 幂等 + 消息按订单隔离 + 越权 403 审计 + 通知已读 (522.4476ms)
+✔ moderateProduct enforces reasons, transitions and audit rows in SQLite (44.2375ms)
+✔ admin moderation, off-shelf audit and SQLite-driven dashboard/CSV work through real HTTP (845.2617ms)
+✔ AC-01 form login issues cookies, masks student id, encrypts PII at rest (710.4672ms)
+✔ AC-01 same studentId reuses one binding; different name is rejected with 409 (247.8079ms)
+✔ AC-01 strict campus SSO mode requires a valid signed ticket (217.4547ms)
+✔ AC-01 refresh rotates tokens, logout revokes the session; anonymous me is 401 (202.4771ms)
+{"ts":"2026-12-28T03:18:07.936Z","level":"info","event":"http.request","requestId":"47ebb3eb-e6af-449b-ad51-a4d0a9b4cb74","method":"GET","path":"/api/auth/me","status":200,"durationMs":2.674,"actorId":2,"actorRole":"student"}
+✔ AC-01 sessions survive an abrupt process restart (SQLite-backed) (364.0139ms)
+{"ts":"2026-12-28T03:18:06.700Z","level":"info","event":"order.created","orderNo":"ORD202612280318064FDABCF4","checkoutGroupNo":"CHK202612280318064B7849","buyerId":3,"sellerId":2,"totalAmountCents":2800,"requestId":null,"actorId":3,"actorRole":"student"}
+✔ cart + batch checkout reserve stock atomically and reject oversell through real HTTP (734.7703ms)
+✔ cart services and createOrders run in SQLite transactions visible to an independent connection (109.1864ms)
+✔ image constraints are enforced by shared validators and the image store (7.2133ms)
+✔ product images, moderation reasons and audit trail through real HTTP (909.8434ms)
+✔ product publishing validates all FR-02 fields and runs through the real HTTP server (716.2121ms)
+✔ catalog service persists to SQLite via node:sqlite and images are content-addressed (164.606ms)
+{"ts":"2026-12-28T03:18:06.185Z","level":"info","event":"order.created","orderNo":"ORD202612280318063037FE4B","checkoutGroupNo":"CHK202612280318066BF415","buyerId":2,"sellerId":1,"totalAmountCents":1000,"requestId":"worker-order-3","actorId":2,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.189Z","level":"info","event":"order.created","orderNo":"ORD20261228031806F53A1842","checkoutGroupNo":"CHK202612280318068F46B6","buyerId":2,"sellerId":1,"totalAmountCents":1000,"requestId":"worker-order-2","actorId":2,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.193Z","level":"info","event":"order.created","orderNo":"ORD20261228031806020CC518","checkoutGroupNo":"CHK202612280318066B6582","buyerId":2,"sellerId":1,"totalAmountCents":1000,"requestId":"worker-order-8","actorId":2,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.202Z","level":"info","event":"order.created","orderNo":"ORD20261228031806B66F7EC1","checkoutGroupNo":"CHK2026122803180696FA53","buyerId":2,"sellerId":1,"totalAmountCents":1000,"requestId":"worker-order-10","actorId":2,"actorRole":"student"}
+{"ts":"2026-12-28T03:18:06.205Z","level":"info","event":"order.created","orderNo":"ORD2026122803180664E6A411","checkoutGroupNo":"CHK202612280318060F2D5B","buyerId":2,"sellerId":1,"totalAmountCents":1000,"requestId":"worker-order-18","actorId":2,"actorRole":"student"}
+✔ AC-14 20 independent SQLite connections racing for stock=5: exactly 5 orders, no oversell (674.6573ms)
+✔ AC-14 two real server processes: 20 parallel HTTP checkouts do not oversell; 200 concurrent browsers stay 200 (840.6834ms)
+✔ AC-14 concurrent duplicate and competing payment callbacks credit exactly once (349.535ms)
+✔ AC-12 package.json scripts/engines and README startup command (63.1995ms)
+✔ AC-12 missing DB_PATH exits with code 1 and DB_PATH_REQUIRED log (358.2302ms)
+✔ AC-12 empty DB seeds published SQLite rows, healthz/readyz and real keyword search (590.8821ms)
+{"ts":"2026-12-28T03:18:07.631Z","level":"info","event":"http.request","requestId":"f44fdb01-dd74-4e55-bb3d-5f1afaa5caf2","method":"GET","path":"/healthz","status":200,"durationMs":2.144}
+✔ AC-12 abrupt restart preserves accounts, sessions and audit; in-process close releases DB (433.7259ms)
+✔ AC-10 integer-cent helpers reject floats and avoid binary floating point drift (1.3967ms)
+✔ AC-10 products, orders, payments and refunds persist integer cents only (714.166ms)
+✔ order state machine: illegal transitions 409, cancel restores stock, refund action settles after-sale (701.6545ms)
+✔ messages, bilateral reviews with credit updates, complaint SLA escalation and resolution (437.8356ms)
+{"ts":"2026-12-28T03:18:06.610Z","level":"info","event":"payment.callback","orderNo":"ORD20261228031806BF5044F1","provider":"campus-sandbox-pay","callbackToken":"pay-cb-1","amountCents":2800,"status":"succeeded","result":"duplicate","requestId":null}
+✔ payment callback verifies raw signature, amount and order state, then deduplicates tokens across restart (1058.4379ms)
+✔ AC-09 student gets 403 FORBIDDEN on every admin API and each denial is audited (670.264ms)
+✔ AC-09 cross-user order, message, refund and action attempts are 403 and audited (272.4941ms)
+✔ AC-09 audit log is append-only and searchable by orderNo with before/after state (223.0957ms)
+{"ts":"2026-12-28T03:18:07.410Z","level":"info","event":"auth.login","actorId":2,"role":"student","created":true,"mode":"sandbox","requestId":"74b31315-2b4e-48a5-8743-1d9e4d6b90ab"}
+{"ts":"2026-12-28T03:18:07.412Z","level":"info","event":"http.request","requestId":"74b31315-2b4e-48a5-8743-1d9e4d6b90ab","method":"POST","path":"/api/auth/login","status":200,"durationMs":5.373}
+{"ts":"2026-12-28T03:18:07.418Z","level":"info","event":"http.request","requestId":"direct-app-1","method":"GET","path":"/api/admin/products","status":403,"durationMs":1.627,"actorId":2,"actorRole":"student"}
+✔ AC-09 createApp wired directly from production module enforces admin role (72.4067ms)
+{"ts":"2026-12-28T03:18:07.005Z","level":"info","event":"payment.callback","orderNo":"ORD20261228031806825650C6","provider":"campus-sandbox-pay","callbackToken":"persist-callback-1","amountCents":5000,"status":"succeeded","result":"duplicate","requestId":null}
+✔ AC-13 full commerce state and payment idempotency survive an abrupt restart (1147.5053ms)
+✔ FR-09/FR-10 policy helpers: review deltas, credit bounds and 24h complaint SLA window (2.9282ms)
+✔ FR-09 bilateral reviews: completed orders only, one review per side, credit updated in SQLite (806.9124ms)
+✔ FR-10 complaints: product/seller tickets, SLA auto-escalation to operations, idempotent sweep, resolution and restart (701.2683ms)
+{"ts":"2026-12-28T03:18:08.632Z","level":"info","event":"http.request","requestId":"116e5307-269a-4a8f-90e6-3c3385f5a8ca","method":"GET","path":"/api/products","status":200,"durationMs":4.682}
+{"ts":"2026-12-28T03:18:08.642Z","level":"info","event":"http.request","requestId":"0d7cc579-d034-4502-a918-9689557bece1","method":"GET","path":"/api/products","status":200,"durationMs":2.391}
+{"ts":"2026-12-28T03:18:08.647Z","level":"info","event":"http.request","requestId":"d91819dc-7fac-485f-ad24-e0f6262eedc9","method":"GET","path":"/api/products","status":200,"durationMs":2.389}
+{"ts":"2026-12-28T03:18:08.654Z","level":"info","event":"http.request","requestId":"455b6356-c367-4ef4-8e66-6402b4312850","method":"GET","path":"/api/products","status":200,"durationMs":5.62}
+{"ts":"2026-12-28T03:18:08.660Z","level":"info","event":"http.request","requestId":"3e5ef89a-9374-4453-ab29-71a3b6709a18","method":"GET","path":"/api/products","status":200,"durationMs":4.371}
+{"ts":"2026-12-28T03:18:08.664Z","level":"info","event":"http.request","requestId":"936998d9-9982-4b8a-ad10-6d6f3335e039","method":"GET","path":"/api/products","status":200,"durationMs":2.522}
+{"ts":"2026-12-28T03:18:08.668Z","level":"info","event":"http.request","requestId":"5049e5e6-9aa3-42c4-8fdf-1c4f6d85a156","method":"GET","path":"/api/products","status":200,"durationMs":2.154}
+{"ts":"2026-12-28T03:18:08.671Z","level":"info","event":"http.request","requestId":"b24272b7-9f33-49c1-bf76-1b593575ee4e","method":"GET","path":"/api/products","status":200,"durationMs":1.977}
+{"ts":"2026-12-28T03:18:08.674Z","level":"info","event":"http.request","requestId":"fb81113d-598a-4c61-8f34-d36ae4678f44","method":"GET","path":"/api/products","status":200,"durationMs":2.514}
+{"ts":"2026-12-28T03:18:08.680Z","level":"info","event":"http.request","requestId":"33c5ab38-f33c-4091-ab5d-952cb62b9319","method":"GET","path":"/api/products","status":200,"durationMs":3.853}
+{"ts":"2026-12-28T03:18:08.685Z","level":"info","event":"http.request","requestId":"85315945-df3f-4a83-af80-2e90d2fdeef7","method":"GET","path":"/api/products","status":200,"durationMs":3.95}
+{"ts":"2026-12-28T03:18:08.688Z","level":"info","event":"http.request","requestId":"83e17433-2744-47fe-9ab2-4ddf6102ea9d","method":"GET","path":"/api/products","status":200,"durationMs":1.673}
+{"ts":"2026-12-28T03:18:08.691Z","level":"info","event":"http.request","requestId":"51176bac-0453-4428-bcaf-550b9c002657","method":"GET","path":"/api/products","status":200,"durationMs":1.918}
+{"ts":"2026-12-28T03:18:08.693Z","level":"info","event":"http.request","requestId":"a938690a-91ae-45fd-b027-a6c3a1d2fc7f","method":"GET","path":"/api/products","status":200,"durationMs":1.836}
+{"ts":"2026-12-28T03:18:08.696Z","level":"info","event":"http.request","requestId":"4a24b270-5c84-467d-a3dd-18cf9a48a82c","method":"GET","path":"/api/products","status":200,"durationMs":2.021}
+{"ts":"2026-12-28T03:18:08.700Z","level":"info","event":"http.request","requestId":"f910cd15-75f5-41d7-9eaf-208d72000120","method":"GET","path":"/api/products","status":200,"durationMs":3.244}
+{"ts":"2026-12-28T03:18:08.705Z","level":"info","event":"http.request","requestId":"648b24ed-6ecd-4238-aaf0-ecbdffb4528a","method":"GET","path":"/api/products","status":200,"durationMs":3.802}
+{"ts":"2026-12-28T03:18:08.708Z","level":"info","event":"http.request","requestId":"5d5c3d68-56c4-4639-8f82-160953ce56f1","method":"GET","path":"/api/products","status":200,"durationMs":1.829}
+{"ts":"2026-12-28T03:18:08.710Z","level":"info","event":"http.request","requestId":"0cb6a37e-e96b-4bab-8a73-3c893d207868","method":"GET","path":"/api/products","status":200,"durationMs":1.695}
+{"ts":"2026-12-28T03:18:08.713Z","level":"info","event":"http.request","requestId":"6029e512-1b93-4fcf-b96e-bdeaa9a5aee4","method":"GET","path":"/api/products","status":200,"durationMs":1.789}
+{"ts":"2026-12-28T03:18:08.716Z","level":"info","event":"http.request","requestId":"974d8069-99f9-402f-9568-2fa5d943c766","method":"GET","path":"/api/products","status":200,"durationMs":2.391}
+{"ts":"2026-12-28T03:18:08.721Z","level":"info","event":"http.request","requestId":"10d87cd0-0487-42d1-8e01-49375dd23eda","method":"GET","path":"/api/products","status":200,"durationMs":3.751}
+{"ts":"2026-12-28T03:18:08.726Z","level":"info","event":"http.request","requestId":"ca5611b4-e2b3-45c7-bc01-5a8e64168147","method":"GET","path":"/api/products","status":200,"durationMs":4.741}
+{"ts":"2026-12-28T03:18:08.729Z","level":"info","event":"http.request","requestId":"d64a61f6-7f9f-423d-a76a-b9a29e7b3dfe","method":"GET","path":"/api/products","status":200,"durationMs":1.582}
+{"ts":"2026-12-28T03:18:08.735Z","level":"info","event":"http.request","requestId":"13aaba45-c3c5-4fc1-a70f-df636dd65b4a","method":"GET","path":"/products","status":200,"durationMs":5.821}
+✔ 10k products: keyword/FTS + composite filter queries stay under p95 300ms (SQLite + HTTP) (2547.8325ms)
+✔ SQLite search: combined filters, FTS keyword, sorting, pagination and parameterized plan (55.3248ms)
+✔ HTTP /api/products reflects live SQLite rows, filters and sorting without caching (769.8801ms)
+{"ts":"2026-12-28T03:18:05.853Z","level":"info","event":"unit.broken","ok":1}
+✔ logEvent emits one JSON line, auto ts/level, redacts sensitive keys and never throws (16.5944ms)
+✔ real server logs correlate requestId/orderNo and can replay order -> payment -> refund (757.0348ms)
+✔ browser pages: nav, login form, visible keyword search form and real SQLite filtering (670.1014ms)
+✔ guest cart/checkout redirect to login; login -> add to cart -> checkout -> order survives restart (483.0355ms)
+ℹ tests 43
+ℹ suites 0
+ℹ pass 43
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3620.8819
+

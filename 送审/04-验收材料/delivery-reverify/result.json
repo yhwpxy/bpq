@@ -1,0 +1,48 @@
+{
+  "generatedAt": "2026-12-28T08:28:58.298Z",
+  "node": "v24.21.0",
+  "platform": "win32 x64",
+  "zip": "complex-case-1-campus-marketplace-wf002-run-c8fb557e-v2-extended.zip",
+  "zipSha256": "ef55767b985f98dce85f6da4b429f0a1031ef85a701202f96cdf325959797820",
+  "expectedSha256": "ef55767b985f98dce85f6da4b429f0a1031ef85a701202f96cdf325959797820",
+  "shaMatch": true,
+  "inventory": {
+    "files": 113,
+    "bytes": 582069,
+    "testFiles": 16,
+    "hasPackageJson": true,
+    "hasReadme": true,
+    "hasWebServer": true
+  },
+  "tests": {
+    "exitCode": 0,
+    "durationSec": 1.5,
+    "total": 73,
+    "pass": 73,
+    "fail": 0,
+    "passed": true
+  },
+  "serverSmoke": {
+    "ok": true,
+    "details": [
+      "GET /healthz → {\"status\":\"ok\"}",
+      "GET /readyz → {\"status\":\"ready\"}",
+      "GET /products 含种子商品「二手 iPhone 13」→ true",
+      "GET /products/1 → HTTP 200，含商品标题 → true"
+    ]
+  },
+  "browserGate": {
+    "passed": true,
+    "summary": "独立浏览器检查通过：页面渲染、登录、加购与下单流程均通过",
+    "findings": [],
+    "durationSec": 13.5
+  },
+  "verdict": {
+    "ok": true,
+    "reasons": []
+  },
+  "logs": [
+    "tests.log",
+    "browser-gate.log"
+  ]
+}

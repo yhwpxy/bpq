@@ -1,0 +1,17 @@
+TOOL: shell {"command":"git diff --stat; git status --short"}
+TEXT: P2.T1 已完成。
+
+- 修改文件：`src/web/pages.mjs`，仅涉及 `src/web/**` 范围内的文件。
+- 在 `pageProductDetail` 的「商品评价」卡片下方新增了「相似商品推荐」区块：
+  - 从 SQLite 查询 `category` 与当前商品相同、`status = 'published'`、且 `id` 与当前商品不同的其它商品；
+  - 按 `price_cents` 升序最多取 3 件，并以链接卡片渲染，卡片指向 `/products/:id`，显示标题与价格；
+  - 没有匹配商品时不渲染该区块；
+  - 标题与价格均经 `escapeHtml` 与统一的 `price()` 处理，且没有引入外部资源或新依赖。
+- 验收命令已运行并全部通过：
+
+```
+node --test --test-force-exit --test-timeout=30000 test/ui-smoke.test.mjs test/marketplace-v2.test.mjs
+ℹ tests 11
+ℹ pass 11
+ℹ fail 0
+```

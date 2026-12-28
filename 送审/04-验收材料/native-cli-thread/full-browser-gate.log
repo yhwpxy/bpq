@@ -1,0 +1,10 @@
+PASSED: false
+SUMMARY: 独立浏览器检查失败
+--- OUTPUT ---
+[browser-gate] FAIL: / PASS; /products PASS; /cart PASS; /cart auth-guard PASS; /orders PASS; /orders auth-guard PASS; /profile PASS; sqlite-baseline PASS(21 tables/4 rows); login-form PASS; login PASS; search FAIL; add-to-cart FAIL; sqlite/restart SKIP(未完成登录下单流程)
+✖ src/web/server.mjs 浏览器实测失败：/products 搜索前没有可加购商品
+✖ src/web/server.mjs 浏览器实测失败：/products 缺少可用的加购控件
+--- FINDINGS ---
+✖ src/web/server.mjs 浏览器实测失败：/products 搜索前没有可加购商品
+✖ src/web/server.mjs 浏览器实测失败：/products 缺少可用的加购控件
+

@@ -282,20 +282,133 @@ export interface ValidatedAuditVerdict {
   readonly findings: readonly string[];
 }
 
-export function parseFailClosedAuditJson(text: string): ValidatedAuditVerdict {
-  try {
-    const fenced = /```(?:json)?\s*([\s\S]*?)```/i.exec(text);
-    const candidate = fenced?.[1]?.trim() ?? text.trim();
-    const start = candidate.indexOf('{');
-    const end = candidate.lastIndexOf('}');
-    if (start < 0 || end <= start) {
-      return {
-        passed: false,
-        score: 0,
-        findings: ['评估输出未包含 JSON 结论对象。'],
-      };
+function clampAuditScore(value: number, passed: boolean): number {
+  if (Number.isFinite(value)) {
+    return Math.max(0, Math.min(1, value));
+  }
+  return passed ? 0.9 : 0.3;
+}
+
+/**
+ * 从可能损坏的 JSON 文本里定位 findings 数组（字符串/转义感知）。
+ * 返回 null 表示数组不完整或元素不合法，此时调用方应继续 fail-closed。
+ */
+function recoverAuditFindings(jsonText: string): string[] | null {
+  const keyIndex = jsonText.search(/"findings"\s*:/i);
+  if (keyIndex < 0) {
+    return null;
+  }
+  const open = jsonText.indexOf('[', keyIndex);
+  if (open < 0) {
+    return null;
+  }
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  let close = -1;
+  for (let index = open; index < jsonText.length; index += 1) {
+    const ch = jsonText[index]!;
+    if (inString) {
+      if (escaped) {
+        escaped = false;
+      } else if (ch === '\\') {
+        escaped = true;
+      } else if (ch === '"') {
+        inString = false;
+      }
+      continue;
     }
-    const parsed = asRecord(JSON.parse(candidate.slice(start, end + 1)));
+    if (ch === '"') {
+      inString = true;
+    } else if (ch === '[') {
+      depth += 1;
+    } else if (ch === ']') {
+      depth -= 1;
+      if (depth === 0) {
+        close = index;
+        break;
+      }
+    }
+  }
+  if (close < 0) {
+    return null;
+  }
+  try {
+    const value: unknown = JSON.parse(jsonText.slice(open, close + 1));
+    if (
+      Array.isArray(value) &&
+      value.length <= 64 &&
+      value.every(item => typeof item === 'string')
+    ) {
+      return value as string[];
+    }
+  } catch {
+    // 下方统一返回 null（fail-closed）。
+  }
+  return null;
+}
+
+/**
+ * 审校模型偶发在合法 JSON 后追加未加引号的附加字段（例如 score_note），
+ * 整段 JSON.parse 会失败。这里只恢复校验真正需要的字段：
+ * passed 必须显式存在、findings 数组必须可解析；否则仍按 fail-closed 阻断。
+ */
+function recoverAuditVerdict(jsonText: string): ValidatedAuditVerdict | null {
+  const passedMatch = /"passed"\s*:\s*(true|false)\b/i.exec(jsonText);
+  if (!passedMatch) {
+    return null;
+  }
+  const passed = passedMatch[1]!.toLowerCase() === 'true';
+  const scoreMatch = /"score"\s*:\s*(-?(?:\d+(?:\.\d*)?|\.\d+))/i.exec(jsonText);
+  const score = scoreMatch
+    ? clampAuditScore(Number(scoreMatch[1]!), passed)
+    : passed
+      ? 0.9
+      : 0.3;
+  const findings = recoverAuditFindings(jsonText);
+  if (findings === null) {
+    return null;
+  }
+  if (!passed && findings.length === 0) {
+    return {
+      passed,
+      score,
+      findings: ['审校判定未通过，但响应中的 findings 为空或无法解析；已按 fail-closed 阻断。'],
+    };
+  }
+  return {passed, score, findings};
+}
+
+export function parseFailClosedAuditJson(text: string): ValidatedAuditVerdict {
+  const fenced = /```(?:json)?\s*([\s\S]*?)```/i.exec(text);
+  const candidate = fenced?.[1]?.trim() ?? text.trim();
+  const start = candidate.indexOf('{');
+  const end = candidate.lastIndexOf('}');
+  if (start < 0 || end <= start) {
+    return {
+      passed: false,
+      score: 0,
+      findings: ['评估输出未包含 JSON 结论对象。'],
+    };
+  }
+  const jsonText = candidate.slice(start, end + 1);
+  let raw: unknown;
+  try {
+    raw = JSON.parse(jsonText);
+  } catch (err) {
+    const recovered = recoverAuditVerdict(jsonText);
+    if (recovered) {
+      return recovered;
+    }
+    const msg = err instanceof Error ? err.message : String(err);
+    return {
+      passed: false,
+      score: 0,
+      findings: [`审校 JSON 错误，已阻断执行：${msg}`],
+    };
+  }
+  try {
+    const parsed = asRecord(raw);
     if (typeof parsed['passed'] !== 'boolean') {
       return {
         passed: false,

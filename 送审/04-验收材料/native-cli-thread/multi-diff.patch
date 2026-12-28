@@ -1,0 +1,329 @@
+diff --git a/src/search/related.mjs b/src/search/related.mjs
+new file mode 100644
+index 0000000..cd24820
+--- /dev/null
++++ b/src/search/related.mjs
+@@ -0,0 +1,38 @@
++// src/search/related.mjs
++// FR-02 — 相似商品推荐领域函数。
++// 查询与 productId 同 category、status='published'、id 不同的商品，
++// 按 price_cents 升序（同价按 id 升序）最多返回 limit 件。
++// 全部过滤与排序在 SQLite 端完成，金额保持整数分（NFR-02）。
++
++import { PRODUCT_STATUS } from '../shared/constants.mjs';
++
++/**
++ * 查询相似商品。
++ * @param {import('node:sqlite').DatabaseSync} db
++ * @param {number|string} productId 当前商品 id
++ * @param {number} [limit=3] 最多返回条数
++ * @returns {Array<{id: number, title: string, priceCents: number}>}
++ */
++export function findSimilarProducts(db, productId, limit = 3) {
++  const id = Number(productId);
++  const max = Number(limit);
++  if (!Number.isFinite(id)) return [];
++  if (!Number.isFinite(max) || max <= 0) return [];
++
++  // 同分类通过子查询取得；当前商品不存在或 category 为 NULL 时自然返回空集。
++  const rows = db.prepare(
++    `SELECT id, title, price_cents
++       FROM products
++      WHERE category = (SELECT category FROM products WHERE id = ?)
++        AND status = ?
++        AND id <> ?
++      ORDER BY price_cents ASC, id ASC
++      LIMIT ?`
++  ).all(id, PRODUCT_STATUS.PUBLISHED, id, Math.floor(max));
++
++  return rows.map((row) => ({
++    id: Number(row.id),
++    title: row.title,
++    priceCents: Number(row.price_cents),
++  }));
++}
+diff --git a/src/web/pages.mjs b/src/web/pages.mjs
+index 077942b..b4a8359 100644
+--- a/src/web/pages.mjs
++++ b/src/web/pages.mjs
+@@ -4,6 +4,7 @@ import {
+   escapeHtml, yuan, maskStudentId, ORDER_STATUS_LABEL, PRODUCT_STATUS_LABEL,
+   CONDITION_LABEL, categoryEmoji, stars, layout,
+ } from './layout.mjs';
++import { findSimilarProducts } from '../search/related.mjs';
+ 
+ function coverHtml(db, product) {
+   const img = db.prepare('SELECT id FROM product_images WHERE product_id = ? ORDER BY id LIMIT 1').get(product.id);
+@@ -181,6 +182,21 @@ export function pageProductDetail(db, id, account) {
+     ? `<div class="alert err">该商品当前状态：${escapeHtml(PRODUCT_STATUS_LABEL[p.status] || p.status)}${p.status_reason ? `（${escapeHtml(p.status_reason)}）` : ''}，暂不可购买。</div>`
+     : '';
+ 
++  const similar = findSimilarProducts(db, p.id, 3);
++  const similarHtml = similar.length === 0
++    ? ''
++    : `<div class="card similar-products" data-section="similar-products">
++        <div class="section-title">相似商品推荐</div>
++        <div class="grid">
++          ${similar.map(s => `<a class="product similar-product" href="/products/${s.id}" data-product-id="${s.id}" style="color:inherit;text-decoration:none">
++            <div class="body" style="padding-top:14px">
++              <h3>${escapeHtml(s.title)}</h3>
++              <div class="price">${price(s.priceCents)}</div>
++            </div>
++          </a>`).join('')}
++        </div>
++      </div>`;
++
+   const content = `
+     ${statusBadge}
+     <div class="split">
+@@ -210,7 +226,8 @@ export function pageProductDetail(db, id, account) {
+         <div class="section-title">商品评价</div>
+         ${reviewsHtml}
+       </div>
+-    </div>`;
++    </div>
++    ${similarHtml}`;
+   return layout('商品详情', content, account);
+ }
+ 
+diff --git a/test/search-related.test.mjs b/test/search-related.test.mjs
+new file mode 100644
+index 0000000..9f1603c
+--- /dev/null
++++ b/test/search-related.test.mjs
+@@ -0,0 +1,109 @@
++// test/search-related.test.mjs — FR-02 findSimilarProducts 单元测试
++// 使用 node:sqlite 在临时目录创建真实 SQLite 文件与最小 products 表。
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { mkdtempSync, rmSync } from 'node:fs';
++import { tmpdir } from 'node:os';
++import { join } from 'node:path';
++import { DatabaseSync } from 'node:sqlite';
++import { findSimilarProducts } from '../src/search/related.mjs';
++
++const dir = mkdtempSync(join(tmpdir(), 'search-related-'));
++const dbPath = join(dir, 'related.sqlite');
++const db = new DatabaseSync(dbPath);
++
++db.exec(`
++  CREATE TABLE products (
++    id INTEGER PRIMARY KEY AUTOINCREMENT,
++    title TEXT NOT NULL,
++    price_cents INTEGER NOT NULL,
++    category TEXT,
++    status TEXT NOT NULL DEFAULT 'pending'
++  )
++`);
++
++const insert = db.prepare(
++  'INSERT INTO products (id, title, price_cents, category, status) VALUES (?, ?, ?, ?, ?)'
++);
++
++const seed = [
++  // 当前商品（数码，已发布）
++  [1, '当前商品：二手平板', 50000, '数码', 'published'],
++  // 同分类、已发布、其它商品（故意乱序插入）
++  [2, '同分类：机械键盘', 25000, '数码', 'published'],
++  [3, '同分类：蓝牙耳机', 9900, '数码', 'published'],
++  [4, '同分类：显示器', 80000, '数码', 'published'],
++  [5, '同分类：充电宝', 5900, '数码', 'published'],
++  // 同分类但非已发布：必须排除
++  [6, '同分类待审核：鼠标', 1000, '数码', 'pending'],
++  [7, '同分类已下架：音箱', 2000, '数码', 'removed'],
++  [8, '同分类已售出：手机', 3000, '数码', 'sold'],
++  // 其它分类已发布：必须排除
++  [9, '其它分类：高数教材', 1500, '图书', 'published'],
++];
++
++for (const row of seed) insert.run(...row);
++
++test('同分类已发布其它商品按价格升序返回，id/priceCents 为 Number', () => {
++  const result = findSimilarProducts(db, 1);
++  assert.deepEqual(result, [
++    { id: 5, title: '同分类：充电宝', priceCents: 5900 },
++    { id: 3, title: '同分类：蓝牙耳机', priceCents: 9900 },
++    { id: 2, title: '同分类：机械键盘', priceCents: 25000 },
++  ]);
++  for (const item of result) {
++    assert.equal(typeof item.id, 'number');
++    assert.equal(typeof item.priceCents, 'number');
++    assert.equal(typeof item.title, 'string');
++  }
++  assert.deepEqual(Object.keys(result[0]).sort(), ['id', 'priceCents', 'title']);
++});
++
++test('排除当前商品', () => {
++  const result = findSimilarProducts(db, 2, 10);
++  assert.ok(result.every((item) => item.id !== 2));
++  assert.deepEqual(
++    result.map((item) => item.id),
++    [5, 3, 1, 4],
++  );
++});
++
++test('排除非 published 状态商品', () => {
++  const result = findSimilarProducts(db, 1, 10);
++  assert.ok(result.every((item) => ![6, 7, 8, 9].includes(item.id)));
++  assert.deepEqual(
++    result.map((item) => item.id),
++    [5, 3, 2, 4],
++  );
++});
++
++test('limit 生效（默认 3、自定义 1 / 2 / 10）', () => {
++  assert.equal(findSimilarProducts(db, 1).length, 3);
++  assert.deepEqual(findSimilarProducts(db, 1, 1).map((i) => i.id), [5]);
++  assert.deepEqual(findSimilarProducts(db, 1, 2).map((i) => i.id), [5, 3]);
++  assert.equal(findSimilarProducts(db, 1, 10).length, 4);
++});
++
++test('无匹配返回空数组', () => {
++  // 分类没有其它已发布商品
++  assert.deepEqual(findSimilarProducts(db, 9), []);
++  // 当前商品不存在
++  assert.deepEqual(findSimilarProducts(db, 9999), []);
++  // limit 为 0
++  assert.deepEqual(findSimilarProducts(db, 1, 0), []);
++});
++
++test('重启后（重新打开同一 SQLite 文件）结果一致', () => {
++  db.close();
++  const reopened = new DatabaseSync(dbPath);
++  try {
++    assert.deepEqual(findSimilarProducts(reopened, 1), [
++      { id: 5, title: '同分类：充电宝', priceCents: 5900 },
++      { id: 3, title: '同分类：蓝牙耳机', priceCents: 9900 },
++      { id: 2, title: '同分类：机械键盘', priceCents: 25000 },
++    ]);
++  } finally {
++    reopened.close();
++    rmSync(dir, { recursive: true, force: true });
++  }
++});
+diff --git a/test/similar-products.test.mjs b/test/similar-products.test.mjs
+new file mode 100644
+index 0000000..6bd2872
+--- /dev/null
++++ b/test/similar-products.test.mjs
+@@ -0,0 +1,120 @@
++// test/similar-products.test.mjs — FR-03 详情页「相似商品推荐」端到端测试
++// 启动真实 src/web/server.mjs（child_process + 临时 DB_PATH + 随机端口），
++// 验证详情页复用 findSimilarProducts：同分类有其它已发布商品时展示区块并列出，
++// 没有同分类其它已发布商品时不展示该区块。
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { spawn } from 'node:child_process';
++import { mkdtempSync, rmSync } from 'node:fs';
++import { createServer } from 'node:net';
++import { tmpdir } from 'node:os';
++import { join } from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { openWebDb, migrateWeb } from '../src/web/db.mjs';
++
++const root = fileURLToPath(new URL('..', import.meta.url));
++const dir = mkdtempSync(join(tmpdir(), 'similar-products-'));
++const dbPath = join(dir, 'test.sqlite');
++
++let child;
++let base;
++
++function freePort() {
++  return new Promise((resolve, reject) => {
++    const srv = createServer();
++    srv.unref();
++    srv.on('error', reject);
++    srv.listen(0, '127.0.0.1', () => {
++      const { port } = srv.address();
++      srv.close(() => resolve(port));
++    });
++  });
++}
++
++function seed() {
++  const db = openWebDb(dbPath);
++  migrateWeb(db);
++  const sellerId = db.prepare('INSERT INTO accounts(student_id, name, role, credit_score, created_at) VALUES(?,?,?,?,?)')
++    .run('SIM-SELLER', '相似测试卖家', 'student', 100, Date.now()).lastInsertRowid;
++  const ins = db.prepare(`INSERT INTO products(title, description, condition, price_cents, campus, department, category, status, seller_id, stock, created_at)
++    VALUES(?,?,?,?,?,?,?,?,?,?,?)`);
++  const now = Date.now();
++  // 数码：两件已发布商品，互为相似商品
++  ins.run('相似测试：数码相机', '九成新', 'good', 120000, '主校区', '计算机学院', '数码', 'published', sellerId, 2, now);
++  ins.run('相似测试：蓝牙音箱', '几乎全新', 'like_new', 8000, '主校区', '计算机学院', '数码', 'published', sellerId, 3, now + 1);
++  // 图书：仅此一件已发布商品，无同分类其它商品
++  ins.run('相似测试：孤本图书', '孤本', 'good', 3000, '东校区', '数学学院', '图书', 'published', sellerId, 1, now + 2);
++  db.close();
++}
++
++async function waitReady(url, timeout = 15000) {
++  const deadline = Date.now() + timeout;
++  while (Date.now() < deadline) {
++    if (child && child.exitCode !== null) {
++      throw new Error(`server exited early with code ${child.exitCode}`);
++    }
++    try {
++      const r = await fetch(url);
++      if (r.ok) return r;
++    } catch { /* retry */ }
++    await new Promise((r) => setTimeout(r, 120));
++  }
++  throw new Error('server not ready: ' + url);
++}
++
++test.before(async () => {
++  seed();
++  const port = await freePort();
++  base = `http://127.0.0.1:${port}`;
++  child = spawn(process.execPath, ['src/web/server.mjs'], {
++    cwd: root,
++    env: { ...process.env, DB_PATH: dbPath, PORT: String(port), HOST: '127.0.0.1' },
++    stdio: ['ignore', 'pipe', 'pipe'],
++  });
++  await waitReady(`${base}/healthz`);
++});
++
++test('同分类有其它已发布商品时，详情页展示「相似商品推荐」并列出另一件商品', async () => {
++  // 1 号商品（数码相机）的详情页应推荐 2 号商品（蓝牙音箱）
++  const res1 = await fetch(`${base}/products/1`);
++  assert.equal(res1.status, 200);
++  const html1 = await res1.text();
++  assert.match(html1, /data-section="similar-products"/);
++  assert.match(html1, /相似商品推荐/);
++  assert.match(html1, /相似测试：蓝牙音箱/);
++  assert.doesNotMatch(html1, /相似测试：孤本图书/);
++
++  // 2 号商品（蓝牙音箱）的详情页应推荐 1 号商品（数码相机）
++  const res2 = await fetch(`${base}/products/2`);
++  assert.equal(res2.status, 200);
++  const html2 = await res2.text();
++  assert.match(html2, /data-section="similar-products"/);
++  assert.match(html2, /相似商品推荐/);
++  assert.match(html2, /相似测试：数码相机/);
++  assert.doesNotMatch(html2, /相似测试：孤本图书/);
++});
++
++test('没有同分类其它已发布商品时，详情页不展示「相似商品推荐」区块', async () => {
++  const res = await fetch(`${base}/products/3`);
++  assert.equal(res.status, 200);
++  const html = await res.text();
++  assert.match(html, /相似测试：孤本图书/);
++  assert.doesNotMatch(html, /相似商品推荐/);
++  assert.doesNotMatch(html, /data-section="similar-products"/);
++  assert.doesNotMatch(html, /相似测试：数码相机/);
++  assert.doesNotMatch(html, /相似测试：蓝牙音箱/);
++});
++
++test.after(async () => {
++  try {
++    if (child && child.exitCode === null) {
++      await new Promise((resolve) => {
++        const timer = setTimeout(() => { try { child.kill('SIGKILL'); } catch { /* ignore */ } resolve(); }, 3000);
++        child.once('exit', () => { clearTimeout(timer); resolve(); });
++        child.kill('SIGTERM');
++      });
++    }
++  } finally {
++    rmSync(dir, { recursive: true, force: true });
++  }
++});

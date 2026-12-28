@@ -1,0 +1,38 @@
+diff --git a/src/web/pages.mjs b/src/web/pages.mjs
+index 077942b..952f1e4 100644
+--- a/src/web/pages.mjs
++++ b/src/web/pages.mjs
+@@ -181,6 +181,23 @@ export function pageProductDetail(db, id, account) {
+     ? `<div class="alert err">该商品当前状态：${escapeHtml(PRODUCT_STATUS_LABEL[p.status] || p.status)}${p.status_reason ? `（${escapeHtml(p.status_reason)}）` : ''}，暂不可购买。</div>`
+     : '';
+ 
++  const similar = p.category == null
++    ? []
++    : db.prepare(`SELECT id, title, price_cents FROM products
++        WHERE category = ? AND status = 'published' AND id != ?
++        ORDER BY price_cents ASC, id ASC LIMIT 3`).all(p.category, p.id);
++  const similarHtml = similar.length === 0
++    ? ''
++    : `<div class="card" data-section="similar-products">
++        <div class="section-title">相似商品推荐</div>
++        <div class="grid">
++          ${similar.map(s => `<a class="product similar-product" href="/products/${s.id}" data-product-id="${s.id}" style="text-decoration:none;padding:12px 14px">
++            <strong>${escapeHtml(s.title)}</strong>
++            <span class="price">${price(s.price_cents)}</span>
++          </a>`).join('')}
++        </div>
++      </div>`;
++
+   const content = `
+     ${statusBadge}
+     <div class="split">
+@@ -210,7 +227,8 @@ export function pageProductDetail(db, id, account) {
+         <div class="section-title">商品评价</div>
+         ${reviewsHtml}
+       </div>
+-    </div>`;
++    </div>
++    ${similarHtml}`;
+   return layout('商品详情', content, account);
+ }
+ 

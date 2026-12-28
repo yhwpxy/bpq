@@ -20,8 +20,8 @@ import type {
   NodeAttemptRecord,
   PermissionTier,
   PmDecompositionReport,
-  RehydrationCapsule,
-  SkillEntry,
+  RequirementOwnership,
+  RehydrationCapsule,  SkillEntry,
   SlotLoadSnapshot,
   TranscriptMessage,
   TranscriptSession,
@@ -62,6 +62,7 @@ export interface OrchestratorSseEvent {
     | 'intervention.resolved'
     | 'session.chunk'
     | 'audit.appended'
+    | 'plan.feedback'
     | 'heartbeat';
   readonly workflowId?: string | null;
   readonly runId?: string | null;
@@ -211,6 +212,7 @@ export interface UpdateDraftGraphRequest {
     readonly phaseId?: string | null;
     readonly phaseTitle?: string;
     readonly requirementRefs?: readonly string[];
+    readonly requirementOwnership?: RequirementOwnership;
     readonly inputContract?: string;
     readonly outputContract?: string;
     readonly fileScope?: readonly string[];

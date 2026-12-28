@@ -135,16 +135,19 @@ export class CapabilityHub implements ICapabilityHub {
         case 'native-api': {
           // Only HamaAgents.call and DesignGenerator.generate own three-attempt outer loops.
           // Use the persisted workflow identity; ordinary text-only requests retain transport retries.
+          // 工作流节点是长工具回合：单次 429/网络抖动就会打挂整节点，因此非 textOnly 的工作流节点
+          // 给 4 次传输尝试（指数退避）；已有外层重试的调用仍为 1 次，普通 textOnly 调用保持 2 次。
           const workflowId = req.textOnly
             ? this.store.db.prepare('SELECT workflow_id FROM workflow_runs WHERE id=?').get(req.runId)?.['workflow_id']
             : undefined;
           const outerRetries = req.textOnly && (req.nodeCode === 'software-design' ||
             (typeof workflowId === 'string' && workflowId.startsWith('wf-hama-')));
+          const transportAttempts = outerRetries ? 1 : req.textOnly ? 2 : 4;
           return await runNativeApiCapability(
             req,
             this.worktrees,
             this.lookupProvider,
-            outerRetries ? 1 : 2,
+            transportAttempts,
           );
         }
         case 'cli-stream':

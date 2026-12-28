@@ -80,7 +80,7 @@ A 回路重跑未收敛议题并追加记录，阻塞或超过该议题的轮次
 
 `src/contracts.ts` 和 `src/schema.ts` 定义领域结构与输出校验，`src/agents.ts` 和 `src/demo.ts` 定义真实调用及校园演示，`src/pipeline.ts` 实现七阶段，`src/service.ts` 与 `src/graph.ts` 处理编排注册和人工决定，`src/repository.ts` 持久化，`src/markdown.ts` 生成导出。
 
-使用 Node.js 24.4 或以上，从仓库根目录运行两组端到端测试，覆盖演示、HTTP 模型适配、输出校验失败与人工重试、A/B/C 回路、否决和升级、审批防绕过、执行或人工等待期间重启及基线交接。
+使用 Node.js 24.4 或以上，从仓库根目录运行两套端到端测试，覆盖演示、HTTP 模型适配、输出校验失败与人工重试、A/B/C 回路、否决和升级、审批防绕过、执行或人工等待期间重启及基线交接。
 
 ```sh
 node --experimental-transform-types --test requirements-engineering/verify/hama.test.ts

@@ -102,7 +102,12 @@ async function makeWorkflow(
     a.code === 'AC-01' && a.verifyCommand === verifyCommand));
   const start = workflow.nodes.find(n => n.kind === 'start')!;
   const done = workflow.nodes.find(n => n.kind === 'done')!;
-  const task = workflow.nodes.find(n => n.kind === 'task')!;
+  // 需求覆盖只认实施责任节点：夹具必须保留一个 implements 任务，
+  // 否则把共享契约节点当任务会触发「需求未映射」的阻断错误。
+  const task =
+    workflow.nodes.find(
+      n => n.kind === 'task' && n.requirementOwnership === 'implements',
+    ) ?? workflow.nodes.find(n => n.kind === 'task')!;
   assert.ok(start && done && task);
   const refs = [
     ...workflow.goalSpec.requirements.map(r => r.code),

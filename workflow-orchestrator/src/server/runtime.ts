@@ -13,7 +13,9 @@ import {DesignHandoffService} from '../../../software-design/src/handoff.ts';
 import {CapabilityHub} from '../adapters/index.ts';
 import {ExecutionCertifier} from '../engines/certifier.ts';
 import {WorkflowOrchestratorEngine} from '../engines/orchestrator.ts';
+import {PlanFeedbackEngine} from '../engines/plan-feedback.ts';
 import {WorkflowPlannerEngine} from '../engines/planner.ts';
+import {seedSkillLibrary} from '../engines/skill-library.ts';
 import {GitWorktreeManager, SandboxProcessRunner} from '../sandbox/index.ts';
 import {OrchestratorStore} from '../store/database.ts';
 import {OrchestratorHttpServer} from './http-router.ts';
@@ -51,6 +53,12 @@ export async function createOrchestratorRuntime(
   mkdirSync(dataDir, {recursive: true});
 
   const store = new OrchestratorStore(join(dataDir, 'orchestrator.sqlite'));
+  try {
+    // 技能库：仓库根 skills/<slug>/SKILL.md 幂等写入 skills 表；缺失不阻断启动。
+    seedSkillLibrary(store);
+  } catch {
+    // 忽略技能库加载失败，保留数据库内置技能
+  }
   const vault = new HostSecretVault(join(dataDir, 'secrets.json'));
   const runner = new SandboxProcessRunner();
   runner.setBlockedCommandPatterns(store.getConstitutionRule().blockedCommands);
@@ -85,6 +93,14 @@ export async function createOrchestratorRuntime(
   const designHandoffs = new DesignHandoffService(store, designReviews, designs, planner);
   const designGenerator = new DesignGenerator(designs, store, hub,
     providerId => vault.resolveProvider(store, providerId), join(dataDir, 'design-generations'));
+  const planFeedback = new PlanFeedbackEngine({
+    store,
+    planner,
+    products: orchestrator.productManager,
+    broadcast: (workflowId, payload) => {
+      serverRef?.broadcast('plan.feedback', {workflowId}, payload);
+    },
+  });
 
   if (options.seedSample !== false) {
     store.seedSampleWorkflowIfEmpty(join(dataDir, 'sample-workspace'));
@@ -103,6 +119,7 @@ export async function createOrchestratorRuntime(
     designGenerator,
     designReviews,
     designHandoffs,
+    planFeedback,
     staticDir: options.staticDir ?? null,
   });
   serverRef = server;
@@ -124,6 +141,7 @@ export async function createOrchestratorRuntime(
     baseUrl: server.getBaseUrl(),
     sessionToken: server.getSessionToken(),
     stop: async () => {
+      orchestrator.productManager.stopLivePreviews();
       await server.stop();
       await orchestrator.shutdown();
       store.close();

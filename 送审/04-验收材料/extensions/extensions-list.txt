@@ -1,0 +1,99 @@
+$ bpq extensions
+扩展注册中心 · 89 个插件（已启用 89）· 目录: D:\test\orchestrator-handoff-20261227\orchestrator\plugins
+分类: verification 31 · quality 35 · documentation 8 · workflow 14 · integration 1
+状态  分类           id                             名称                        版本    标签
+----  -------------  -----------------------------  --------------------------  ------  --------------------
+启用  verification   test-presence-guard            测试资产存在性              v1.0.0  测试/门禁
+启用  verification   debugger-guard                 调试断点拦截                v1.0.0  缺陷/交付
+启用  verification   no-eval-guard                  动态代码执行检查            v1.0.0  安全/注入
+启用  verification   empty-catch-guard              空异常吞咽检查              v1.0.0  缺陷/错误处理
+启用  verification   type-suppression-guard         类型抑制注释检查            v1.0.0  类型/代码质量
+启用  verification   secret-scan                    密钥与凭据扫描              v1.0.0  安全/密钥/阻断
+启用  verification   secret-fallback-guard          敏感配置默认值兜底检查      v1.0.0  安全/配置
+启用  verification   shell-injection-guard          命令注入面检查              v1.0.0  安全/注入
+启用  verification   weak-hash-guard                弱哈希算法检查              v1.0.0  安全/哈希
+启用  verification   dependency-pin-guard           依赖版本固定检查            v1.0.0  依赖/可复现
+启用  verification   compose-privileged             Compose 特权模式检查        v1.0.0  docker/安全
+启用  verification   go-panic                       Go panic 使用检查           v1.0.0  go/健壮性
+启用  verification   go-sql-concat                  Go SQL 拼接注入面           v1.0.0  go/安全/sql
+启用  verification   go-insecure-tls                Go TLS 校验关闭检查         v1.0.0  go/安全/tls
+启用  verification   no-innerhtml-guard             innerHTML 注入面检查        v1.0.0  安全/前端
+启用  verification   java-empty-catch               Java 空 catch 块检查        v1.0.0  java/缺陷
+启用  verification   js-document-write              JS document.write 检查      v1.0.0  javascript/安全
+启用  verification   js-localstorage-secret         JS localStorage 敏感值检查  v1.0.0  javascript/安全
+启用  verification   py-eval-exec                   Python 动态执行检查         v1.0.0  python/安全
+启用  verification   py-bare-except                 Python 裸 except 检查       v1.0.0  python/缺陷
+启用  verification   py-os-system                   Python os.system 调用检查   v1.0.0  python/安全
+启用  verification   py-shell-true                  Python shell=True 检查      v1.0.0  python/安全/注入
+启用  verification   py-sql-fstring                 Python SQL f-string 注入面  v1.0.0  python/安全/sql
+启用  verification   py-verify-false                Python TLS 校验关闭检查     v1.0.0  python/安全/tls
+启用  verification   shell-rm-rf-var                Shell 变量递归删除检查      v1.0.0  shell/破坏性
+启用  verification   shell-curl-pipe-sh             Shell 远程脚本直管检查      v1.0.0  shell/安全
+启用  verification   shell-eval-cmd                 Shell eval 使用检查         v1.0.0  shell/安全
+启用  verification   sql-update-without-where       SQL 无 WHERE 更新检查       v1.0.0  sql/破坏性
+启用  verification   sql-delete-without-where       SQL 无 WHERE 删除检查       v1.0.0  sql/破坏性
+启用  verification   sql-drop-table                 SQL DROP TABLE 检查         v1.0.0  sql/破坏性
+启用  verification   terraform-open-cidr            Terraform 全开放 CIDR 检查  v1.0.0  terraform/安全
+启用  quality        html-button-type-guard         按钮 type 属性检查          v1.0.0  web/html/表单
+启用  quality        large-file-guard               大文件与单文件规模检查      v1.0.0  规模/可维护性
+启用  quality        http-url-guard                 明文 HTTP 地址检查          v1.0.0  安全/配置
+启用  quality        console-guard                  生产日志调用检查            v1.0.0  日志/交付
+启用  quality        html-img-alt-guard             图片 alt 属性检查           v1.0.0  web/html/可访问性
+启用  quality        html-viewport-guard            响应式 viewport 检查        v1.0.0  web/html/响应式
+启用  quality        anchor-blank-rel-guard         新窗口链接安全属性          v1.0.0  web/html/安全
+启用  quality        todo-guard                     遗留 TODO 注释统计          v1.0.0  技术债/注释
+启用  quality        hardcoded-ip-guard             硬编码公网 IP 检查          v1.0.0  配置/网络
+启用  quality        ci-action-tag                  CI Action 版本固定检查      v1.0.0  ci/供应链
+启用  quality        cookie-flags-guard             Cookie 安全属性检查         v1.0.0  web/安全/Cookie
+启用  quality        cors-wildcard-guard            CORS 通配来源检查           v1.0.0  web/安全/配置
+启用  quality        css-important                  CSS !important 检查         v1.0.0  css/可维护性
+启用  quality        css-outline-none               CSS 移除焦点轮廓检查        v1.0.0  css/可访问性
+启用  quality        dockerfile-add                 Dockerfile ADD 指令检查     v1.0.0  docker/最佳实践
+启用  quality        dockerfile-apt-recommends      Dockerfile apt 冗余包检查   v1.0.0  docker/镜像瘦身
+启用  quality        go-fmt-print                   Go 调试输出检查             v1.0.0  go/调试
+启用  quality        go-context-todo                Go context.TODO 遗留检查    v1.0.0  go/技术债
+启用  quality        go-http-no-timeout             Go HTTP Client 超时缺失     v1.0.0  go/健壮性
+启用  quality        html-title-guard               HTML 标题检查               v1.0.0  web/html/可访问性
+启用  quality        html-empty-href                HTML 空链接检查             v1.0.0  web/可访问性
+启用  quality        html-doctype-guard             HTML 文档类型声明           v1.0.0  web/html/交付
+启用  quality        html-lang-guard                HTML 语言属性检查           v1.0.0  web/html/可访问性
+启用  quality        html-tabindex-positive         HTML 正 tabindex 检查       v1.0.0  web/可访问性
+启用  quality        duplicate-id-guard             HTML 重复 id 检查           v1.0.0  web/html/缺陷
+启用  quality        java-system-out                Java 标准输出调试检查       v1.0.0  java/调试
+启用  quality        java-print-stack-trace         Java 堆栈直出检查           v1.0.0  java/日志
+启用  quality        java-thread-sleep              Java Thread.sleep 检查      v1.0.0  java/并发
+启用  quality        js-alert-call                  JS alert 弹窗检查           v1.0.0  javascript/体验
+启用  quality        js-var-declaration             JS var 声明检查             v1.0.0  javascript/现代语法
+启用  quality        nginx-server-tokens            Nginx 版本号暴露检查        v1.0.0  nginx/安全
+启用  quality        py-debug-print                 Python 调试输出检查         v1.0.0  python/调试
+启用  quality        py-wildcard-import             Python 通配导入检查         v1.0.0  python/可维护性
+启用  quality        sql-select-star                SQL SELECT * 检查           v1.0.0  sql/性能
+启用  quality        yaml-debug-flag                YAML 调试开关检查           v1.0.0  配置/安全
+启用  documentation  editorconfig-missing           .editorconfig 缺失检查      v1.0.0  规范/协作
+启用  documentation  changelog-guard                变更日志检查                v1.0.0  文档/版本
+启用  documentation  license-guard                  许可证文件检查              v1.0.0  合规/文档
+启用  documentation  file-header-guard              源文件头注释检查            v1.0.0  注释/可读性
+启用  documentation  json-placeholder-value         JSON 占位值检查             v1.0.0  配置/交付
+启用  documentation  markdown-unclosed-fence        Markdown 代码块闭合检查     v1.0.0  文档/markdown
+启用  documentation  readme-usage-guard             README 使用说明检查         v1.0.0  文档/交接
+启用  documentation  readme-guard                   README 完整性检查           v1.0.0  文档/交付
+启用  workflow       dockerignore-missing           .dockerignore 缺失检查      v1.0.0  docker/体积
+启用  workflow       gitignore-guard                .gitignore 覆盖检查         v1.0.0  git/安全/交接
+启用  workflow       lockfile-presence-guard        锁文件存在性检查            v1.0.0  node/可复现
+启用  workflow       placeholder-test-script-guard  占位测试脚本检查            v1.0.0  node/测试/交付
+启用  workflow       workflow-permissions           CI 工作流权限声明检查       v1.0.0  ci/供应链
+启用  workflow       dockerfile-root-user           Dockerfile 非 root 用户检…  v1.0.0  docker/安全
+启用  workflow       dockerfile-latest-tag          Dockerfile latest 标签检查  v1.0.0  docker/可复现
+启用  workflow       json-validity-guard            JSON 文件可解析性           v1.0.0  json/交付
+启用  workflow       k8s-latest-image               K8s latest 镜像标签检查     v1.0.0  kubernetes/可复现
+启用  workflow       package-engines-guard          Node 运行时声明检查         v1.0.0  node/运行时
+启用  workflow       package-script-guard           package.json 脚本检查       v1.0.0  交付/脚本
+启用  workflow       package-meta-guard             package.json 元信息检查     v1.0.0  node/交付/元信息
+启用  workflow       shell-strict-mode              Shell 严格模式检查          v1.0.0  shell/健壮性
+启用  workflow       tsconfig-strict-guard          TypeScript strict 检查      v1.0.0  typescript/类型/质量
+启用  integration    env-example-guard              环境变量模板检查            v1.0.0  配置/交接
+
+执行审计: bpq extensions run [id...] [--dir DIR]
+
+
+[exit 0]

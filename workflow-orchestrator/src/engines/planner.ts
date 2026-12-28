@@ -442,6 +442,15 @@ export class WorkflowPlannerEngine {
           description: add.description,
           planningRationale: add.planningRationale,
           requirementRefs: add.requirementRefs ?? [],
+          requirementOwnership:
+            add.requirementOwnership ??
+            (['gate_shell', 'selfcheck', 'qa_audit', 'human_gate'].includes(
+              add.kind,
+            )
+              ? 'verifies'
+              : add.kind === 'task'
+                ? 'implements'
+                : 'supports'),
           inputContract: add.inputContract ?? '上游上下文',
           outputContract: add.outputContract ?? '步骤输出',
           fileScope: add.fileScope ?? [],

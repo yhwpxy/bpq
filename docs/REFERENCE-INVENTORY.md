@@ -1,6 +1,6 @@
 # 参考基准、目录职责与逐文件映射
 
-参考提交：`472cd7a5891a1a1bd22247a53197c78dc637d452`。下表的参考路径与当前路径一一对应，137 个文件经 SHA-256 比较完全一致。根 README、根 .gitignore 为必要适配；根 package.json、scripts/check.mjs、scripts/verify-*.mjs 及本 docs/ 为 BPQ 包装与验收材料。
+参考提交：`472cd7a5891a1a1bd22247a53197c78dc637d452`。下表的参考路径与当前路径一一对应，137 个文件经 SHA-256 比较完全一致。根 README、根 .gitignore 为必要适配；根 package.json、scripts/check.mjs、scripts/verify-*.mjs 及本 docs/ 为 编排器包装与验收材料。
 
 ## 子系统与目录职责
 

@@ -40,6 +40,19 @@ await esbuild({
   external: ['node:sqlite', 'esbuild'],
 });
 
+// 命令行入口：bpq（编排器 CLI，打包为单文件 CJS，package.json bin 指向 dist/cli/bpq.cjs）。
+await esbuild({
+  entryPoints: [resolve(root, 'src/cli/bpq.ts')],
+  outfile: resolve(root, 'dist/cli/bpq.cjs'),
+  bundle: true,
+  platform: 'node',
+  target: 'node24',
+  format: 'cjs',
+  sourcemap: true,
+  define: {'import.meta.dirname': '__dirname'},
+  // 入口 src/cli/bpq.ts 自带 shebang，esbuild 会保留为输出第一行，无需再配 banner。
+});
+
 if (!process.argv.includes('--main-only')) {
   await viteBuild({
     configFile: resolve(root, 'renderer/vite.config.ts'),

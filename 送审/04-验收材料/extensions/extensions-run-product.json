@@ -1,0 +1,1003 @@
+{
+  "dir": "D:\\test\\orchestrator-handoff-20261227\\orchestrator\\送审\\04-验收材料\\unzipped-product",
+  "ranAt": "2026-12-28T10:29:36.449Z",
+  "results": [
+    {
+      "extensionId": "test-presence-guard",
+      "name": "测试资产存在性",
+      "category": "verification",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "debugger-guard",
+      "name": "调试断点拦截",
+      "category": "verification",
+      "ok": true,
+      "findings": [],
+      "durationMs": 9
+    },
+    {
+      "extensionId": "no-eval-guard",
+      "name": "动态代码执行检查",
+      "category": "verification",
+      "ok": true,
+      "findings": [],
+      "durationMs": 9
+    },
+    {
+      "extensionId": "empty-catch-guard",
+      "name": "空异常吞咽检查",
+      "category": "verification",
+      "ok": true,
+      "findings": [
+        {
+          "extensionId": "empty-catch-guard",
+          "rule": "no-empty-catch",
+          "severity": "major",
+          "message": "空 catch 块会静默吞掉错误",
+          "path": "src/web/__smoke.mjs",
+          "line": 75,
+          "hint": "记录日志、上抛或显式标注忽略原因"
+        },
+        {
+          "extensionId": "empty-catch-guard",
+          "rule": "no-empty-catch",
+          "severity": "major",
+          "message": "空 catch 块会静默吞掉错误",
+          "path": "src/web/server.mjs",
+          "line": 146,
+          "hint": "记录日志、上抛或显式标注忽略原因"
+        }
+      ],
+      "durationMs": 7
+    },
+    {
+      "extensionId": "type-suppression-guard",
+      "name": "类型抑制注释检查",
+      "category": "verification",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "secret-scan",
+      "name": "密钥与凭据扫描",
+      "category": "verification",
+      "ok": true,
+      "findings": [],
+      "durationMs": 8
+    },
+    {
+      "extensionId": "secret-fallback-guard",
+      "name": "敏感配置默认值兜底检查",
+      "category": "verification",
+      "ok": true,
+      "findings": [
+        {
+          "extensionId": "secret-fallback-guard",
+          "rule": "secret-fallback",
+          "severity": "major",
+          "message": "敏感配置被硬编码默认值兜底：const key = process.env.PAYMENT_SECRET || 'campus-market-payment-secret-dev';",
+          "path": "src/data/payments.mjs",
+          "line": 17,
+          "hint": "缺失时直接报错，不提供弱默认密钥"
+        },
+        {
+          "extensionId": "secret-fallback-guard",
+          "rule": "secret-fallback",
+          "severity": "major",
+          "message": "敏感配置被硬编码默认值兜底：return process.env.PAYMENT_SIGN_KEY || 'campus-market-pay-sign-key';",
+          "path": "src/data/repo/payment.mjs",
+          "line": 16,
+          "hint": "缺失时直接报错，不提供弱默认密钥"
+        },
+        {
+          "extensionId": "secret-fallback-guard",
+          "rule": "secret-fallback",
+          "severity": "major",
+          "message": "敏感配置被硬编码默认值兜底：const DEFAULT_SECRET = process.env.PAYMENT_WEBHOOK_SECRET || 'campus-marketplace",
+          "path": "src/payment/p2-t6-impl.mjs",
+          "line": 23,
+          "hint": "缺失时直接报错，不提供弱默认密钥"
+        }
+      ],
+      "durationMs": 7
+    },
+    {
+      "extensionId": "shell-injection-guard",
+      "name": "命令注入面检查",
+      "category": "verification",
+      "ok": true,
+      "findings": [],
+      "durationMs": 10
+    },
+    {
+      "extensionId": "weak-hash-guard",
+      "name": "弱哈希算法检查",
+      "category": "verification",
+      "ok": true,
+      "findings": [],
+      "durationMs": 7
+    },
+    {
+      "extensionId": "dependency-pin-guard",
+      "name": "依赖版本固定检查",
+      "category": "verification",
+      "ok": true,
+      "findings": [],
+      "durationMs": 0
+    },
+    {
+      "extensionId": "compose-privileged",
+      "name": "Compose 特权模式检查",
+      "category": "verification",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "go-panic",
+      "name": "Go panic 使用检查",
+      "category": "verification",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "go-sql-concat",
+      "name": "Go SQL 拼接注入面",
+      "category": "verification",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "go-insecure-tls",
+      "name": "Go TLS 校验关闭检查",
+      "category": "verification",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "no-innerhtml-guard",
+      "name": "innerHTML 注入面检查",
+      "category": "verification",
+      "ok": true,
+      "findings": [
+        {
+          "extensionId": "no-innerhtml-guard",
+          "rule": "no-innerhtml",
+          "severity": "major",
+          "message": "HTML 注入面：if (pending === 0) { hidden.value = ''; thumbs.innerHTML = ''; return; }",
+          "path": "src/web/pages.mjs",
+          "line": 413,
+          "hint": "优先 textContent；确需 HTML 时先做白名单净化"
+        },
+        {
+          "extensionId": "no-innerhtml-guard",
+          "rule": "no-innerhtml",
+          "severity": "major",
+          "message": "HTML 注入面：thumbs.innerHTML = urls.map(function (u) { return '<img src=\"' + u + '\" alt=\"预览\"",
+          "path": "src/web/pages.mjs",
+          "line": 428,
+          "hint": "优先 textContent；确需 HTML 时先做白名单净化"
+        },
+        {
+          "extensionId": "no-innerhtml-guard",
+          "rule": "no-innerhtml",
+          "severity": "major",
+          "message": "HTML 注入面：img.onerror = function () { pending -= 1; if (pending === 0) { hidden.value = JS",
+          "path": "src/web/pages.mjs",
+          "line": 431,
+          "hint": "优先 textContent；确需 HTML 时先做白名单净化"
+        }
+      ],
+      "durationMs": 8
+    },
+    {
+      "extensionId": "java-empty-catch",
+      "name": "Java 空 catch 块检查",
+      "category": "verification",
+      "ok": true,
+      "findings": [],
+      "durationMs": 6
+    },
+    {
+      "extensionId": "js-document-write",
+      "name": "JS document.write 检查",
+      "category": "verification",
+      "ok": true,
+      "findings": [],
+      "durationMs": 9
+    },
+    {
+      "extensionId": "js-localstorage-secret",
+      "name": "JS localStorage 敏感值检查",
+      "category": "verification",
+      "ok": true,
+      "findings": [],
+      "durationMs": 10
+    },
+    {
+      "extensionId": "py-eval-exec",
+      "name": "Python 动态执行检查",
+      "category": "verification",
+      "ok": true,
+      "findings": [],
+      "durationMs": 4
+    },
+    {
+      "extensionId": "py-bare-except",
+      "name": "Python 裸 except 检查",
+      "category": "verification",
+      "ok": true,
+      "findings": [],
+      "durationMs": 6
+    },
+    {
+      "extensionId": "py-os-system",
+      "name": "Python os.system 调用检查",
+      "category": "verification",
+      "ok": true,
+      "findings": [],
+      "durationMs": 5
+    },
+    {
+      "extensionId": "py-shell-true",
+      "name": "Python shell=True 检查",
+      "category": "verification",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "py-sql-fstring",
+      "name": "Python SQL f-string 注入面",
+      "category": "verification",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "py-verify-false",
+      "name": "Python TLS 校验关闭检查",
+      "category": "verification",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "shell-rm-rf-var",
+      "name": "Shell 变量递归删除检查",
+      "category": "verification",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "shell-curl-pipe-sh",
+      "name": "Shell 远程脚本直管检查",
+      "category": "verification",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "shell-eval-cmd",
+      "name": "Shell eval 使用检查",
+      "category": "verification",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "sql-update-without-where",
+      "name": "SQL 无 WHERE 更新检查",
+      "category": "verification",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "sql-delete-without-where",
+      "name": "SQL 无 WHERE 删除检查",
+      "category": "verification",
+      "ok": true,
+      "findings": [],
+      "durationMs": 4
+    },
+    {
+      "extensionId": "sql-drop-table",
+      "name": "SQL DROP TABLE 检查",
+      "category": "verification",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "terraform-open-cidr",
+      "name": "Terraform 全开放 CIDR 检查",
+      "category": "verification",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "html-button-type-guard",
+      "name": "按钮 type 属性检查",
+      "category": "quality",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "large-file-guard",
+      "name": "大文件与单文件规模检查",
+      "category": "quality",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "http-url-guard",
+      "name": "明文 HTTP 地址检查",
+      "category": "quality",
+      "ok": true,
+      "findings": [],
+      "durationMs": 7
+    },
+    {
+      "extensionId": "console-guard",
+      "name": "生产日志调用检查",
+      "category": "quality",
+      "ok": true,
+      "findings": [
+        {
+          "extensionId": "console-guard",
+          "rule": "no-console-log",
+          "severity": "minor",
+          "message": "生产代码中出现 console 调试调用：console.log('P2.T10 smoke OK');",
+          "path": "src/data/_smoke.mjs",
+          "line": 50,
+          "hint": "改用统一日志器或删除"
+        },
+        {
+          "extensionId": "console-guard",
+          "rule": "no-console-log",
+          "severity": "minor",
+          "message": "生产代码中出现 console 调试调用：console.log(`[web] 校园二手交易平台已启动: http://${HOST}:${PORT} (DB=${DB_PATH})",
+          "path": "src/web/server.mjs",
+          "line": 495,
+          "hint": "改用统一日志器或删除"
+        }
+      ],
+      "durationMs": 8
+    },
+    {
+      "extensionId": "html-img-alt-guard",
+      "name": "图片 alt 属性检查",
+      "category": "quality",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "html-viewport-guard",
+      "name": "响应式 viewport 检查",
+      "category": "quality",
+      "ok": true,
+      "findings": [],
+      "durationMs": 4
+    },
+    {
+      "extensionId": "anchor-blank-rel-guard",
+      "name": "新窗口链接安全属性",
+      "category": "quality",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "todo-guard",
+      "name": "遗留 TODO 注释统计",
+      "category": "quality",
+      "ok": true,
+      "findings": [],
+      "durationMs": 7
+    },
+    {
+      "extensionId": "hardcoded-ip-guard",
+      "name": "硬编码公网 IP 检查",
+      "category": "quality",
+      "ok": true,
+      "findings": [],
+      "durationMs": 6
+    },
+    {
+      "extensionId": "ci-action-tag",
+      "name": "CI Action 版本固定检查",
+      "category": "quality",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "cookie-flags-guard",
+      "name": "Cookie 安全属性检查",
+      "category": "quality",
+      "ok": true,
+      "findings": [
+        {
+          "extensionId": "cookie-flags-guard",
+          "rule": "cookie-flags",
+          "severity": "minor",
+          "message": "Set-Cookie 缺少属性：HttpOnly / SameSite",
+          "path": "src/web/__smoke.mjs",
+          "line": 59,
+          "hint": "补充 HttpOnly; SameSite=Lax/Strict; 生产环境加 Secure"
+        },
+        {
+          "extensionId": "cookie-flags-guard",
+          "rule": "cookie-flags",
+          "severity": "minor",
+          "message": "Set-Cookie 缺少属性：SameSite",
+          "path": "src/web/server.mjs",
+          "line": 208,
+          "hint": "补充 HttpOnly; SameSite=Lax/Strict; 生产环境加 Secure"
+        }
+      ],
+      "durationMs": 8
+    },
+    {
+      "extensionId": "cors-wildcard-guard",
+      "name": "CORS 通配来源检查",
+      "category": "quality",
+      "ok": true,
+      "findings": [],
+      "durationMs": 10
+    },
+    {
+      "extensionId": "css-important",
+      "name": "CSS !important 检查",
+      "category": "quality",
+      "ok": true,
+      "findings": [],
+      "durationMs": 6
+    },
+    {
+      "extensionId": "css-outline-none",
+      "name": "CSS 移除焦点轮廓检查",
+      "category": "quality",
+      "ok": true,
+      "findings": [],
+      "durationMs": 5
+    },
+    {
+      "extensionId": "dockerfile-add",
+      "name": "Dockerfile ADD 指令检查",
+      "category": "quality",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "dockerfile-apt-recommends",
+      "name": "Dockerfile apt 冗余包检查",
+      "category": "quality",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "go-fmt-print",
+      "name": "Go 调试输出检查",
+      "category": "quality",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "go-context-todo",
+      "name": "Go context.TODO 遗留检查",
+      "category": "quality",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "go-http-no-timeout",
+      "name": "Go HTTP Client 超时缺失",
+      "category": "quality",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "html-title-guard",
+      "name": "HTML 标题检查",
+      "category": "quality",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "html-empty-href",
+      "name": "HTML 空链接检查",
+      "category": "quality",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "html-doctype-guard",
+      "name": "HTML 文档类型声明",
+      "category": "quality",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "html-lang-guard",
+      "name": "HTML 语言属性检查",
+      "category": "quality",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "html-tabindex-positive",
+      "name": "HTML 正 tabindex 检查",
+      "category": "quality",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "duplicate-id-guard",
+      "name": "HTML 重复 id 检查",
+      "category": "quality",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "java-system-out",
+      "name": "Java 标准输出调试检查",
+      "category": "quality",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "java-print-stack-trace",
+      "name": "Java 堆栈直出检查",
+      "category": "quality",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "java-thread-sleep",
+      "name": "Java Thread.sleep 检查",
+      "category": "quality",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "js-alert-call",
+      "name": "JS alert 弹窗检查",
+      "category": "quality",
+      "ok": true,
+      "findings": [],
+      "durationMs": 8
+    },
+    {
+      "extensionId": "js-var-declaration",
+      "name": "JS var 声明检查",
+      "category": "quality",
+      "ok": true,
+      "findings": [
+        {
+          "extensionId": "js-var-declaration",
+          "rule": "js-var-declaration",
+          "severity": "minor",
+          "message": "使用 var 声明：var input = document.getElementById('imageFiles');",
+          "path": "src/web/pages.mjs",
+          "line": 405,
+          "hint": "改用 const / let"
+        },
+        {
+          "extensionId": "js-var-declaration",
+          "rule": "js-var-declaration",
+          "severity": "minor",
+          "message": "使用 var 声明：var hidden = document.getElementById('imagesPayload');",
+          "path": "src/web/pages.mjs",
+          "line": 406,
+          "hint": "改用 const / let"
+        },
+        {
+          "extensionId": "js-var-declaration",
+          "rule": "js-var-declaration",
+          "severity": "minor",
+          "message": "使用 var 声明：var thumbs = document.getElementById('thumbs');",
+          "path": "src/web/pages.mjs",
+          "line": 407,
+          "hint": "改用 const / let"
+        },
+        {
+          "extensionId": "js-var-declaration",
+          "rule": "js-var-declaration",
+          "severity": "minor",
+          "message": "使用 var 声明：var files = Array.prototype.slice.call(input.files || []).slice(0, 3);",
+          "path": "src/web/pages.mjs",
+          "line": 410,
+          "hint": "改用 const / let"
+        },
+        {
+          "extensionId": "js-var-declaration",
+          "rule": "js-var-declaration",
+          "severity": "minor",
+          "message": "使用 var 声明：var urls = [];",
+          "path": "src/web/pages.mjs",
+          "line": 411,
+          "hint": "改用 const / let"
+        },
+        {
+          "extensionId": "js-var-declaration",
+          "rule": "js-var-declaration",
+          "severity": "minor",
+          "message": "使用 var 声明：var pending = files.length;",
+          "path": "src/web/pages.mjs",
+          "line": 412,
+          "hint": "改用 const / let"
+        },
+        {
+          "extensionId": "js-var-declaration",
+          "rule": "js-var-declaration",
+          "severity": "minor",
+          "message": "使用 var 声明：var reader = new FileReader();",
+          "path": "src/web/pages.mjs",
+          "line": 415,
+          "hint": "改用 const / let"
+        },
+        {
+          "extensionId": "js-var-declaration",
+          "rule": "js-var-declaration",
+          "severity": "minor",
+          "message": "使用 var 声明：var img = new Image();",
+          "path": "src/web/pages.mjs",
+          "line": 417,
+          "hint": "改用 const / let"
+        },
+        {
+          "extensionId": "js-var-declaration",
+          "rule": "js-var-declaration",
+          "severity": "minor",
+          "message": "使用 var 声明：var maxW = 720, scale = Math.min(1, maxW / (img.width || 1));",
+          "path": "src/web/pages.mjs",
+          "line": 419,
+          "hint": "改用 const / let"
+        },
+        {
+          "extensionId": "js-var-declaration",
+          "rule": "js-var-declaration",
+          "severity": "minor",
+          "message": "使用 var 声明：var canvas = document.createElement('canvas');",
+          "path": "src/web/pages.mjs",
+          "line": 420,
+          "hint": "改用 const / let"
+        }
+      ],
+      "durationMs": 8
+    },
+    {
+      "extensionId": "nginx-server-tokens",
+      "name": "Nginx 版本号暴露检查",
+      "category": "quality",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "py-debug-print",
+      "name": "Python 调试输出检查",
+      "category": "quality",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "py-wildcard-import",
+      "name": "Python 通配导入检查",
+      "category": "quality",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "sql-select-star",
+      "name": "SQL SELECT * 检查",
+      "category": "quality",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "yaml-debug-flag",
+      "name": "YAML 调试开关检查",
+      "category": "quality",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "editorconfig-missing",
+      "name": ".editorconfig 缺失检查",
+      "category": "documentation",
+      "ok": true,
+      "findings": [
+        {
+          "extensionId": "editorconfig-missing",
+          "rule": "editorconfig-missing",
+          "severity": "minor",
+          "message": "存在 package.json 但缺少 .editorconfig",
+          "path": "package.json",
+          "hint": "添加统一缩进 / 换行 / 字符集的 .editorconfig"
+        }
+      ],
+      "durationMs": 0
+    },
+    {
+      "extensionId": "changelog-guard",
+      "name": "变更日志检查",
+      "category": "documentation",
+      "ok": true,
+      "findings": [
+        {
+          "extensionId": "changelog-guard",
+          "rule": "changelog-present",
+          "severity": "minor",
+          "message": "缺少 CHANGELOG.md",
+          "hint": "按版本记录变更与验证结论"
+        }
+      ],
+      "durationMs": 0
+    },
+    {
+      "extensionId": "license-guard",
+      "name": "许可证文件检查",
+      "category": "documentation",
+      "ok": true,
+      "findings": [
+        {
+          "extensionId": "license-guard",
+          "rule": "license-present",
+          "severity": "minor",
+          "message": "未找到 LICENSE 文件",
+          "hint": "明确代码与文档的使用许可"
+        }
+      ],
+      "durationMs": 0
+    },
+    {
+      "extensionId": "file-header-guard",
+      "name": "源文件头注释检查",
+      "category": "documentation",
+      "ok": true,
+      "findings": [
+        {
+          "extensionId": "file-header-guard",
+          "rule": "file-header",
+          "severity": "minor",
+          "message": "文件缺少头部注释（用途/职责说明）",
+          "path": "src/review/.probe.mjs",
+          "line": 1
+        }
+      ],
+      "durationMs": 7
+    },
+    {
+      "extensionId": "json-placeholder-value",
+      "name": "JSON 占位值检查",
+      "category": "documentation",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "markdown-unclosed-fence",
+      "name": "Markdown 代码块闭合检查",
+      "category": "documentation",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "readme-usage-guard",
+      "name": "README 使用说明检查",
+      "category": "documentation",
+      "ok": true,
+      "findings": [
+        {
+          "extensionId": "readme-usage-guard",
+          "rule": "readme-usage",
+          "severity": "minor",
+          "message": "README 未包含安装说明",
+          "path": "README.md",
+          "hint": "补充安装命令与启动/使用方式"
+        }
+      ],
+      "durationMs": 0
+    },
+    {
+      "extensionId": "readme-guard",
+      "name": "README 完整性检查",
+      "category": "documentation",
+      "ok": true,
+      "findings": [],
+      "durationMs": 0
+    },
+    {
+      "extensionId": "dockerignore-missing",
+      "name": ".dockerignore 缺失检查",
+      "category": "workflow",
+      "ok": true,
+      "findings": [],
+      "durationMs": 0
+    },
+    {
+      "extensionId": "gitignore-guard",
+      "name": ".gitignore 覆盖检查",
+      "category": "workflow",
+      "ok": true,
+      "findings": [
+        {
+          "extensionId": "gitignore-guard",
+          "rule": "gitignore-present",
+          "severity": "minor",
+          "message": "缺少 .gitignore（应忽略 node_modules / 构建产物 / .env）",
+          "hint": "提交最小 .gitignore"
+        }
+      ],
+      "durationMs": 0
+    },
+    {
+      "extensionId": "lockfile-presence-guard",
+      "name": "锁文件存在性检查",
+      "category": "workflow",
+      "ok": true,
+      "findings": [
+        {
+          "extensionId": "lockfile-presence-guard",
+          "rule": "lockfile-present",
+          "severity": "minor",
+          "message": "存在 package.json 但缺少锁文件（package-lock.json / yarn.lock / pnpm-lock.yaml）",
+          "path": "package.json",
+          "hint": "提交锁文件以固定依赖树"
+        }
+      ],
+      "durationMs": 0
+    },
+    {
+      "extensionId": "placeholder-test-script-guard",
+      "name": "占位测试脚本检查",
+      "category": "workflow",
+      "ok": true,
+      "findings": [],
+      "durationMs": 0
+    },
+    {
+      "extensionId": "workflow-permissions",
+      "name": "CI 工作流权限声明检查",
+      "category": "workflow",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "dockerfile-root-user",
+      "name": "Dockerfile 非 root 用户检查",
+      "category": "workflow",
+      "ok": true,
+      "findings": [],
+      "durationMs": 0
+    },
+    {
+      "extensionId": "dockerfile-latest-tag",
+      "name": "Dockerfile latest 标签检查",
+      "category": "workflow",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "json-validity-guard",
+      "name": "JSON 文件可解析性",
+      "category": "workflow",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "k8s-latest-image",
+      "name": "K8s latest 镜像标签检查",
+      "category": "workflow",
+      "ok": true,
+      "findings": [],
+      "durationMs": 5
+    },
+    {
+      "extensionId": "package-engines-guard",
+      "name": "Node 运行时声明检查",
+      "category": "workflow",
+      "ok": true,
+      "findings": [],
+      "durationMs": 0
+    },
+    {
+      "extensionId": "package-script-guard",
+      "name": "package.json 脚本检查",
+      "category": "workflow",
+      "ok": true,
+      "findings": [],
+      "durationMs": 0
+    },
+    {
+      "extensionId": "package-meta-guard",
+      "name": "package.json 元信息检查",
+      "category": "workflow",
+      "ok": true,
+      "findings": [
+        {
+          "extensionId": "package-meta-guard",
+          "rule": "package-meta",
+          "severity": "minor",
+          "message": "package.json 缺少字段：license",
+          "path": "package.json",
+          "hint": "补齐基础元信息，方便识别与交付"
+        }
+      ],
+      "durationMs": 0
+    },
+    {
+      "extensionId": "shell-strict-mode",
+      "name": "Shell 严格模式检查",
+      "category": "workflow",
+      "ok": true,
+      "findings": [],
+      "durationMs": 3
+    },
+    {
+      "extensionId": "tsconfig-strict-guard",
+      "name": "TypeScript strict 检查",
+      "category": "workflow",
+      "ok": true,
+      "findings": [],
+      "durationMs": 0
+    },
+    {
+      "extensionId": "env-example-guard",
+      "name": "环境变量模板检查",
+      "category": "integration",
+      "ok": true,
+      "findings": [],
+      "durationMs": 0
+    }
+  ],
+  "summary": {
+    "extensions": 89,
+    "succeeded": 89,
+    "failed": 0,
+    "findings": 30,
+    "blockers": 0,
+    "majors": 8,
+    "minors": 22,
+    "infos": 0,
+    "durationMs": 333
+  }
+}
+

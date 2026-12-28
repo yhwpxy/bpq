@@ -1,0 +1,239 @@
+$ bpq extensions run --dir workflow-orchestrator
+扩展审计 · 2026-12-28 10:29:37Z · 目录: D:\test\orchestrator-handoff-20261227\orchestrator\workflow-orchestrator
+执行: 89 个插件（成功 89 · 失败 0）· 用时 601ms
+发现: 32 条（阻断 0 / 严重 3 / 轻微 29 / 提示 0）· 判定 WARN
+
+✓ test-presence-guard · 测试资产存在性 [verification] — 0 条 · 3ms
+
+✓ debugger-guard · 调试断点拦截 [verification] — 0 条 · 23ms
+
+✓ no-eval-guard · 动态代码执行检查 [verification] — 1 条 · 17ms
+  [major] no-eval · src/engines/extension-registry.ts:284 — 动态代码执行：const nativeImport = new Function(
+      提示: 改用 JSON.parse 或显式函数分支
+
+✓ empty-catch-guard · 空异常吞咽检查 [verification] — 0 条 · 11ms
+
+✓ type-suppression-guard · 类型抑制注释检查 [verification] — 0 条 · 21ms
+
+✓ secret-scan · 密钥与凭据扫描 [verification] — 0 条 · 27ms
+
+✓ secret-fallback-guard · 敏感配置默认值兜底检查 [verification] — 0 条 · 22ms
+
+✓ shell-injection-guard · 命令注入面检查 [verification] — 0 条 · 17ms
+
+✓ weak-hash-guard · 弱哈希算法检查 [verification] — 1 条 · 10ms
+  [major] weak-hash · src/core/defect-ledger.ts:61 — 使用弱哈希算法：createHash('sha1')
+      提示: 改用 sha256 或更强的算法
+
+✓ dependency-pin-guard · 依赖版本固定检查 [verification] — 0 条 · 0ms
+
+✓ compose-privileged · Compose 特权模式检查 [verification] — 0 条 · 3ms
+
+✓ go-panic · Go panic 使用检查 [verification] — 0 条 · 3ms
+
+✓ go-sql-concat · Go SQL 拼接注入面 [verification] — 0 条 · 4ms
+
+✓ go-insecure-tls · Go TLS 校验关闭检查 [verification] — 0 条 · 3ms
+
+✓ no-innerhtml-guard · innerHTML 注入面检查 [verification] — 0 条 · 13ms
+
+✓ java-empty-catch · Java 空 catch 块检查 [verification] — 0 条 · 3ms
+
+✓ js-document-write · JS document.write 检查 [verification] — 0 条 · 13ms
+
+✓ js-localstorage-secret · JS localStorage 敏感值检查 [verification] — 0 条 · 14ms
+
+✓ py-eval-exec · Python 动态执行检查 [verification] — 0 条 · 3ms
+
+✓ py-bare-except · Python 裸 except 检查 [verification] — 0 条 · 3ms
+
+✓ py-os-system · Python os.system 调用检查 [verification] — 0 条 · 4ms
+
+✓ py-shell-true · Python shell=True 检查 [verification] — 0 条 · 7ms
+
+✓ py-sql-fstring · Python SQL f-string 注入面 [verification] — 0 条 · 4ms
+
+✓ py-verify-false · Python TLS 校验关闭检查 [verification] — 0 条 · 4ms
+
+✓ shell-rm-rf-var · Shell 变量递归删除检查 [verification] — 0 条 · 3ms
+
+✓ shell-curl-pipe-sh · Shell 远程脚本直管检查 [verification] — 0 条 · 3ms
+
+✓ shell-eval-cmd · Shell eval 使用检查 [verification] — 0 条 · 3ms
+
+✓ sql-update-without-where · SQL 无 WHERE 更新检查 [verification] — 0 条 · 3ms
+
+✓ sql-delete-without-where · SQL 无 WHERE 删除检查 [verification] — 0 条 · 3ms
+
+✓ sql-drop-table · SQL DROP TABLE 检查 [verification] — 0 条 · 3ms
+
+✓ terraform-open-cidr · Terraform 全开放 CIDR 检查 [verification] — 0 条 · 3ms
+
+✓ html-button-type-guard · 按钮 type 属性检查 [quality] — 0 条 · 3ms
+
+✓ large-file-guard · 大文件与单文件规模检查 [quality] — 0 条 · 4ms
+
+✓ http-url-guard · 明文 HTTP 地址检查 [quality] — 0 条 · 8ms
+
+✓ console-guard · 生产日志调用检查 [quality] — 1 条 · 12ms
+  [minor] no-console-log · src/store/database.ts:369 — 生产代码中出现 console 调试调用：verifyCommand: 'node -e "console.log(\\"Verification gate passed\\")"'
+      提示: 改用统一日志器或删除
+
+✓ html-img-alt-guard · 图片 alt 属性检查 [quality] — 0 条 · 3ms
+
+✓ html-viewport-guard · 响应式 viewport 检查 [quality] — 0 条 · 3ms
+
+✓ anchor-blank-rel-guard · 新窗口链接安全属性 [quality] — 0 条 · 3ms
+
+✓ todo-guard · 遗留 TODO 注释统计 [quality] — 0 条 · 13ms
+
+✓ hardcoded-ip-guard · 硬编码公网 IP 检查 [quality] — 0 条 · 10ms
+
+✓ ci-action-tag · CI Action 版本固定检查 [quality] — 0 条 · 3ms
+
+✓ cookie-flags-guard · Cookie 安全属性检查 [quality] — 0 条 · 13ms
+
+✓ cors-wildcard-guard · CORS 通配来源检查 [quality] — 1 条 · 11ms
+  [minor] cors-wildcard · src/server/http-router.ts:394 — CORS 允许任意来源（*）：Access-Control-Allow-Origin': '*'
+      提示: 改为显式来源白名单
+
+✓ css-important · CSS !important 检查 [quality] — 0 条 · 7ms
+
+✓ css-outline-none · CSS 移除焦点轮廓检查 [quality] — 1 条 · 4ms
+  [minor] css-outline-none · renderer/src/styles/theme.css:271 — 移除默认焦点轮廓：outline: none;
+      提示: 保留轮廓或提供 :focus-visible 明显样式
+
+✓ dockerfile-add · Dockerfile ADD 指令检查 [quality] — 0 条 · 3ms
+
+✓ dockerfile-apt-recommends · Dockerfile apt 冗余包检查 [quality] — 0 条 · 3ms
+
+✓ go-fmt-print · Go 调试输出检查 [quality] — 0 条 · 3ms
+
+✓ go-context-todo · Go context.TODO 遗留检查 [quality] — 0 条 · 3ms
+
+✓ go-http-no-timeout · Go HTTP Client 超时缺失 [quality] — 0 条 · 3ms
+
+✓ html-title-guard · HTML 标题检查 [quality] — 0 条 · 3ms
+
+✓ html-empty-href · HTML 空链接检查 [quality] — 0 条 · 3ms
+
+✓ html-doctype-guard · HTML 文档类型声明 [quality] — 0 条 · 3ms
+
+✓ html-lang-guard · HTML 语言属性检查 [quality] — 0 条 · 3ms
+
+✓ html-tabindex-positive · HTML 正 tabindex 检查 [quality] — 0 条 · 3ms
+
+✓ duplicate-id-guard · HTML 重复 id 检查 [quality] — 0 条 · 4ms
+
+✓ java-system-out · Java 标准输出调试检查 [quality] — 0 条 · 3ms
+
+✓ java-print-stack-trace · Java 堆栈直出检查 [quality] — 0 条 · 3ms
+
+✓ java-thread-sleep · Java Thread.sleep 检查 [quality] — 0 条 · 3ms
+
+✓ js-alert-call · JS alert 弹窗检查 [quality] — 0 条 · 14ms
+
+✓ js-var-declaration · JS var 声明检查 [quality] — 11 条 · 11ms
+  [minor] js-var-declaration · src/engines/product-manager.ts:400 — 使用 var 声明：var acBox = document.getElementById('__bpq-preview-ac');
+      提示: 改用 const / let
+  [minor] js-var-declaration · src/engines/product-manager.ts:401 — 使用 var 声明：var data = window.__BPQ_PREVIEW__;
+      提示: 改用 const / let
+  [minor] js-var-declaration · src/engines/product-manager.ts:402 — 使用 var 声明：var legend = document.createElement('span');
+      提示: 改用 const / let
+  [minor] js-var-declaration · src/engines/product-manager.ts:403 — 使用 var 声明：var succeeded = data.tasks.filter(function (t) { return t.status === '
+      提示: 改用 const / let
+  [minor] js-var-declaration · src/engines/product-manager.ts:406 — 使用 var 声明：var labels = {passed: '通过', failed: '失败', unverified: '未验证'};
+      提示: 改用 const / let
+  [minor] js-var-declaration · src/engines/product-manager.ts:407 — 使用 var 声明：var colors = {passed: '#2da44e', failed: '#cf222e', unverified: '#6e76
+      提示: 改用 const / let
+  [minor] js-var-declaration · src/engines/product-manager.ts:409 — 使用 var 声明：var item = document.createElement('span');
+      提示: 改用 const / let
+  [minor] js-var-declaration · src/engines/product-manager.ts:411 — 使用 var 声明：var dot = document.createElement('span');
+      提示: 改用 const / let
+  [minor] js-var-declaration · src/engines/product-manager.ts:419 — 使用 var 声明：var empty = document.createElement('span');
+      提示: 改用 const / let
+  [minor] js-var-declaration · src/engines/product-manager.ts:424 — 使用 var 声明：var banner = document.getElementById('__bpq-preview-banner');
+      提示: 改用 const / let
+  [minor] js-var-declaration · src/engines/product-manager.ts:426 — 使用 var 声明：var collapsed = banner.classList.toggle('collapsed');
+      提示: 改用 const / let
+
+✓ nginx-server-tokens · Nginx 版本号暴露检查 [quality] — 0 条 · 3ms
+
+✓ py-debug-print · Python 调试输出检查 [quality] — 0 条 · 3ms
+
+✓ py-wildcard-import · Python 通配导入检查 [quality] — 0 条 · 3ms
+
+✓ sql-select-star · SQL SELECT * 检查 [quality] — 0 条 · 3ms
+
+✓ yaml-debug-flag · YAML 调试开关检查 [quality] — 0 条 · 3ms
+
+✓ editorconfig-missing · .editorconfig 缺失检查 [documentation] — 1 条 · 0ms
+  [minor] editorconfig-missing · package.json — 存在 package.json 但缺少 .editorconfig
+      提示: 添加统一缩进 / 换行 / 字符集的 .editorconfig
+
+✓ changelog-guard · 变更日志检查 [documentation] — 1 条 · 0ms
+  [minor] changelog-present — 缺少 CHANGELOG.md
+      提示: 按版本记录变更与验证结论
+
+✓ license-guard · 许可证文件检查 [documentation] — 1 条 · 0ms
+  [minor] license-present — 未找到 LICENSE 文件
+      提示: 明确代码与文档的使用许可
+
+✓ file-header-guard · 源文件头注释检查 [documentation] — 10 条 · 4ms
+  [minor] file-header · eslint.config.mjs:1 — 文件缺少头部注释（用途/职责说明）
+  [minor] file-header · renderer/src/App.tsx:1 — 文件缺少头部注释（用途/职责说明）
+  [minor] file-header · renderer/src/api/client.ts:1 — 文件缺少头部注释（用途/职责说明）
+  [minor] file-header · renderer/src/components/DesignHandoffPanel.tsx:1 — 文件缺少头部注释（用途/职责说明）
+  [minor] file-header · renderer/src/components/DesignReviewPanel.tsx:1 — 文件缺少头部注释（用途/职责说明）
+  [minor] file-header · renderer/src/components/DesignStart.tsx:1 — 文件缺少头部注释（用途/职责说明）
+  [minor] file-header · renderer/src/components/Icons.tsx:1 — 文件缺少头部注释（用途/职责说明）
+  [minor] file-header · renderer/src/components/ProductPanel.tsx:1 — 文件缺少头部注释（用途/职责说明）
+  [minor] file-header · renderer/src/components/TwinGraphCanvas.tsx:1 — 文件缺少头部注释（用途/职责说明）
+  [minor] file-header · renderer/src/i18n.ts:1 — 文件缺少头部注释（用途/职责说明）
+
+✓ json-placeholder-value · JSON 占位值检查 [documentation] — 0 条 · 4ms
+
+✓ markdown-unclosed-fence · Markdown 代码块闭合检查 [documentation] — 0 条 · 4ms
+
+✓ readme-usage-guard · README 使用说明检查 [documentation] — 0 条 · 0ms
+
+✓ readme-guard · README 完整性检查 [documentation] — 0 条 · 0ms
+
+✓ dockerignore-missing · .dockerignore 缺失检查 [workflow] — 0 条 · 0ms
+
+✓ gitignore-guard · .gitignore 覆盖检查 [workflow] — 1 条 · 0ms
+  [minor] gitignore-present — 缺少 .gitignore（应忽略 node_modules / 构建产物 / .env）
+      提示: 提交最小 .gitignore
+
+✓ lockfile-presence-guard · 锁文件存在性检查 [workflow] — 0 条 · 0ms
+
+✓ placeholder-test-script-guard · 占位测试脚本检查 [workflow] — 0 条 · 0ms
+
+✓ workflow-permissions · CI 工作流权限声明检查 [workflow] — 0 条 · 141ms
+
+✓ dockerfile-root-user · Dockerfile 非 root 用户检查 [workflow] — 0 条 · 0ms
+
+✓ dockerfile-latest-tag · Dockerfile latest 标签检查 [workflow] — 0 条 · 4ms
+
+✓ json-validity-guard · JSON 文件可解析性 [workflow] — 0 条 · 5ms
+
+✓ k8s-latest-image · K8s latest 镜像标签检查 [workflow] — 0 条 · 3ms
+
+✓ package-engines-guard · Node 运行时声明检查 [workflow] — 0 条 · 0ms
+
+✓ package-script-guard · package.json 脚本检查 [workflow] — 1 条 · 0ms
+  [major] package-scripts · package.json — package.json 缺少 test 脚本
+      提示: 提供一键可复跑的测试入口
+
+✓ package-meta-guard · package.json 元信息检查 [workflow] — 1 条 · 0ms
+  [minor] package-meta · package.json — package.json 缺少字段：license
+      提示: 补齐基础元信息，方便识别与交付
+
+✓ shell-strict-mode · Shell 严格模式检查 [workflow] — 0 条 · 3ms
+
+✓ tsconfig-strict-guard · TypeScript strict 检查 [workflow] — 0 条 · 0ms
+
+✓ env-example-guard · 环境变量模板检查 [integration] — 0 条 · 0ms
+
+
+[exit 1]

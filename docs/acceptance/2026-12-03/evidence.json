@@ -27,7 +27,7 @@
   "provider": "DeepSeek Official",
   "model": "deepseek-flash",
   "baseUrl": "https://api.deepseek.com/v1",
-  "credentialSource": "The existing BPQ configuration and user-supplied, provider-confirmed key have the same SHA-256 fingerprint. After recharge, a real HTTP 200 probe succeeded; the runtime vault was updated and the P2.STD retry plus downstream checks completed using DeepSeek Official.",
+  "credentialSource": "The existing 编排器 configuration and user-supplied, provider-confirmed key have the same SHA-256 fingerprint. After recharge, a real HTTP 200 probe succeeded; the runtime vault was updated and the P2.STD retry plus downstream checks completed using DeepSeek Official.",
   "credentialFingerprint": "7d368bd8e5b0",
   "hama": [
     {

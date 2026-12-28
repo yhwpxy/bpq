@@ -27,7 +27,16 @@ export function computeCapabilityHealthProfile(
     b.startedAt.localeCompare(a.startedAt),
   );
 
-  for (const rec of sortedDesc) {
+  // 一次成功的探测就是显式熔断复位：用户按提示「重新探测」后，旧尝试不应
+  // 永久把能力锁在 open。只对探测时间之后的尝试计算连续失败，保留历史统计。
+  const probeCutoff =
+    capability.probeOk === true && capability.probedAt
+      ? capability.probedAt
+      : null;
+  const recent = probeCutoff
+    ? sortedDesc.filter(rec => rec.startedAt >= probeCutoff)
+    : sortedDesc;
+  for (const rec of recent) {
     if (rec.status === 'succeeded') {
       break;
     }

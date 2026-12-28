@@ -8,6 +8,7 @@ import {
   Position,
   ReactFlow,
   type Edge,
+  type EdgeProps,
   type Node,
   type NodeProps,
   type ReactFlowInstance,
@@ -259,6 +260,263 @@ const NODE_TYPES = {
   twinNode: TwinNodeRenderer,
 };
 
+// ---------------------------------------------------------------------------
+// 双生执行图连线：正交路由（绕开节点卡片，走行列通道）+ 层级（连线在节点下方、阶段底板之上）
+// ---------------------------------------------------------------------------
+interface Pt {
+  readonly x: number;
+  readonly y: number;
+}
+interface Rect {
+  readonly x: number;
+  readonly y: number;
+  readonly w: number;
+  readonly h: number;
+}
+type Side = 'left' | 'right' | 'top' | 'bottom';
+interface RoutedEdgeData extends Record<string, unknown> {
+  readonly points: readonly Pt[];
+}
+
+function channelValues(boxes: readonly Rect[], horizontal: boolean): number[] {
+  const bounds = boxes
+    .flatMap(b => (horizontal ? [b.y, b.y + b.h] : [b.x, b.x + b.w]))
+    .sort((a, b) => a - b);
+  if (bounds.length === 0) return [];
+  const unique: number[] = [];
+  for (const v of bounds) {
+    if (unique.length === 0 || v - unique[unique.length - 1]! > 0.5) unique.push(v);
+  }
+  const out: number[] = [unique[0]! - 24];
+  for (let i = 0; i < unique.length - 1; i += 1) {
+    const gap = unique[i + 1]! - unique[i]!;
+    if (gap >= 8) out.push(unique[i]! + gap / 2);
+  }
+  out.push(unique[unique.length - 1]! + 24);
+  return out;
+}
+
+function segmentClear(a: Pt, b: Pt, obstacles: readonly Rect[], pad = 4): boolean {
+  const minX = Math.min(a.x, b.x);
+  const maxX = Math.max(a.x, b.x);
+  const minY = Math.min(a.y, b.y);
+  const maxY = Math.max(a.y, b.y);
+  return obstacles.every(
+    r => !(maxX > r.x - pad && minX < r.x + r.w + pad && maxY > r.y - pad && minY < r.y + r.h + pad),
+  );
+}
+
+function pointsClear(points: readonly Pt[], obstacles: readonly Rect[]): boolean {
+  for (let i = 0; i < points.length - 1; i += 1) {
+    if (!segmentClear(points[i]!, points[i + 1]!, obstacles)) return false;
+  }
+  return true;
+}
+
+function polylineLength(points: readonly Pt[]): number {
+  let total = 0;
+  for (let i = 0; i < points.length - 1; i += 1) {
+    total += Math.abs(points[i + 1]!.x - points[i]!.x) + Math.abs(points[i + 1]!.y - points[i]!.y);
+  }
+  return total;
+}
+
+function simplifyPoints(points: readonly Pt[]): Pt[] {
+  const out: Pt[] = [];
+  for (const p of points) {
+    const last = out[out.length - 1];
+    if (!last || Math.abs(last.x - p.x) > 0.01 || Math.abs(last.y - p.y) > 0.01) out.push(p);
+  }
+  for (let i = 1; i < out.length - 1; ) {
+    const a = out[i - 1]!;
+    const b = out[i]!;
+    const c = out[i + 1]!;
+    const collinear =
+      (Math.abs(a.x - b.x) < 0.01 && Math.abs(b.x - c.x) < 0.01) ||
+      (Math.abs(a.y - b.y) < 0.01 && Math.abs(b.y - c.y) < 0.01);
+    if (collinear) out.splice(i, 1);
+    else i += 1;
+  }
+  return out;
+}
+
+function nearestChannels(values: readonly number[], target: number, limit: number): number[] {
+  return values
+    .map(v => ({v, d: Math.abs(v - target)}))
+    .sort((a, b) => a.d - b.d)
+    .slice(0, limit)
+    .map(x => x.v);
+}
+
+function routeTwinEdge(input: {
+  readonly source: Rect;
+  readonly target: Rect;
+  readonly sourceSide: Side;
+  readonly targetSide: Side;
+  readonly obstacles: readonly Rect[];
+  readonly xChannels: readonly number[];
+  readonly yChannels: readonly number[];
+}): Pt[] {
+  const {source: s, target: t, sourceSide, targetSide, obstacles, xChannels, yChannels} = input;
+  const sCx = s.x + s.w / 2;
+  const sCy = s.y + s.h / 2;
+  const tCx = t.x + t.w / 2;
+  const tCy = t.y + t.h / 2;
+  const start: Pt =
+    sourceSide === 'right' ? {x: s.x + s.w, y: sCy}
+      : sourceSide === 'left' ? {x: s.x, y: sCy}
+        : sourceSide === 'bottom' ? {x: sCx, y: s.y + s.h}
+          : {x: sCx, y: s.y};
+  const end: Pt =
+    targetSide === 'left' ? {x: t.x, y: tCy}
+      : targetSide === 'right' ? {x: t.x + t.w, y: tCy}
+        : targetSide === 'top' ? {x: tCx, y: t.y}
+          : {x: tCx, y: t.y + t.h};
+  const candidates: Pt[][] = [];
+  const horizontalMode = sourceSide === 'left' || sourceSide === 'right';
+  const baseLen = Math.abs(end.x - start.x) + Math.abs(end.y - start.y);
+  if (horizontalMode) {
+    if (Math.abs(start.y - end.y) < 0.01) candidates.push([start, end]);
+    const midX = (start.x + end.x) / 2;
+    candidates.push([start, {x: midX, y: start.y}, {x: midX, y: end.y}, end]);
+    const xs1 = nearestChannels(xChannels, start.x, 4);
+    const xs2 = nearestChannels(xChannels, end.x, 4);
+    const ys = nearestChannels(yChannels, (start.y + end.y) / 2, 4);
+    for (const cx1 of xs1) {
+      for (const cx2 of xs2) {
+        for (const cy of ys) {
+          candidates.push([
+            start,
+            {x: cx1, y: start.y},
+            {x: cx1, y: cy},
+            {x: cx2, y: cy},
+            {x: cx2, y: end.y},
+            end,
+          ]);
+        }
+      }
+    }
+  } else {
+    if (Math.abs(start.x - end.x) < 0.01) candidates.push([start, end]);
+    const midY = (start.y + end.y) / 2;
+    candidates.push([start, {x: start.x, y: midY}, {x: end.x, y: midY}, end]);
+    const ys1 = nearestChannels(yChannels, start.y, 4);
+    const ys2 = nearestChannels(yChannels, end.y, 4);
+    const xs = nearestChannels(xChannels, (start.x + end.x) / 2, 4);
+    for (const cy1 of ys1) {
+      for (const cy2 of ys2) {
+        for (const cx of xs) {
+          candidates.push([
+            start,
+            {x: start.x, y: cy1},
+            {x: cx, y: cy1},
+            {x: cx, y: cy2},
+            {x: end.x, y: cy2},
+            end,
+          ]);
+        }
+      }
+    }
+  }
+  let best: Pt[] | null = null;
+  let bestScore = Infinity;
+  for (const raw of candidates) {
+    const pts = simplifyPoints(raw);
+    if (pts.length < 2) continue;
+    if (!pointsClear(pts, obstacles)) continue;
+    const len = polylineLength(pts);
+    if (len > baseLen * 3.2 + 180) continue;
+    const score = len + (pts.length - 2) * 14;
+    if (score < bestScore) {
+      bestScore = score;
+      best = pts;
+    }
+  }
+  if (best) return best;
+  const fallback = horizontalMode
+    ? [start, {x: (start.x + end.x) / 2, y: start.y}, {x: (start.x + end.x) / 2, y: end.y}, end]
+    : [start, {x: start.x, y: (start.y + end.y) / 2}, {x: end.x, y: (start.y + end.y) / 2}, end];
+  return simplifyPoints(fallback);
+}
+
+function roundedEdgePath(points: readonly Pt[]): string {
+  const pts = simplifyPoints(points);
+  if (pts.length === 0) return '';
+  if (pts.length === 1) return `M ${pts[0]!.x} ${pts[0]!.y}`;
+  const radius = 8;
+  let d = `M ${pts[0]!.x} ${pts[0]!.y}`;
+  for (let i = 1; i < pts.length - 1; i += 1) {
+    const prev = pts[i - 1]!;
+    const cur = pts[i]!;
+    const next = pts[i + 1]!;
+    const dx1 = cur.x - prev.x;
+    const dy1 = cur.y - prev.y;
+    const dx2 = next.x - cur.x;
+    const dy2 = next.y - cur.y;
+    const len1 = Math.hypot(dx1, dy1);
+    const len2 = Math.hypot(dx2, dy2);
+    const rr = Math.min(radius, len1 / 2, len2 / 2);
+    if (rr <= 0.01) {
+      d += ` L ${cur.x} ${cur.y}`;
+      continue;
+    }
+    const p1 = {x: cur.x - (dx1 / len1) * rr, y: cur.y - (dy1 / len1) * rr};
+    const p2 = {x: cur.x + (dx2 / len2) * rr, y: cur.y + (dy2 / len2) * rr};
+    d += ` L ${p1.x} ${p1.y} Q ${cur.x} ${cur.y} ${p2.x} ${p2.y}`;
+  }
+  const last = pts[pts.length - 1]!;
+  return `${d} L ${last.x} ${last.y}`;
+}
+
+function labelAnchor(points: readonly Pt[]): Pt | null {
+  if (points.length < 2) return null;
+  let best: {a: Pt; b: Pt; weight: number} | null = null;
+  for (let i = 0; i < points.length - 1; i += 1) {
+    const a = points[i]!;
+    const b = points[i + 1]!;
+    const horizontal = Math.abs(a.y - b.y) < 0.01;
+    const len = Math.abs(b.x - a.x) + Math.abs(b.y - a.y);
+    if (len < 24) continue;
+    const weight = horizontal ? len * 2 : len;
+    if (!best || weight > best.weight) best = {a, b, weight};
+  }
+  if (!best) return points[0]!;
+  return {x: (best.a.x + best.b.x) / 2, y: (best.a.y + best.b.y) / 2};
+}
+
+function RoutedEdgeRenderer(props: EdgeProps): ReactElement {
+  const data = props.data as RoutedEdgeData | undefined;
+  const points = data?.points ?? [];
+  const d = roundedEdgePath(points);
+  const label = typeof props.label === 'string' ? props.label : '';
+  const anchor = label && points.length > 1 ? labelAnchor(points) : null;
+  const labelWidth = label
+    ? [...label].reduce((sum, ch) => sum + (/[\u2e80-\u9fff\uff00-\uffef]/u.test(ch) ? 10 : 5.8), 0) + 10
+    : 0;
+  return (
+    <>
+      <path
+        id={props.id}
+        d={d}
+        className="react-flow__edge-path"
+        style={props.style}
+        markerEnd={props.markerEnd}
+        fill="none"
+      />
+      {anchor && (
+        <g transform={`translate(${anchor.x} ${anchor.y})`} style={{pointerEvents: 'none'}}>
+          <rect x={-labelWidth / 2} y={-8} width={labelWidth} height={16} rx={4} fill="#ffffff" fillOpacity={0.94} />
+          <text textAnchor="middle" dominantBaseline="central" fontSize={10} fontWeight={600} fill="#334155">
+            {label}
+          </text>
+        </g>
+      )}
+    </>
+  );
+}
+
+const EDGE_TYPES = {routed: RoutedEdgeRenderer};
+
 export interface TwinGraphCanvasProps {
   readonly nodes: readonly GraphNode[];
   readonly edges: readonly GraphEdge[];
@@ -372,6 +630,18 @@ export function TwinGraphCanvas(props: TwinGraphCanvasProps): ReactElement {
       }
     }
     const syncSeenByTarget = new Map<string, number>();
+    // 路由通道与障碍：所有可见任务卡片（阶段容器是背景，不作为障碍）
+    const visibleGraphNodes = nodes.filter(
+      n => visibleIds.has(n.id) && n.kind !== 'phase_container',
+    );
+    const obstacleRects: Rect[] = visibleGraphNodes.map(n => ({
+      x: n.positionX,
+      y: n.positionY,
+      w: n.width,
+      h: n.height,
+    }));
+    const xChannels = channelValues(obstacleRects, false);
+    const yChannels = channelValues(obstacleRects, true);
 
     const outEdges: Edge[] = visibleEdges.map(e => {
       const src = byId.get(e.sourceNodeId);
@@ -434,21 +704,34 @@ export function TwinGraphCanvas(props: TwinGraphCanvasProps): ReactElement {
         }
       }
 
+      const routePoints =
+        src && tgt
+          ? routeTwinEdge({
+              source: {x: src.positionX, y: src.positionY, w: src.width, h: src.height},
+              target: {x: tgt.positionX, y: tgt.positionY, w: tgt.width, h: tgt.height},
+              sourceSide: sourceHandle as Side,
+              targetSide: targetHandle as Side,
+              obstacles: obstacleRects.filter((_, index) => {
+                const owner = visibleGraphNodes[index]!;
+                return owner.id !== src.id && owner.id !== tgt.id;
+              }),
+              xChannels,
+              yChannels,
+            })
+          : [];
+      // 连线画在阶段底板上方（zIndex 1）、任务卡片下方（卡片 zIndex 2），
+      // 并走行列通道绕开卡片，不再压住节点文字。
       return {
         id: e.id,
         source: e.sourceNodeId,
         target: e.targetNodeId,
         sourceHandle,
         targetHandle,
-        type: 'smoothstep',
-        zIndex: 10,
+        type: 'routed',
+        zIndex: 1,
+        data: {points: routePoints} satisfies RoutedEdgeData,
         animated: mode === 'run' && src?.status === 'running',
         label: edgeLabel,
-        labelStyle: {fontSize: 10, fontWeight: 600, fill: '#334155'},
-        labelShowBg: Boolean(edgeLabel),
-        labelBgStyle: {fill: '#ffffff', fillOpacity: 0.94},
-        labelBgPadding: [4, 2] as [number, number],
-        labelBgBorderRadius: 4,
         markerEnd: {
           type: MarkerType.ArrowClosed,
           color: stroke,
@@ -512,6 +795,8 @@ export function TwinGraphCanvas(props: TwinGraphCanvasProps): ReactElement {
         nodes={rfNodes}
         edges={rfEdges}
         nodeTypes={NODE_TYPES}
+        edgeTypes={EDGE_TYPES}
+        elevateEdgesOnSelect={false}
         fitView
         fitViewOptions={{padding: 0.16}}
         onNodeClick={(_evt, node) => onSelectNode(node.id)}

@@ -1,0 +1,9 @@
+内置案例 / 模板库（6 个）:
+id                          名称                               分类                    推荐模板               FR/NFR  AC  模块
+--------------------------  ---------------------------------  ----------------------  ---------------------  ------  --  ----
+preset-se-orchestrator      案例一：通用多智能体 SE 工作流编…  研发效能 · 系统测试案…  fullstack_se                5   3     4
+preset-course-enrollment    案例二：智慧校园高并发选课与排课…  教务系统 · 高并发案例   microservice_hardened       5   3     4
+preset-ledger-settlement    案例三：多币种实时清算账本微服务   金融账务 · 对账闭环案…  rapid_ui_api                4   3     3
+complex-campus-marketplace  复杂案例一：校园二手交易平台（多…  电商交易 · 复杂方案     microservice_hardened      23  15    15
+complex-smart-ticketing     复杂案例二：智能工单与客户服务系…  服务运营 · 复杂方案     microservice_hardened      22  12    15
+complex-course-platform     复杂案例三：在线课程与考试平台（…  在线教育 · 复杂方案     microservice_hardened      22  12    15

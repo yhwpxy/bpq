@@ -26,7 +26,9 @@ import type {
   CheckpointRecord,
   ConstitutionRule,
   DomainTermEntry,
+  EvidenceRequirement,
   ExecutorKind,
+  ExtensionStateEntry,
   GoalSpec,
   GraphEdge,
   GraphEdgeKind,
@@ -37,8 +39,14 @@ import type {
   ModelCatalogEntry,
   ModelProviderConfig,
   NodeAttemptRecord,
+  NodeEvidenceResult,
+  NodeVerificationClass,
   PermissionTier,
+  PlanFeedbackItem,
+  PlanReviewRecord,
   PmDecompositionReport,
+  ReviewDefect,
+  RunInvalidation,
   RunStatus,
   SkillEntry,
   TranscriptMessage,
@@ -136,10 +144,16 @@ export class OrchestratorStore {
     ensureCols('node_attempts', [
       {name: 'gate_passed', def: 'INTEGER'},
       {name: 'gate_output', def: 'TEXT'},
+      {name: 'evidence_json', def: 'TEXT'},
       {name: 'input_tokens', def: 'INTEGER NOT NULL DEFAULT 0'},
       {name: 'cached_tokens', def: 'INTEGER NOT NULL DEFAULT 0'},
       {name: 'output_tokens', def: 'INTEGER NOT NULL DEFAULT 0'},
       {name: 'cost_usd', def: 'REAL NOT NULL DEFAULT 0'},
+    ]);
+    ensureCols('graph_nodes', [
+      {name: 'requirement_ownership', def: 'TEXT'},
+      {name: 'verification_class', def: 'TEXT'},
+      {name: 'evidence_requirements_json', def: 'TEXT'},
     ]);
   }
 
@@ -214,7 +228,13 @@ export class OrchestratorStore {
         nativeCapRow.manifest_json,
         {},
       );
-      if (parsedCap['defaultModel'] === 'deepseek-chat' || parsedCap['defaultModel'] === 'deepseek-v4.1-flash') {
+      // 2026-12-28：旧默认模型（deepseek-chat / deepseek-flash / deepseek-v4-pro）统一迁移为
+      // deepseek-v4.1-flash，保证既有数据库在重启后也使用 v4.1-flash。
+      if (
+        parsedCap['defaultModel'] === 'deepseek-chat' ||
+        parsedCap['defaultModel'] === 'deepseek-flash' ||
+        parsedCap['defaultModel'] === 'deepseek-v4-pro'
+      ) {
         this.db
           .prepare(
             'UPDATE capabilities SET manifest_json = ?, updated_at = ? WHERE id = ?',
@@ -222,7 +242,7 @@ export class OrchestratorStore {
           .run(
             JSON.stringify({
               ...parsedCap,
-              defaultModel: 'deepseek-flash',
+              defaultModel: 'deepseek-v4.1-flash',
             }),
             now,
             'native-api',
@@ -882,6 +902,28 @@ export class OrchestratorStore {
         r['requirement_refs_json'] as string,
         [],
       ),
+      ...(r['requirement_ownership']
+        ? {
+            requirementOwnership: String(
+              r['requirement_ownership'],
+            ) as GraphNode['requirementOwnership'],
+          }
+        : {}),
+      ...(r['verification_class']
+        ? {
+            verificationClass: String(
+              r['verification_class'],
+            ) as NodeVerificationClass,
+          }
+        : {}),
+      ...(r['evidence_requirements_json']
+        ? {
+            evidenceRequirements: parseJson<EvidenceRequirement[]>(
+              r['evidence_requirements_json'] as string,
+              [],
+            ),
+          }
+        : {}),
       inputContract: String(r['input_contract'] ?? ''),
       outputContract: String(r['output_contract'] ?? ''),
       fileScope: parseJson<string[]>(r['file_scope_json'] as string, []),
@@ -944,12 +986,13 @@ export class OrchestratorStore {
         `INSERT INTO graph_nodes (
           id, scope_id, code, parent_wbs_id, container_node_id, phase_id, phase_title,
           depth, kind, executor_kind, capability_id, assigned_role, assigned_model,
-          title, description, planning_rationale, requirement_refs_json,
+          title, description, planning_rationale, requirement_refs_json, requirement_ownership,
+          verification_class, evidence_requirements_json,
           input_contract, output_contract, file_scope_json, gate_command, branch_condition,
           status, attempt_count, max_attempts, collapsed,
           position_x, position_y, width, height, output_summary,
           restore_target_checkpoint_id, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       );
 
       for (const n of nodes) {
@@ -971,6 +1014,9 @@ export class OrchestratorStore {
           n.description,
           n.planningRationale,
           JSON.stringify(n.requirementRefs),
+          n.requirementOwnership ?? null,
+          n.verificationClass ?? null,
+          n.evidenceRequirements ? JSON.stringify(n.evidenceRequirements) : null,
           n.inputContract,
           n.outputContract,
           JSON.stringify(n.fileScope),
@@ -1332,9 +1378,35 @@ export class OrchestratorStore {
         gatePassed: r['gate_passed'] == null ? null : Boolean(r['gate_passed']),
         gateOutput: r['gate_output'] == null ? null : String(r['gate_output']),
       }),
+      ...(r['evidence_json'] == null
+        ? {}
+        : {evidence: parseJson<NodeEvidenceResult[]>(String(r['evidence_json']), [])}),
       startedAt: String(r['started_at']),
       finishedAt: r['finished_at'] ? String(r['finished_at']) : null,
     }));
+  }
+
+  /**
+   * 把节点级证据挂到该节点最新一次尝试上。门禁失败时同样记录，
+   * 便于在运行详情里区分「尝试过但证据缺失」和「尚未执行」。
+   */
+  setNodeEvidence(
+    runId: string,
+    nodeId: string,
+    evidence: readonly NodeEvidenceResult[],
+  ): void {
+    const latest = this.db
+      .prepare(
+        `SELECT id FROM node_attempts
+         WHERE run_id = ? AND node_id = ?
+         ORDER BY attempt_number DESC, started_at DESC
+         LIMIT 1`,
+      )
+      .get(runId, nodeId) as {id?: string} | undefined;
+    if (!latest?.id) return;
+    this.db
+      .prepare('UPDATE node_attempts SET evidence_json = ? WHERE id = ?')
+      .run(JSON.stringify(evidence), latest.id);
   }
 
   createCheckpoint(cp: CheckpointRecord): CheckpointRecord {
@@ -2008,6 +2080,259 @@ export class OrchestratorStore {
       : null;
   }
 
+  // ---- 方案评审与反馈闭环 ----
+
+  createPlanReview(
+    review: Omit<PlanReviewRecord, 'id' | 'reviewNo' | 'createdAt'>,
+    meta: {readonly id: string; readonly reviewNo: number; readonly createdAt: string},
+  ): PlanReviewRecord {
+    const record: PlanReviewRecord = {
+      ...review,
+      ...meta,
+    };
+    this.db
+      .prepare(
+        `INSERT INTO plan_reviews (
+          id, workflow_id, review_no, overall_score, grade, verdict,
+          target_hash, reviewer, payload_json, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .run(
+        record.id,
+        record.workflowId,
+        record.reviewNo,
+        record.overallScore,
+        record.grade,
+        record.verdict,
+        record.targetHash,
+        record.reviewer,
+        JSON.stringify(record),
+        record.createdAt,
+      );
+    return record;
+  }
+
+  nextPlanReviewNo(workflowId: string): number {
+    const row = this.db
+      .prepare('SELECT MAX(review_no) AS n FROM plan_reviews WHERE workflow_id = ?')
+      .get(workflowId) as {n: number | null} | undefined;
+    return Number(row?.n ?? 0) + 1;
+  }
+
+  listPlanReviews(workflowId: string): PlanReviewRecord[] {
+    const rows = this.db
+      .prepare(
+        'SELECT payload_json FROM plan_reviews WHERE workflow_id = ? ORDER BY review_no ASC',
+      )
+      .all(workflowId) as {payload_json: string}[];
+    return rows
+      .map(r => parseJson<PlanReviewRecord | null>(r.payload_json, null))
+      .filter((r): r is PlanReviewRecord => r !== null);
+  }
+
+  getPlanReview(reviewId: string): PlanReviewRecord | null {
+    const row = this.db
+      .prepare('SELECT payload_json FROM plan_reviews WHERE id = ?')
+      .get(reviewId) as {payload_json: string} | undefined;
+    return row ? parseJson<PlanReviewRecord | null>(row.payload_json, null) : null;
+  }
+
+  savePlanFeedback(items: readonly PlanFeedbackItem[]): void {
+    const insert = this.db.prepare(
+      `INSERT INTO plan_feedback (
+        id, workflow_id, review_id, category, severity, origin, status,
+        target, order_key, payload_json, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(id) DO UPDATE SET
+        status = excluded.status,
+        payload_json = excluded.payload_json,
+        updated_at = excluded.updated_at`,
+    );
+    items.forEach((item, index) => {
+      insert.run(
+        item.id,
+        item.workflowId,
+        item.reviewId,
+        item.category,
+        item.severity,
+        item.origin,
+        item.status,
+        item.target,
+        index,
+        JSON.stringify(item),
+        item.createdAt,
+        item.updatedAt,
+      );
+    });
+  }
+
+  listPlanFeedback(workflowId: string): PlanFeedbackItem[] {
+    const rows = this.db
+      .prepare(
+        'SELECT payload_json FROM plan_feedback WHERE workflow_id = ? ORDER BY order_key ASC, created_at ASC',
+      )
+      .all(workflowId) as {payload_json: string}[];
+    return rows
+      .map(r => parseJson<PlanFeedbackItem | null>(r.payload_json, null))
+      .filter((item): item is PlanFeedbackItem => item !== null);
+  }
+
+  updatePlanFeedbackStatus(    feedbackId: string,
+    patch: {
+      readonly status: PlanFeedbackItem['status'];
+      readonly resolution?: string;
+      readonly appliedReviewNo?: number | null;
+      readonly linkedNodeCodes?: readonly string[];
+    },
+  ): PlanFeedbackItem {
+    const row = this.db
+      .prepare('SELECT payload_json FROM plan_feedback WHERE id = ?')
+      .get(feedbackId) as {payload_json: string} | undefined;
+    const current = row
+      ? parseJson<PlanFeedbackItem | null>(row.payload_json, null)
+      : null;
+    if (!current) {
+      throw new OrchestratorError(
+        'NOT_FOUND',
+        `方案反馈 ${feedbackId} 不存在`,
+        404,
+      );
+    }
+    const next: PlanFeedbackItem = {
+      ...current,
+      status: patch.status,
+      resolution: patch.resolution ?? current.resolution,
+      appliedReviewNo:
+        patch.appliedReviewNo !== undefined
+          ? patch.appliedReviewNo
+          : current.appliedReviewNo,
+      linkedNodeCodes: patch.linkedNodeCodes ?? current.linkedNodeCodes,
+      updatedAt: new Date().toISOString(),
+    };
+    this.db
+      .prepare(
+        'UPDATE plan_feedback SET status = ?, payload_json = ?, updated_at = ? WHERE id = ?',
+      )
+      .run(next.status, JSON.stringify(next), next.updatedAt, next.id);
+    return next;
+  }
+
+  // ---- 变更失效传播 ----
+
+  saveInvalidations(items: readonly RunInvalidation[], scannedAt: string): void {
+    const insert = this.db.prepare(
+      `INSERT INTO change_invalidations (id, workflow_id, run_id, strategy, payload_json, scanned_at)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+    );
+    for (const item of items) {
+      insert.run(
+        `inv-${item.runId}-${scannedAt.replace(/[^0-9]/g, '').slice(0, 17)}`,
+        item.workflowId,
+        item.runId,
+        item.strategy,
+        JSON.stringify(item),
+        scannedAt,
+      );
+    }
+  }
+
+  listInvalidations(workflowId: string): RunInvalidation[] {
+    const rows = this.db
+      .prepare(
+        'SELECT payload_json FROM change_invalidations WHERE workflow_id = ? ORDER BY scanned_at DESC, rowid DESC',
+      )
+      .all(workflowId) as {payload_json: string}[];
+    const seen = new Set<string>();
+    const result: RunInvalidation[] = [];
+    for (const row of rows) {
+      const item = parseJson<RunInvalidation | null>(row.payload_json, null);
+      if (!item || seen.has(item.runId)) {
+        continue;
+      }
+      seen.add(item.runId);
+      result.push(item);
+    }
+    return result;
+  }
+
+  // ---- 执行期缺陷台账（逐条核销） ----
+
+  saveReviewDefects(defects: readonly ReviewDefect[]): void {
+    const insert = this.db.prepare(
+      `INSERT INTO review_defects (
+        id, run_id, workflow_id, bug_id, round, seq, category, severity, status,
+        target, owner_node_code, payload_json, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(run_id, bug_id) DO UPDATE SET
+        status = excluded.status,
+        severity = excluded.severity,
+        round = excluded.round,
+        owner_node_code = excluded.owner_node_code,
+        payload_json = excluded.payload_json,
+        updated_at = excluded.updated_at`,
+    );
+    for (const defect of defects) {
+      insert.run(
+        defect.id,
+        defect.runId,
+        defect.workflowId,
+        defect.bugId,
+        defect.round,
+        defect.seq,
+        defect.category,
+        defect.severity,
+        defect.status,
+        defect.target,
+        defect.ownerNodeCode,
+        JSON.stringify(defect),
+        defect.firstSeenAt,
+        defect.updatedAt,
+      );
+    }
+  }
+
+  listReviewDefects(runId: string): ReviewDefect[] {
+    const rows = this.db
+      .prepare(
+        'SELECT payload_json FROM review_defects WHERE run_id = ? ORDER BY round ASC, seq ASC',
+      )
+      .all(runId) as {payload_json: string}[];
+    return rows
+      .map(row => parseJson<ReviewDefect | null>(row.payload_json, null))
+      .filter((defect): defect is ReviewDefect => defect !== null);
+  }
+
+  updateReviewDefect(
+    runId: string,
+    bugId: string,
+    patch: Partial<Pick<ReviewDefect, 'status' | 'waivedBy' | 'waiverReason'>>,
+  ): ReviewDefect | null {
+    const row = this.db
+      .prepare(
+        'SELECT payload_json FROM review_defects WHERE run_id = ? AND bug_id = ?',
+      )
+      .get(runId, bugId) as {payload_json: string} | undefined;
+    const current = row
+      ? parseJson<ReviewDefect | null>(row.payload_json, null)
+      : null;
+    if (!current) {
+      return null;
+    }
+    const next: ReviewDefect = {
+      ...current,
+      status: patch.status ?? current.status,
+      waivedBy: patch.waivedBy ?? current.waivedBy,
+      waiverReason: patch.waiverReason ?? current.waiverReason,
+      updatedAt: new Date().toISOString(),
+    };
+    this.db
+      .prepare(
+        'UPDATE review_defects SET status = ?, payload_json = ?, updated_at = ? WHERE run_id = ? AND bug_id = ?',
+      )
+      .run(next.status, JSON.stringify(next), next.updatedAt, runId, bugId);
+    return next;
+  }
+
   listDomainTerms(workspaceId?: string): DomainTermEntry[] {
     const rows = workspaceId
       ? (this.db
@@ -2310,5 +2635,30 @@ export class OrchestratorStore {
       blockedCommands: cleanBlocked,
       updatedAt: now,
     };
+  }
+
+  listExtensionStates(): ExtensionStateEntry[] {
+    const rows = this.db
+      .prepare('SELECT * FROM extension_states ORDER BY id ASC')
+      .all() as Record<string, unknown>[];
+    return rows.map(r => ({
+      id: String(r['id']),
+      enabled: Number(r['enabled'] ?? 1) === 1,
+      updatedAt: String(r['updated_at']),
+    }));
+  }
+
+  setExtensionEnabled(id: string, enabled: boolean): ExtensionStateEntry {
+    const now = new Date().toISOString();
+    this.db
+      .prepare(
+        `INSERT INTO extension_states (id, enabled, updated_at)
+         VALUES (?, ?, ?)
+         ON CONFLICT(id) DO UPDATE SET
+           enabled = excluded.enabled,
+           updated_at = excluded.updated_at`,
+      )
+      .run(id, enabled ? 1 : 0, now);
+    return {id, enabled, updatedAt: now};
   }
 }
